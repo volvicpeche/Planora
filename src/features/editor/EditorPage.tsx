@@ -4,7 +4,12 @@ import { Link, useParams } from 'react-router'
 import { startAutosave } from '../../persistence/autosave'
 import { useRepository } from '../../persistence/repositoryContext'
 import { closeProject, loadProject } from '../../state/editorStore'
+import { PanelLeft, PanelRight } from 'lucide-react'
+import { IconButton } from '../../ui/Button'
+import { cn } from '../../ui/cn'
 import { EditorCanvas } from './canvas/EditorCanvas'
+import { InspectorPanel } from './inspector/InspectorPanel'
+import { LibraryPanel } from './library/LibraryPanel'
 import { useViewStore } from './canvas/viewStore'
 import { TopBar } from './TopBar'
 import { useEditorShortcuts } from './useEditorShortcuts'
@@ -17,6 +22,8 @@ export function EditorPage() {
   const repo = useRepository()
   const [loaded, setLoaded] = useState<{ id: string; state: LoadState } | null>(null)
   const state: LoadState = loaded && loaded.id === projectId ? loaded.state : 'loading'
+  // On small screens the side panels open as overlays.
+  const [panel, setPanel] = useState<'library' | 'inspector' | null>(null)
 
   useEditorShortcuts()
 
@@ -68,10 +75,48 @@ export function EditorPage() {
   return (
     <div className="flex h-full flex-col">
       <TopBar />
-      <div className="flex min-h-0 flex-1">
-        <main className="min-w-0 flex-1 bg-slate-100">
+      <div className="relative flex min-h-0 flex-1">
+        <aside
+          aria-label={t('library.title')}
+          className={cn(
+            'w-64 shrink-0 border-r border-slate-200 bg-white',
+            panel === 'library' ? 'absolute inset-y-0 left-0 z-20 shadow-xl' : 'hidden lg:block',
+          )}
+        >
+          <LibraryPanel />
+        </aside>
+        <main className="relative min-w-0 flex-1 bg-slate-100">
           <EditorCanvas />
+          <div className="absolute left-2 top-2 lg:hidden">
+            <IconButton
+              label={t('library.title')}
+              active={panel === 'library'}
+              onClick={() => setPanel(panel === 'library' ? null : 'library')}
+              className="bg-white shadow-sm"
+            >
+              <PanelLeft size={17} />
+            </IconButton>
+          </div>
+          <div className="absolute right-2 top-2 lg:hidden">
+            <IconButton
+              label={t('inspector.title')}
+              active={panel === 'inspector'}
+              onClick={() => setPanel(panel === 'inspector' ? null : 'inspector')}
+              className="bg-white shadow-sm"
+            >
+              <PanelRight size={17} />
+            </IconButton>
+          </div>
         </main>
+        <aside
+          aria-label={t('inspector.title')}
+          className={cn(
+            'w-72 shrink-0 border-l border-slate-200 bg-white',
+            panel === 'inspector' ? 'absolute inset-y-0 right-0 z-20 shadow-xl' : 'hidden lg:block',
+          )}
+        >
+          <InspectorPanel />
+        </aside>
       </div>
     </div>
   )

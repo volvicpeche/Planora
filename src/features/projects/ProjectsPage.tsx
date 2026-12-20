@@ -52,7 +52,11 @@ export function ProjectsPage() {
   }, [repo, t])
 
   const create = async (values: NewProjectValues) => {
-    const project = createProjectFromTemplate({ ...values, legacyLabels: legacyLabels(t) })
+    const project = createProjectFromTemplate({
+      ...values,
+      legacyLabels: legacyLabels(t),
+      translate: (key) => t(key),
+    })
     await repo.save(project)
     setCreating(false)
     void navigate(`/p/${project.id}`)
