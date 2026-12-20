@@ -1,0 +1,57 @@
+{
+  "wallW": 758,
+  "wallH": 248,
+  "showDimensions": true,
+  "segments": [
+    {
+      "id": "gtl",
+      "name": "Meuble Tableau Élec (GTL)",
+      "type": "gtl",
+      "w": 42,
+      "d": 73,
+      "h": 248,
+      "color": "#e2e8f0"
+    },
+    {
+      "id": "door",
+      "name": "Porte d'entrée",
+      "type": "door",
+      "w": 108,
+      "d": 6,
+      "h": 204,
+      "color": "#334155"
+    },
+    {
+      "id": "lib",
+      "name": "Bibliothèque fermée",
+      "type": "cabinet",
+      "w": 90,
+      "d": 38,
+      "h": 248,
+      "color": "#f1f5f9"
+    },
+    {
+      "id": "slats",
+      "name": "Mur TV (Tasseaux bois)",
+      "type": "slats",
+      "w": 300,
+      "d": 4,
+      "h": 248,
+      "color": "#d6b48c"
+    }
+  ],
+  "tvUnit": { "x": 240, "y": 0, "w": 300, "h": 42, "d": 40 },
+  "tv": { "x": 311, "y": 81, "w": 145, "h": 83 },
+  "speakers": [
+    { "id": "spk-l", "name": "Enc. G", "x": 260, "y": 98.35, "orientation": "vertical" },
+    { "id": "spk-c", "name": "Enc. C", "x": 357, "y": 47, "orientation": "horizontal" },
+    { "id": "spk-r", "name": "Enc. D", "x": 490, "y": 98.35, "orientation": "vertical" }
+  ],
+  "accessories": [
+    { "id": "acc-sw-1", "type": "switch", "label": "Inter.", "x": 168, "y": 113 },
+    { "id": "acc-out-1", "type": "outlet", "label": "3×2P+T", "x": 260, "y": 25 },
+    { "id": "acc-out-2", "type": "outlet", "label": "3×2P+T", "x": 523, "y": 20 },
+    { "id": "acc-out-4", "type": "outlet", "label": "3×2P+T", "x": 385, "y": 8 },
+    { "id": "acc-1797768298383", "type": "switch", "label": "Inter.", "x": 188, "y": 113 }
+  ]
+}
