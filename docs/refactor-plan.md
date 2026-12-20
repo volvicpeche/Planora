@@ -4,16 +4,17 @@ From a single-page prototype ([Original.html](../Original.html)) to a maintainab
 
 ## 1. Decisions
 
-| Topic | Choice |
-|---|---|
-| Stack | React + TypeScript (strict) + Vite |
-| Storage | Local-first (IndexedDB + JSON export), behind a repository interface so a cloud backend (e.g. Supabase) can be added later |
-| Scope (v1) | Any wall, any size, with objects placed from a catalog. Front view and top view stay. |
-| Language | i18n from day one, French and English |
+| Topic      | Choice                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Stack      | React + TypeScript (strict) + Vite                                                                                         |
+| Storage    | Local-first (IndexedDB + JSON export), behind a repository interface so a cloud backend (e.g. Supabase) can be added later |
+| Scope (v1) | Any wall, any size, with objects placed from a catalog. Front view and top view stay.                                      |
+| Language   | i18n from day one, French and English                                                                                      |
 
 ## 2. Goals and non-goals
 
 **Goals**
+
 - Nothing tied to one room: any wall, any objects, any sizes.
 - A clean split: **domain** (pure TypeScript, tested), **state**, **persistence**, **UI**.
 - Everything the prototype does still works (see §8), then professional editor features: snapping, zoom/pan, multi-select, redo, autosave, export.
@@ -21,24 +22,25 @@ From a single-page prototype ([Original.html](../Original.html)) to a maintainab
 - Existing JSON saves from the prototype can be imported.
 
 **Non-goals for v1**
+
 - Rooms with several walls, 3D, real-time collaboration, user accounts. The data model leaves room for them (§4).
 
 ## 3. Tech stack
 
-| Concern | Library | Why |
-|---|---|---|
-| Build / dev | Vite | Fast and standard |
-| UI | React + TypeScript strict | |
-| Styling | Tailwind (built by Vite, not the CDN) + shadcn/ui (Radix primitives) | Accessible components with a consistent look |
-| State | Zustand + Immer | Small, works outside React (good for drag handlers) |
-| Undo/redo | Command/patch history in the store (Immer patches) | Precise control: one drag = one undo step |
-| Validation and migrations | Zod | One schema for import, storage and future API |
-| Persistence | IndexedDB via Dexie (or idb) | Holds many projects; async; survives reloads |
-| i18n | react-i18next | `fr.json` / `en.json` |
-| Routing | React Router | `/` project list, `/p/:id` editor |
-| Tests | Vitest + Testing Library, Playwright for e2e | |
-| Quality | ESLint, Prettier, `tsc --noEmit`, GitHub Actions CI | |
-| Hosting | Static hosting (Vercel / Netlify / GitHub Pages) | No server needed for v1 |
+| Concern                   | Library                                                              | Why                                                 |
+| ------------------------- | -------------------------------------------------------------------- | --------------------------------------------------- |
+| Build / dev               | Vite                                                                 | Fast and standard                                   |
+| UI                        | React + TypeScript strict                                            |                                                     |
+| Styling                   | Tailwind (built by Vite, not the CDN) + shadcn/ui (Radix primitives) | Accessible components with a consistent look        |
+| State                     | Zustand + Immer                                                      | Small, works outside React (good for drag handlers) |
+| Undo/redo                 | Command/patch history in the store (Immer patches)                   | Precise control: one drag = one undo step           |
+| Validation and migrations | Zod                                                                  | One schema for import, storage and future API       |
+| Persistence               | IndexedDB via Dexie (or idb)                                         | Holds many projects; async; survives reloads        |
+| i18n                      | react-i18next                                                        | `fr.json` / `en.json`                               |
+| Routing                   | React Router                                                         | `/` project list, `/p/:id` editor                   |
+| Tests                     | Vitest + Testing Library, Playwright for e2e                         |                                                     |
+| Quality                   | ESLint, Prettier, `tsc --noEmit`, GitHub Actions CI                  |                                                     |
+| Hosting                   | Static hosting (Vercel / Netlify / GitHub Pages)                     | No server needed for v1                             |
 
 Rendering stays **SVG**: crisp dimension lines, easy hit-testing and styling, and it scales to hundreds of objects.
 
@@ -48,37 +50,39 @@ All lengths are in **centimetres** (`number`). The model never stores screen coo
 
 ```ts
 type Project = {
-  id: string;
-  name: string;
-  schemaVersion: number;      // drives migrations
-  createdAt: string;
-  updatedAt: string;
-  walls: Wall[];              // v1 UI edits walls[0]; array prepared for rooms
-  settings: { gridCm: number; snap: boolean; showDimensions: boolean; unit: 'cm' | 'm' | 'in' };
-};
+  id: string
+  name: string
+  schemaVersion: number // drives migrations
+  createdAt: string
+  updatedAt: string
+  walls: Wall[] // v1 UI edits walls[0]; array prepared for rooms
+  settings: { gridCm: number; snap: boolean; showDimensions: boolean; unit: 'cm' | 'm' | 'in' }
+}
 
 type Wall = {
-  id: string;
-  name: string;
-  width: number;              // cm
-  height: number;             // cm
-  items: Item[];
-};
+  id: string
+  name: string
+  width: number // cm
+  height: number // cm
+  items: Item[]
+}
 
 type Item = {
-  id: string;
-  catalogId?: string;         // where it came from (optional: custom items)
-  name: string;
-  kind: 'furniture' | 'opening' | 'device' | 'finish' | 'fixture';
-  x: number;                  // from the wall's left edge
-  y: number;                  // height of the bottom edge above the floor
-  w: number; h: number; d: number;  // width, height, depth from the wall
-  rotation: 0 | 90;           // replaces "vertical/horizontal" speakers
-  style: { fill?: string; pattern?: 'slats' | 'hatch' | null };
-  collides: boolean;          // false for finishes such as wood slats
-  locked: boolean;
-  zIndex: number;
-};
+  id: string
+  catalogId?: string // where it came from (optional: custom items)
+  name: string
+  kind: 'furniture' | 'opening' | 'device' | 'finish' | 'fixture'
+  x: number // from the wall's left edge
+  y: number // height of the bottom edge above the floor
+  w: number
+  h: number
+  d: number // width, height, depth from the wall
+  rotation: 0 | 90 // replaces "vertical/horizontal" speakers
+  style: { fill?: string; pattern?: 'slats' | 'hatch' | null }
+  collides: boolean // false for finishes such as wood slats
+  locked: boolean
+  zIndex: number
+}
 ```
 
 **Mapping from the prototype:** the "segments" laid side by side (GTL, door, bookcase, slats) become ordinary items with `x` and `y = 0`. The door is an `opening`, the slats a `finish` with `collides: false`. The "remaining/exceeding cm" badge becomes a generic **coverage** helper, and "fit the slats to the remainder" becomes a generic **fill gap** action that works on any item.
@@ -122,6 +126,7 @@ legacy/Original.html   kept as reference until parity is reached
 ```
 
 **Rules**
+
 - `domain/` imports nothing from React, the store or the browser. That is what makes it testable and reusable (e.g. on a future server).
 - The UI only changes state through `commands.ts`, so every change can be undone and checked.
 - **One coordinate transform** (`Viewport`) converts cm to px for both views. No more `currentScale`/`dataset.originX` globals.
@@ -141,33 +146,33 @@ legacy/Original.html   kept as reference until parity is reached
 
 Each phase ends with a working, tested state and a merge to `main`.
 
-| # | Phase | Contents | Done when |
-|---|---|---|---|
-| 0 | **Scaffold** | Vite+React+TS, Tailwind, ESLint/Prettier, Vitest, CI, i18n setup, move `Original.html` to `legacy/` | CI green on an empty app |
-| 1 | **Domain core** | model, Zod schema, geometry, collisions, layout ops, units, **legacy importer** | Unit tests cover the prototype's behaviour; a prototype JSON imports correctly |
-| 2 | **State & persistence** | Zustand store, commands, undo/redo with drag coalescing, IndexedDB repository, autosave, project list | Create/open/rename/delete projects; reloading keeps everything |
-| 3 | **Canvas (parity)** | Viewport, front view, top view, item shapes (slats pattern, door swing), dimension lines, drag, selection, collision highlighting | Everything in §8 works in the new app |
-| 4 | **Panels** | Library with built-in catalog, inspector, wall settings, alerts panel, FR/EN translations | A user can build a plan of any wall without touching code |
-| 5 | **Pro features** | snapping and guides, multi-select, align/distribute, copy/paste, resize handles, zoom/pan, SVG/PNG/print export, custom catalog entries | |
-| 6 | **Hardening & release** | Playwright e2e, accessibility pass, performance check, error boundary, onboarding/empty states, deploy | Public URL; `legacy/` removed |
-| later | **Cloud** | Supabase auth + `SupabaseRepository`, sharing links, then rooms with several walls | |
+| #     | Phase                   | Contents                                                                                                                                | Done when                                                                      |
+| ----- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 0     | **Scaffold**            | Vite+React+TS, Tailwind, ESLint/Prettier, Vitest, CI, i18n setup, move `Original.html` to `legacy/`                                     | CI green on an empty app                                                       |
+| 1     | **Domain core**         | model, Zod schema, geometry, collisions, layout ops, units, **legacy importer**                                                         | Unit tests cover the prototype's behaviour; a prototype JSON imports correctly |
+| 2     | **State & persistence** | Zustand store, commands, undo/redo with drag coalescing, IndexedDB repository, autosave, project list                                   | Create/open/rename/delete projects; reloading keeps everything                 |
+| 3     | **Canvas (parity)**     | Viewport, front view, top view, item shapes (slats pattern, door swing), dimension lines, drag, selection, collision highlighting       | Everything in §8 works in the new app                                          |
+| 4     | **Panels**              | Library with built-in catalog, inspector, wall settings, alerts panel, FR/EN translations                                               | A user can build a plan of any wall without touching code                      |
+| 5     | **Pro features**        | snapping and guides, multi-select, align/distribute, copy/paste, resize handles, zoom/pan, SVG/PNG/print export, custom catalog entries |                                                                                |
+| 6     | **Hardening & release** | Playwright e2e, accessibility pass, performance check, error boundary, onboarding/empty states, deploy                                  | Public URL; `legacy/` removed                                                  |
+| later | **Cloud**               | Supabase auth + `SupabaseRepository`, sharing links, then rooms with several walls                                                      |                                                                                |
 
 ## 8. Prototype feature checklist
 
-| Prototype | New home |
-|---|---|
-| Wall width/height + remaining-space badge | Wall settings in the inspector + coverage helper |
-| Segments (GTL, door, bookcase, slats) | Catalog items placed at floor level |
-| "TV wall → 541 cm", "fit slats to remainder" | Generic "set width" and "fill gap" actions (the 541 preset disappears) |
-| TV unit, wall TV, "center TV on unit" | Catalog items + generic "center on…" action |
-| Speakers, LCR preset, align to TV | Speaker item + `rotation` + "align/distribute" + optional "LCR around selection" preset |
-| Outlets / switches | Device items |
-| Drag in the front view | Drag in both views (front view: x/y; top view: x/depth) |
-| Collision banner | Red outlines + alerts panel, for **all** colliding items |
-| Undo (10 steps) | Undo/redo, ~100 steps, one drag = one step |
-| Show/hide dimensions | View toggle |
-| JSON save/import with validation | Zod-validated import/export + legacy format migration |
-| Reset | "New project" / "Reset to template" |
+| Prototype                                    | New home                                                                                |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Wall width/height + remaining-space badge    | Wall settings in the inspector + coverage helper                                        |
+| Segments (GTL, door, bookcase, slats)        | Catalog items placed at floor level                                                     |
+| "TV wall → 541 cm", "fit slats to remainder" | Generic "set width" and "fill gap" actions (the 541 preset disappears)                  |
+| TV unit, wall TV, "center TV on unit"        | Catalog items + generic "center on…" action                                             |
+| Speakers, LCR preset, align to TV            | Speaker item + `rotation` + "align/distribute" + optional "LCR around selection" preset |
+| Outlets / switches                           | Device items                                                                            |
+| Drag in the front view                       | Drag in both views (front view: x/y; top view: x/depth)                                 |
+| Collision banner                             | Red outlines + alerts panel, for **all** colliding items                                |
+| Undo (10 steps)                              | Undo/redo, ~100 steps, one drag = one step                                              |
+| Show/hide dimensions                         | View toggle                                                                             |
+| JSON save/import with validation             | Zod-validated import/export + legacy format migration                                   |
+| Reset                                        | "New project" / "Reset to template"                                                     |
 
 ## 9. Risks and open questions
 
