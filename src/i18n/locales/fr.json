@@ -198,7 +198,11 @@
     "distributeX": "Répartir horizontalement",
     "distributeY": "Répartir verticalement",
     "alignHint": "Aligne sur la sélection. Avec un seul objet, le mur sert de référence.",
-    "saveToLibrary": "Ajouter à mes objets"
+    "saveToLibrary": "Ajouter à mes objets",
+    "attachedTo": "Fixé sur",
+    "attachedNone": "Rien (libre)",
+    "carries_one": "{{count}} objet est fixé dessus et le suit.",
+    "carries_other": "{{count}} objets sont fixés dessus et le suivent."
   },
   "shortcuts": {
     "title": "Raccourcis",

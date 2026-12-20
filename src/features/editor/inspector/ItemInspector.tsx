@@ -15,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { LIMITS, type Item, type Unit, type Wall } from '../../../domain/schema'
 import { customEntryFromItem } from '../../../catalog/custom'
+import { descendantIds, hostCandidates } from '../../../domain/attachments'
 import { formatLength } from '../../../domain/units'
 import { useCatalogRepository } from '../../../persistence/repositoryContext'
 import { saveCustomEntry } from '../../../state/catalogStore'
@@ -26,6 +27,7 @@ import {
   fillGapForItem,
   reorderSelection,
   rotateSelection,
+  setParent,
   setSelectionLocked,
   updateItem,
 } from '../../../state/commands'
@@ -39,6 +41,8 @@ export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; un
   const locked = item.locked
   const set = (patch: Partial<Item>) => updateItem(item.id, patch)
   const others = wall.items.filter((o) => o.id !== item.id)
+  const hosts = hostCandidates(wall.items, item)
+  const attachedCount = descendantIds(wall.items, item.id).size
   const catalogRepo = useCatalogRepository()
   const saveToLibrary = () => {
     saveCustomEntry(catalogRepo, customEntryFromItem(item))
@@ -136,6 +140,27 @@ export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; un
             <ArrowRightToLine size={15} />
           </IconButton>
         </div>
+        <label className="mt-2.5 block text-[11px] font-medium text-slate-500">
+          {t('inspector.attachedTo')}
+          <select
+            value={item.parentId ?? ''}
+            disabled={locked}
+            onChange={(e) => setParent(item.id, e.target.value || null)}
+            className="mt-0.5 block w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800"
+          >
+            <option value="">{t('inspector.attachedNone')}</option>
+            {hosts.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {attachedCount > 0 && (
+          <p className="mt-1.5 text-[11px] text-teal-700">
+            {t('inspector.carries', { count: attachedCount })}
+          </p>
+        )}
         {others.length > 0 && (
           <label className="mt-2.5 block text-[11px] font-medium text-slate-500">
             {t('inspector.centerOn')}

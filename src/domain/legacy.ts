@@ -6,6 +6,7 @@
 import { newId } from './ids'
 import { createProject } from './model'
 import { LIMITS, type Item, type Project } from './schema'
+import { normalizeAttachments } from './attachments'
 import { clamp } from './geometry'
 
 export interface LegacyLabels {
@@ -102,8 +103,10 @@ export function convertLegacy(
           break
         case 'slats':
           slatDepth = d
+          // Slats are often resized, so they stay unlocked; the TV and speakers follow them.
           item({
             ...common,
+            locked: false,
             catalogId: 'wood-slats',
             kind: 'finish',
             shape: 'slats',
@@ -230,6 +233,7 @@ export function convertLegacy(
   }
 
   const project = createProject({ name: options.name, wall: { width, height, items } }, options.now)
+  project.walls = project.walls.map((w) => normalizeAttachments(undefined, w))
   project.settings.showDimensions = raw.showDimensions !== false
   return { ok: true, project }
 }

@@ -30,7 +30,7 @@ describe('legacy import (prototype save files)', () => {
     expect([gtl.x, door.x, lib.x, slats.x]).toEqual([0, 42, 150, 240])
     expect(door).toMatchObject({ h: 204, kind: 'opening', shape: 'door', locked: true })
     expect(gtl).toMatchObject({ h: 248, d: 73, kind: 'fixture' })
-    expect(slats).toMatchObject({ kind: 'finish', collides: false, d: 4 })
+    expect(slats).toMatchObject({ kind: 'finish', collides: false, d: 4, locked: false })
   })
 
   it('places furniture in front of the slats', () => {
@@ -120,5 +120,28 @@ describe('project import', () => {
     expect(bad).toMatchObject({ ok: false, error: { code: 'invalid-project' } })
     if (!bad.ok && bad.error.code === 'invalid-project')
       expect(bad.error.details).toContain('walls')
+  })
+})
+
+describe('format migration', () => {
+  it('reads version 1 files and attaches mounted objects', () => {
+    const v1 = { ...createProject({ name: 'Old' }), schemaVersion: 1 }
+    v1.walls[0]!.items.push(
+      makeItem({ id: 'slats', kind: 'finish', shape: 'slats', w: 300, h: 250, collides: false }),
+      makeItem({ id: 'tv', kind: 'device', shape: 'tv', x: 50, y: 90, w: 100, h: 60 }),
+    )
+    const res = parseProjectData(v1, options)
+    if (!res.ok) throw new Error('should migrate')
+    expect(res.project.schemaVersion).toBe(2)
+    expect(res.project.walls[0]!.items.find((i) => i.id === 'tv')!.parentId).toBe('slats')
+  })
+
+  it('attaches the TV and speakers of prototype files to the slats', () => {
+    const res = parseProjectData(livingRoom, options)
+    if (!res.ok) throw new Error('should import')
+    const items = res.project.walls[0]!.items
+    const slats = items.find((i) => i.shape === 'slats')!
+    const attached = items.filter((i) => i.parentId === slats.id).map((i) => i.shape)
+    expect(attached.sort()).toEqual(['speaker', 'speaker', 'speaker', 'tv'])
   })
 })

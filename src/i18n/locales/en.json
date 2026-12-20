@@ -198,7 +198,11 @@
     "distributeX": "Distribute horizontally",
     "distributeY": "Distribute vertically",
     "alignHint": "Aligns on the selection. With one object selected, the wall is used instead.",
-    "saveToLibrary": "Save to my objects"
+    "saveToLibrary": "Save to my objects",
+    "attachedTo": "Fixed on",
+    "attachedNone": "Nothing (free)",
+    "carries_one": "{{count}} object is fixed on it and follows it.",
+    "carries_other": "{{count}} objects are fixed on it and follow it."
   },
   "shortcuts": {
     "title": "Shortcuts",
