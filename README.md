@@ -1,6 +1,18 @@
 # Planora
 
-2D wall planner with synchronized front and top views.
+Plan a wall in 2D: place furniture, doors, TVs, speakers, outlets and finishes, and see them in a front view and a top view that stay in sync, with live dimensions and overlap checks.
+
+Everything runs in the browser. Plans are saved locally (IndexedDB) and can be exported as JSON, PNG, SVG or printed. Interface in French and English.
+
+## Features
+
+- Any wall size; objects from a built-in catalog or saved as "My objects"
+- Drag, resize, multi-select, align, distribute, copy/paste, undo/redo
+- Snapping to edges, centres and grid, with guides (hold Alt to place freely)
+- Dimension chain, distances around the selected object, centre height
+- Overlap and out-of-bounds checks
+- Units: cm, m or inches
+- Import of files saved by the original prototype (`legacy/Original.html`)
 
 ## Development
 
@@ -8,12 +20,28 @@ Requires Node 22+.
 
 ```sh
 npm install
-npm run dev        # start the dev server
-npm run check      # typecheck + lint + format check + tests
-npm run build      # production build in dist/
+npm run dev          # dev server
+npm run check        # typecheck + lint + format check + unit tests
+npm run test:e2e     # browser tests (first run: npx playwright install chromium)
+npm run build        # production build in dist/
 ```
 
 ## Project layout
 
-See [docs/refactor-plan.md](docs/refactor-plan.md) for the architecture and roadmap.
-`legacy/Original.html` is the original single-page prototype, kept as a reference.
+```
+src/
+  domain/        pure TypeScript: model, Zod schema, geometry, collisions, layout, import
+  catalog/       built-in objects, custom objects, templates
+  state/         editor store (history, selection) and editing commands
+  persistence/   repositories (IndexedDB, memory), autosave, file export
+  features/      projects page, editor (canvas, library, inspector, export)
+  ui/            shared components
+  i18n/          fr.json, en.json
+e2e/             Playwright tests
+```
+
+Architecture and roadmap: [docs/refactor-plan.md](docs/refactor-plan.md).
+
+## Deploying
+
+`npm run build` produces a static site in `dist/`. `vercel.json` (Vercel) and `public/_redirects` (Netlify) send every path to `index.html` so links like `/p/<id>` work.

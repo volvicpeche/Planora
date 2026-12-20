@@ -13,7 +13,7 @@ describe('App', () => {
         }}
       />,
     )
-    expect(screen.getByRole('heading', { name: 'Planora' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Planora' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: /example|exemple/i })).toBeInTheDocument()
   })
 })

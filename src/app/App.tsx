@@ -1,8 +1,6 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Route, Routes } from 'react-router'
-import { EditorPage } from '../features/editor/EditorPage'
-import { ProjectsPage } from '../features/projects/ProjectsPage'
 import {
   IndexedDbCatalogRepository,
   IndexedDbProjectRepository,
@@ -10,6 +8,14 @@ import {
 import type { Repositories } from '../persistence/repositoryContext'
 import { RepositoryProvider } from '../persistence/RepositoryProvider'
 import { Toaster } from '../ui/Toaster'
+
+// Each page is loaded on demand, so the project list does not download the editor.
+const EditorPage = lazy(() =>
+  import('../features/editor/EditorPage').then((m) => ({ default: m.EditorPage })),
+)
+const ProjectsPage = lazy(() =>
+  import('../features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
+)
 
 export function App({ repositories }: { repositories?: Repositories }) {
   const { t } = useTranslation()
@@ -24,11 +30,13 @@ export function App({ repositories }: { repositories?: Repositories }) {
   return (
     <RepositoryProvider repositories={repos}>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<ProjectsPage />} />
-          <Route path="/p/:projectId" element={<EditorPage />} />
-          <Route path="*" element={<ProjectsPage />} />
-        </Routes>
+        <Suspense fallback={<div className="h-full" aria-busy="true" />}>
+          <Routes>
+            <Route path="/" element={<ProjectsPage />} />
+            <Route path="/p/:projectId" element={<EditorPage />} />
+            <Route path="*" element={<ProjectsPage />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
       <Toaster closeLabel={t('common.close')} />
     </RepositoryProvider>

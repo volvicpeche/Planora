@@ -235,5 +235,16 @@
     "subtitle": "Front and top views · {{date}}",
     "footer": "Made with Planora",
     "error": "The export failed. Please try again."
+  },
+  "objects": {
+    "title": "Objects on this wall",
+    "empty": "No objects yet. Add some from the list on the left."
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "Planora hit an unexpected error. Your plans are saved in this browser: reloading usually fixes it.",
+    "reload": "Reload",
+    "home": "Back to plans",
+    "details": "Technical details"
   }
 }
