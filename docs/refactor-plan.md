@@ -25,6 +25,15 @@ Phases 0–6 are implemented, one branch per phase, stacked in this order:
 | 5     | `feat/pro-editing`          | Done                                            |
 | 6     | `chore/release-hardening`   | Done, except deploying (hosting not chosen yet) |
 
+Follow-up branches, stacked on phase 6:
+
+| Branch                        | Content                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| `feat/attached-items`         | Objects fixed on a support (`parentId`) and re-centred when it moves or resizes  |
+| `feat/furniture-configurator` | Cabinet fronts: columns, doors, shelves, drawers, base, handles; clearer drawing |
+
+Project format is now **version 2** (`parentId`, `furniture`); version 1 plans and files are migrated on load.
+
 **Where the build differs from this plan**
 
 - **Linter:** oxlint (the Vite template default) instead of ESLint.

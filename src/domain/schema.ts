@@ -1,6 +1,10 @@
 import { z } from 'zod'
+import { FurnitureSchema } from './furniture'
 
-/** Current version of the stored project format. Bump it and add a migration when it changes. */
+/**
+ * Current version of the stored project format. Bump it and add a migration when it changes.
+ * v2: `parentId` and `furniture` on items.
+ */
 export const SCHEMA_VERSION = 2
 
 export const LIMITS = {
@@ -55,6 +59,8 @@ export const ItemSchema = z.object({
   locked: z.boolean().default(false),
   /** Object this one is fixed on (added in format 2). */
   parentId: z.string().max(100).optional(),
+  /** Detailed front for cabinets (added in format 2). */
+  furniture: FurnitureSchema.optional(),
 })
 
 export const WallSchema = z.object({

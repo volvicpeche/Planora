@@ -121,7 +121,8 @@
     "radiator": "Radiateur",
     "column": "Poteau",
     "wood-slats": "Tasseaux bois",
-    "wall-panel": "Panneau mural"
+    "wall-panel": "Panneau mural",
+    "dresser": "Commode"
   },
   "library": {
     "title": "Objets",
@@ -159,7 +160,7 @@
     "name": "Nom",
     "lock": "Verrouiller",
     "unlock": "Déverrouiller",
-    "lockedHint": "Cet objet est verrouillé : il ne peut pas être déplacé ni modifié.",
+    "lockedHint": "Verrouillé : il ne peut pas être déplacé ni redimensionné. Sa façade, sa couleur et son nom restent modifiables.",
     "position": "Position",
     "x": "Depuis la gauche",
     "xHint": "Distance entre le bord gauche du mur et le bord gauche de l’objet",
@@ -250,5 +251,47 @@
     "reload": "Recharger",
     "home": "Retour aux plans",
     "details": "Détails techniques"
+  },
+  "furniture": {
+    "title": "Façade",
+    "intro": "Dessinez les portes, étagères et tiroirs de ce meuble.",
+    "enable": "Configurer la façade",
+    "remove": "Simple",
+    "preset": "Partir d’un modèle",
+    "presetPlaceholder": "Choisir un modèle…",
+    "presets": {
+      "bookcase": "Bibliothèque ouverte",
+      "wardrobe": "Armoire 2 portes",
+      "sideboard": "Buffet 3 portes",
+      "tvUnit": "Meuble TV avec niche",
+      "dresser": "Commode",
+      "wallCabinet": "Meuble mural",
+      "panel": "Une porte"
+    },
+    "columns": "Colonnes",
+    "column": "Col. {{n}}",
+    "open": "Ouvert",
+    "door1": "1 porte",
+    "door2": "2 portes",
+    "shelves": "Étagères",
+    "shelfHeights": "Hauteurs précises ({{unit}}, depuis le bas du rangement)",
+    "shelfHeightsPlaceholder": "Réparties — ou ex. 30 ; 65 ; 100",
+    "drawers": "Tiroirs",
+    "drawersPosition": "Position des tiroirs",
+    "bottom": "En bas",
+    "top": "En haut",
+    "drawerHeight": "Chaque tiroir",
+    "base": "Socle",
+    "bases": {
+      "none": "Aucun",
+      "plinth": "Plinthe",
+      "legs": "Pieds"
+    },
+    "handles": "Poignées",
+    "handleStyles": {
+      "bar": "Barre",
+      "knob": "Bouton",
+      "none": "Sans (push)"
+    }
   }
 }

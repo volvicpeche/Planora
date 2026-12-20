@@ -125,6 +125,7 @@ export function addFromCatalog(
     color: entry.color,
     collides: entry.collides,
     locked: false,
+    ...(entry.furniture ? { furniture: structuredClone(entry.furniture) } : {}),
   }
   changeWall((w) => {
     w.items.push(item)
@@ -150,6 +151,10 @@ export function updateItem(id: string, patch: ItemPatch, options?: ChangeOptions
     const it = wall.items.find((i) => i.id === id)
     if (!it) return
     Object.assign(it, sanitizePatch(patch))
+    // Optional fields set to undefined are removed rather than stored as undefined.
+    for (const key of Object.keys(patch) as Array<keyof ItemPatch>) {
+      if (patch[key] === undefined) delete (it as Partial<Item>)[key]
+    }
   }, options)
 }
 

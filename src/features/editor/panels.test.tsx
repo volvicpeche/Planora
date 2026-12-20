@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from '../../i18n'
@@ -94,5 +94,36 @@ describe('My objects', () => {
     expect((await catalog.list())[0]).toMatchObject({ name: 'Cabinet', w: 100, h: 50 })
     await userEvent.click(screen.getByRole('button', { name: 'Remove “Cabinet” from my objects' }))
     expect(await catalog.list()).toEqual([])
+  })
+})
+
+describe('Furniture configurator', () => {
+  it('configures columns, doors and base in undoable steps', async () => {
+    select(['a'])
+    render(withRepos(<InspectorPanel />))
+    await userEvent.click(screen.getByRole('button', { name: 'Configure the front' }))
+    const front = () => getActiveWall()!.items[0]!.furniture!
+    expect(front().columns).toHaveLength(2)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Columns +' }))
+    expect(front().columns).toHaveLength(3)
+    const col3 = screen.getByRole('radiogroup', { name: 'Col. 3' })
+    await userEvent.click(within(col3).getByRole('radio', { name: 'Open' }))
+    expect(front().columns[2]).toEqual({ doors: 0 })
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Legs' }))
+    expect(front().base).toEqual({ type: 'legs', height: 8 })
+
+    undo()
+    expect(front().base.type).toBe('plinth')
+  })
+
+  it('removes the front', async () => {
+    select(['a'])
+    render(withRepos(<InspectorPanel />))
+    await userEvent.click(screen.getByRole('button', { name: 'Configure the front' }))
+    await userEvent.click(screen.getByRole('button', { name: /Plain/ }))
+    expect(getActiveWall()!.items[0]!.furniture).toBeUndefined()
+    expect('furniture' in getActiveWall()!.items[0]!).toBe(false)
   })
 })

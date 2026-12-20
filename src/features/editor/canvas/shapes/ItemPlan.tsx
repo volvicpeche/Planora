@@ -13,7 +13,7 @@ interface Props {
 export const ItemPlan = memo(function ItemPlan({ item, rect }: Props) {
   const { x, y, w } = rect
   const h = Math.max(2, rect.h)
-  const stroke = shade(item.color, -0.45)
+  const stroke = shade(item.color, -0.55)
   switch (item.shape) {
     case 'door': {
       // Door leaf drawn open at 90° with its swing arc, hinge on the left.
@@ -67,9 +67,8 @@ export const ItemPlan = memo(function ItemPlan({ item, rect }: Props) {
           height={h}
           rx={1.5}
           fill={item.color}
-          fillOpacity={item.kind === 'device' ? 1 : 0.85}
           stroke={stroke}
-          strokeWidth={1.2}
+          strokeWidth={1.5}
         />
       )
   }

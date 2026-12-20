@@ -15,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { LIMITS, type Item, type Unit, type Wall } from '../../../domain/schema'
 import { customEntryFromItem } from '../../../catalog/custom'
+import { canConfigureFront } from '../../../domain/furniture'
 import { descendantIds, hostCandidates } from '../../../domain/attachments'
 import { formatLength } from '../../../domain/units'
 import { useCatalogRepository } from '../../../persistence/repositoryContext'
@@ -35,6 +36,7 @@ import { Button, IconButton } from '../../../ui/Button'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
 import { Toggle } from '../../../ui/Toggle'
+import { FurnitureSection } from './FurnitureSection'
 
 export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; unit: Unit }) {
   const { t, i18n } = useTranslation()
@@ -222,6 +224,8 @@ export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; un
         </Button>
       </Section>
 
+      {canConfigureFront(item) && <FurnitureSection item={item} unit={unit} />}
+
       <Section title={t('inspector.appearance')}>
         <div className="space-y-3">
           <label className="flex items-center justify-between gap-3 text-sm text-slate-700">
@@ -229,7 +233,6 @@ export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; un
             <input
               type="color"
               value={item.color}
-              disabled={locked}
               onChange={(e) => set({ color: e.target.value })}
               className="h-7 w-12 cursor-pointer rounded border border-slate-300 bg-white"
             />
@@ -238,7 +241,6 @@ export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; un
             label={t('inspector.collides')}
             description={t('inspector.collidesHint')}
             checked={item.collides}
-            disabled={locked}
             onChange={(collides) => set({ collides })}
           />
         </div>

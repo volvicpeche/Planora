@@ -1,3 +1,4 @@
+import { furniturePreset, type Furniture } from '../domain/furniture'
 import type { ItemKind, ItemShape } from '../domain/schema'
 
 export interface CatalogEntry {
@@ -14,18 +15,21 @@ export interface CatalogEntry {
   collides: boolean
   /** Takes the wall's full height when placed (cabinets, slat panels, columns). */
   fullHeight?: boolean
+  /** Detailed front for cabinets. */
+  furniture?: Furniture
 }
 
 /** Built-in objects. Names are translated with the `catalog.<id>` key. */
 // prettier-ignore
 export const BUILTIN_CATALOG: readonly CatalogEntry[] = [
   // Furniture
-  { id: 'tv-unit', kind: 'furniture', shape: 'box', w: 180, h: 45, d: 40, y: 0, color: '#cbd5e1', collides: true },
-  { id: 'sideboard', kind: 'furniture', shape: 'box', w: 160, h: 80, d: 45, y: 0, color: '#e2e8f0', collides: true },
-  { id: 'bookcase', kind: 'furniture', shape: 'box', w: 90, h: 200, d: 35, y: 0, color: '#f1f5f9', collides: true },
-  { id: 'tall-cabinet', kind: 'furniture', shape: 'box', w: 90, h: 250, d: 38, y: 0, color: '#f1f5f9', collides: true, fullHeight: true },
-  { id: 'wall-cabinet', kind: 'furniture', shape: 'box', w: 80, h: 40, d: 35, y: 150, color: '#f1f5f9', collides: true },
+  { id: 'tv-unit', kind: 'furniture', shape: 'box', w: 180, h: 45, d: 40, y: 0, color: '#cbd5e1', collides: true, furniture: furniturePreset('tvUnit', 45) },
+  { id: 'sideboard', kind: 'furniture', shape: 'box', w: 160, h: 80, d: 45, y: 0, color: '#e2e8f0', collides: true, furniture: furniturePreset('sideboard', 80) },
+  { id: 'bookcase', kind: 'furniture', shape: 'box', w: 90, h: 200, d: 35, y: 0, color: '#f1f5f9', collides: true, furniture: furniturePreset('bookcase', 200) },
+  { id: 'tall-cabinet', kind: 'furniture', shape: 'box', w: 90, h: 250, d: 38, y: 0, color: '#f1f5f9', collides: true, fullHeight: true, furniture: furniturePreset('wardrobe', 250) },
+  { id: 'wall-cabinet', kind: 'furniture', shape: 'box', w: 80, h: 40, d: 35, y: 150, color: '#f1f5f9', collides: true, furniture: furniturePreset('wallCabinet', 40) },
   { id: 'floating-shelf', kind: 'furniture', shape: 'shelf', w: 80, h: 3, d: 22, y: 120, color: '#d6b48c', collides: true },
+  { id: 'dresser', kind: 'furniture', shape: 'box', w: 80, h: 90, d: 45, y: 0, color: '#e7e5e4', collides: true, furniture: furniturePreset('dresser', 90) },
   { id: 'desk', kind: 'furniture', shape: 'box', w: 120, h: 75, d: 60, y: 0, color: '#e7e5e4', collides: true },
   { id: 'sofa', kind: 'furniture', shape: 'box', w: 220, h: 85, d: 95, y: 0, color: '#94a3b8', collides: true },
   { id: 'bed', kind: 'furniture', shape: 'box', w: 160, h: 50, d: 200, y: 0, color: '#cbd5e1', collides: true },
@@ -41,7 +45,7 @@ export const BUILTIN_CATALOG: readonly CatalogEntry[] = [
   { id: 'switch', kind: 'device', shape: 'switch', w: 8, h: 8, d: 1, y: 110, color: '#ffffff', collides: false },
   { id: 'wall-light', kind: 'device', shape: 'light', w: 15, h: 25, d: 12, y: 180, color: '#fde68a', collides: true },
   // Fixtures
-  { id: 'electrical-panel', kind: 'fixture', shape: 'box', w: 60, h: 250, d: 35, y: 0, color: '#e2e8f0', collides: true, fullHeight: true },
+  { id: 'electrical-panel', kind: 'fixture', shape: 'box', w: 60, h: 250, d: 35, y: 0, color: '#e2e8f0', collides: true, fullHeight: true, furniture: furniturePreset('panel', 250) },
   { id: 'radiator', kind: 'fixture', shape: 'radiator', w: 80, h: 60, d: 10, y: 15, color: '#f8fafc', collides: true },
   { id: 'column', kind: 'fixture', shape: 'box', w: 30, h: 250, d: 30, y: 0, color: '#cbd5e1', collides: true, fullHeight: true },
   // Finishes
