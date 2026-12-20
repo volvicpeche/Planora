@@ -17,6 +17,9 @@ const ProjectsPage = lazy(() =>
   import('../features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
 )
 
+/** The app may be served from a sub-folder, e.g. /Planora/ on GitHub Pages. */
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
+
 export function App({ repositories }: { repositories?: Repositories }) {
   const { t } = useTranslation()
   const repos = useMemo(
@@ -29,7 +32,7 @@ export function App({ repositories }: { repositories?: Repositories }) {
   )
   return (
     <RepositoryProvider repositories={repos}>
-      <BrowserRouter>
+      <BrowserRouter basename={ROUTER_BASENAME}>
         <Suspense fallback={<div className="h-full" aria-busy="true" />}>
           <Routes>
             <Route path="/" element={<ProjectsPage />} />

@@ -15,15 +15,15 @@ From a single-page prototype ([legacy/Original.html](../legacy/Original.html)) t
 
 Phases 0–6 are implemented, one branch per phase, stacked in this order:
 
-| Phase | Branch                      | State                                           |
-| ----- | --------------------------- | ----------------------------------------------- |
-| 0     | `chore/scaffold-vite-react` | Done                                            |
-| 1     | `feat/domain-core`          | Done                                            |
-| 2     | `feat/state-persistence`    | Done                                            |
-| 3     | `feat/editor-canvas`        | Done                                            |
-| 4     | `feat/editor-panels`        | Done                                            |
-| 5     | `feat/pro-editing`          | Done                                            |
-| 6     | `chore/release-hardening`   | Done, except deploying (hosting not chosen yet) |
+| Phase | Branch                      | State                                                 |
+| ----- | --------------------------- | ----------------------------------------------------- |
+| 0     | `chore/scaffold-vite-react` | Done                                                  |
+| 1     | `feat/domain-core`          | Done                                                  |
+| 2     | `feat/state-persistence`    | Done                                                  |
+| 3     | `feat/editor-canvas`        | Done                                                  |
+| 4     | `feat/editor-panels`        | Done                                                  |
+| 5     | `feat/pro-editing`          | Done                                                  |
+| 6     | `chore/release-hardening`   | Done; deployed on GitHub Pages (`chore/github-pages`) |
 
 Follow-up branches, stacked on phase 6:
 
