@@ -135,6 +135,16 @@ export function addFromCatalog(
 
 export type ItemPatch = Partial<Omit<Item, 'id'>>
 
+/** Fixes an object on another one, or frees it (`null`). */
+export function setParent(id: string, parentId: string | null): void {
+  changeWall((wall) => {
+    const it = wall.items.find((i) => i.id === id)
+    if (!it) return
+    if (parentId) it.parentId = parentId
+    else delete it.parentId
+  })
+}
+
 export function updateItem(id: string, patch: ItemPatch, options?: ChangeOptions): void {
   changeWall((wall) => {
     const it = wall.items.find((i) => i.id === id)
@@ -204,9 +214,19 @@ export function deleteSelection(): void {
 function insertCopies(source: Item[], offset: number): void {
   const wall = getActiveWall()
   if (!wall || source.length === 0) return
+  const newIds = new Map(source.map((it) => [it.id, newId('item')]))
   const copies = source.map((it) => {
     const pos = clampToWall({ ...itemRect(it), x: it.x + offset }, wall)
-    return { ...structuredClone(it), id: newId('item'), x: pos.x, y: pos.y, locked: false }
+    const copy: Item = {
+      ...structuredClone(it),
+      id: newIds.get(it.id)!,
+      x: pos.x,
+      y: pos.y,
+      locked: false,
+    }
+    // Copied together with its support: attach to the copy of the support.
+    if (it.parentId && newIds.has(it.parentId)) copy.parentId = newIds.get(it.parentId)!
+    return copy
   })
   changeWall((w) => {
     w.items.push(...copies)

@@ -1,5 +1,6 @@
 import { CustomCatalogEntrySchema, type CustomCatalogEntry } from '../catalog/custom'
-import { ProjectSchema, type Project } from '../domain/schema'
+import { migrateProjectData } from '../domain/migrate'
+import type { Project } from '../domain/schema'
 import type { CatalogRepository } from './CatalogRepository'
 import { openPlanoraDb } from './db'
 import {
@@ -26,9 +27,9 @@ export class IndexedDbProjectRepository implements ProjectRepository {
     const db = await openPlanoraDb(this.dbName)
     const raw = await db.get('projects', id)
     if (!raw) return null
-    const parsed = ProjectSchema.safeParse(raw)
-    if (!parsed.success) throw new Error(`Stored project ${id} is invalid`)
-    return parsed.data
+    const res = migrateProjectData(raw as unknown as Record<string, unknown>)
+    if (!res.ok) throw new Error(`Stored project ${id} cannot be read: ${res.error.code}`)
+    return res.project
   }
 
   async save(project: Project): Promise<void> {

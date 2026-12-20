@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /** Current version of the stored project format. Bump it and add a migration when it changes. */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 export const LIMITS = {
   wallWidth: { min: 50, max: 5000 },
@@ -53,6 +53,8 @@ export const ItemSchema = z.object({
   color,
   collides: z.boolean(),
   locked: z.boolean().default(false),
+  /** Object this one is fixed on (added in format 2). */
+  parentId: z.string().max(100).optional(),
 })
 
 export const WallSchema = z.object({

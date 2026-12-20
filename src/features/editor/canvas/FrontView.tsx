@@ -50,6 +50,8 @@ export function FrontView({
   const floor = frontY(v, wall, 0)
   const selected = wall.items.filter((it) => selection.has(it.id))
   const single = selected.length === 1 ? selected[0]! : null
+  // Objects fixed on the selected support.
+  const attached = single ? wall.items.filter((it) => it.parentId === single.id) : []
 
   return (
     <g>
@@ -150,6 +152,23 @@ export function FrontView({
             stroke={PALETTE.selection}
             strokeWidth={1.5}
             strokeDasharray={it.locked ? '3 3' : undefined}
+            pointerEvents="none"
+          />
+        )
+      })}
+      {attached.map((it) => {
+        const r = frontRect(v, wall, it)
+        return (
+          <rect
+            key={`att-${it.id}`}
+            x={r.x - 2}
+            y={r.y - 2}
+            width={r.w + 4}
+            height={r.h + 4}
+            fill="none"
+            stroke={PALETTE.measure}
+            strokeWidth={1.5}
+            strokeDasharray="2 3"
             pointerEvents="none"
           />
         )

@@ -1,5 +1,6 @@
 import { produce, type Draft } from 'immer'
 import { create } from 'zustand'
+import { normalizeAttachments } from '../domain/attachments'
 import type { Project, Wall } from '../domain/schema'
 
 export const HISTORY_LIMIT = 100
@@ -67,8 +68,9 @@ export function changeProject(
 ): void {
   const { project, past, gestureBase } = get()
   if (!project) return
-  const changed = produce(project, recipe)
-  if (changed === project) return
+  const edited = produce(project, recipe)
+  if (edited === project) return
+  const changed = applyRules(project, edited)
   const next = produce(changed, (d) => {
     d.updatedAt = new Date().toISOString()
   })
@@ -77,6 +79,18 @@ export function changeProject(
     return
   }
   set({ project: next, past: pushLimited(past, project), future: [] })
+}
+
+/** Rules applied after every change (attached objects follow their support). */
+function applyRules(before: Project, after: Project): Project {
+  let touched = false
+  const walls = after.walls.map((wall) => {
+    const prev = before.walls.find((w) => w.id === wall.id)
+    const next = prev === wall ? wall : normalizeAttachments(prev, wall)
+    if (next !== wall) touched = true
+    return next
+  })
+  return touched ? { ...after, walls } : after
 }
 
 function pushLimited(list: Project[], entry: Project): Project[] {

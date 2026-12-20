@@ -1,7 +1,7 @@
-import { z } from 'zod'
 import { newId } from './ids'
 import { convertLegacy, isLegacyData, type LegacyError, type LegacyLabels } from './legacy'
-import { ProjectSchema, type Project } from './schema'
+import { migrateProjectData } from './migrate'
+import type { Project } from './schema'
 
 export type ImportError =
   | { code: 'invalid-json'; details: string }
@@ -43,15 +43,9 @@ export function parseProjectData(raw: unknown, options: ImportOptions): ImportRe
     })
     return res.ok ? { ok: true, project: res.project, source: 'legacy' } : res
   }
-  const version = (raw as { schemaVersion?: unknown }).schemaVersion
-  if (version !== undefined && version !== 1) {
-    return { ok: false, error: { code: 'unsupported-version', version } }
-  }
-  const parsed = ProjectSchema.safeParse(raw)
-  if (!parsed.success) {
-    return { ok: false, error: { code: 'invalid-project', details: z.prettifyError(parsed.error) } }
-  }
-  return { ok: true, project: ensureUniqueIds(parsed.data), source: 'project' }
+  const res = migrateProjectData(raw as Record<string, unknown>)
+  if (!res.ok) return res
+  return { ok: true, project: ensureUniqueIds(res.project), source: 'project' }
 }
 
 /** Replaces duplicated wall or item ids, which would break selection. */

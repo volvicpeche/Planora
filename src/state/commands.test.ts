@@ -15,6 +15,7 @@ import {
   paste,
   reorderSelection,
   rotateSelection,
+  setParent,
   setSelectionLocked,
   setWallSize,
   updateItem,
@@ -116,5 +117,30 @@ describe('commands', () => {
   it('limits the wall size', () => {
     setWallSize({ width: 10, height: 99999 })
     expect(getActiveWall()).toMatchObject({ width: 50, height: 1000 })
+  })
+})
+
+describe('attached objects in the editor', () => {
+  it('re-centres the TV group when the slats are resized, in one undo step', () => {
+    const project = createProject({ name: 'TV wall', wall: { width: 758, height: 248 } })
+    loadProject(project)
+    const slats = addFromCatalog(findCatalogEntry('wood-slats')!, 'Slats', { x: 390 })!
+    updateItem(slats, { x: 240, w: 300 })
+    const tv = addFromCatalog(findCatalogEntry('tv-65')!, 'TV', { x: 390, y: 120 })!
+    expect(item(tv).parentId).toBe(slats)
+    const before = item(tv).x
+    updateItem(slats, { w: 541 })
+    expect(item(tv).x).toBeCloseTo(240 + 541 / 2 - 145 / 2)
+    undo()
+    expect(item(tv).x).toBe(before)
+  })
+
+  it('keeps links when a support is duplicated with its objects', () => {
+    select(['a', 'b'])
+    setParent('b', 'a')
+    select(['a', 'b'])
+    duplicateSelection()
+    const [copyA, copyB] = items().slice(2)
+    expect(copyB!.parentId).toBe(copyA!.id)
   })
 })
