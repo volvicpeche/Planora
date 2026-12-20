@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { startAutosave } from '../../persistence/autosave'
-import { useRepository } from '../../persistence/repositoryContext'
+import { useCatalogRepository, useRepository } from '../../persistence/repositoryContext'
+import { loadCustomCatalog } from '../../state/catalogStore'
 import { closeProject, loadProject } from '../../state/editorStore'
 import { PanelLeft, PanelRight } from 'lucide-react'
 import { IconButton } from '../../ui/Button'
@@ -26,6 +27,11 @@ export function EditorPage() {
   const [panel, setPanel] = useState<'library' | 'inspector' | null>(null)
 
   useEditorShortcuts()
+
+  const catalogRepo = useCatalogRepository()
+  useEffect(() => {
+    loadCustomCatalog(catalogRepo).catch((err: unknown) => console.error(err))
+  }, [catalogRepo])
 
   useEffect(() => {
     if (!projectId) return

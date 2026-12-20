@@ -1,0 +1,94 @@
+import { createElement } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+import type { Project, Wall } from '../../../domain/schema'
+import { downloadBlob, slugify } from '../../../persistence/fileIO'
+import { MARGINS, VIEW_GAP_PX, planDepthFor, type Viewport } from '../canvas/viewport'
+import { Drawing, HEADER, type DrawingText } from './Drawing'
+
+const WIDTH = 1600
+const FOOTER = 36
+
+/** Standalone SVG of both views, sized for printing or sharing. */
+export function renderDrawingSvg(
+  project: Project,
+  wall: Wall,
+  text: DrawingText,
+): { svg: string; width: number; height: number } {
+  const depth = planDepthFor(wall.items)
+  const scale = (WIDTH - MARGINS.left - MARGINS.right) / wall.width
+  const viewport: Viewport = { scale, ox: MARGINS.left, oy: MARGINS.top }
+  const height = Math.ceil(
+    HEADER + MARGINS.top + (wall.height + depth) * scale + VIEW_GAP_PX + MARGINS.bottom + FOOTER,
+  )
+
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  flushSync(() => {
+    root.render(
+      createElement(Drawing, { wall, project, text, width: WIDTH, height, viewport, depth }),
+    )
+  })
+  // Item tooltips are useful on screen only.
+  host.querySelectorAll('title').forEach((el) => el.remove())
+  host.querySelectorAll('[data-handle]').forEach((el) => el.remove())
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>\n${host.innerHTML}`
+  root.unmount()
+  return { svg, width: WIDTH, height }
+}
+
+export function downloadSvg(project: Project, svg: string): void {
+  downloadBlob(`${slugify(project.name)}.svg`, new Blob([svg], { type: 'image/svg+xml' }))
+}
+
+export async function downloadPng(
+  project: Project,
+  drawing: { svg: string; width: number; height: number },
+  pixelRatio = 2,
+): Promise<void> {
+  const url = URL.createObjectURL(new Blob([drawing.svg], { type: 'image/svg+xml' }))
+  try {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = drawing.width * pixelRatio
+    canvas.height = drawing.height * pixelRatio
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Canvas not available')
+    ctx.scale(pixelRatio, pixelRatio)
+    ctx.drawImage(img, 0, 0)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+    if (!blob) throw new Error('PNG encoding failed')
+    downloadBlob(`${slugify(project.name)}.png`, blob)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/** Prints the drawing through a hidden frame, so no popup is needed. */
+export function printDrawing(title: string, svg: string): void {
+  const frame = document.createElement('iframe')
+  frame.style.position = 'fixed'
+  frame.style.width = '0'
+  frame.style.height = '0'
+  frame.style.border = '0'
+  document.body.appendChild(frame)
+  const doc = frame.contentDocument
+  if (!doc) return
+  doc.open()
+  doc.write(
+    `<!doctype html><html><head><title>${escapeHtml(title)}</title><style>@page{size:landscape;margin:10mm}html,body{margin:0}svg{width:100%;height:auto}</style></head><body>${svg.replace(/^<\?xml[^>]*>\s*/, '')}</body></html>`,
+  )
+  doc.close()
+  frame.contentWindow?.focus()
+  frame.contentWindow?.print()
+  setTimeout(() => frame.remove(), 1000)
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  )
+}

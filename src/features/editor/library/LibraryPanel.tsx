@@ -1,10 +1,14 @@
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BUILTIN_CATALOG, CATALOG_KINDS, type CatalogEntry } from '../../../catalog/builtin'
 import type { Item } from '../../../domain/schema'
 import { formatNumber } from '../../../domain/units'
+import type { CustomCatalogEntry } from '../../../catalog/custom'
+import { useCatalogRepository } from '../../../persistence/repositoryContext'
+import { deleteCustomEntry, useCatalogStore } from '../../../state/catalogStore'
 import { addFromCatalog } from '../../../state/commands'
+import { toast } from '../../../ui/toastStore'
 import { useEditorStore } from '../../../state/editorStore'
 import { CATALOG_DRAG_TYPE } from '../canvas/dom'
 import { ItemFront } from '../canvas/shapes/ItemFront'
@@ -20,16 +24,38 @@ export function LibraryPanel() {
   const { t, i18n } = useTranslation()
   const [query, setQuery] = useState('')
   const unit = useEditorStore((s) => s.project?.settings.unit ?? 'cm')
+  const custom = useCatalogStore((s) => s.custom)
+  const catalogRepo = useCatalogRepository()
+
+  const nameOf = (entry: CatalogEntry | CustomCatalogEntry) =>
+    'name' in entry ? entry.name : t(`catalog.${entry.id}`)
 
   const groups = useMemo(() => {
     const q = normalize(query.trim())
-    return CATALOG_KINDS.map((kind) => ({
-      kind,
-      entries: BUILTIN_CATALOG.filter(
-        (e) => e.kind === kind && (!q || normalize(t(`catalog.${e.id}`)).includes(q)),
-      ),
-    })).filter((g) => g.entries.length > 0)
-  }, [query, t])
+    const matches = (e: CatalogEntry | CustomCatalogEntry) =>
+      !q || normalize('name' in e ? e.name : t(`catalog.${e.id}`)).includes(q)
+    const builtin = CATALOG_KINDS.map((kind) => ({
+      key: kind as string,
+      title: t(`kinds.${kind}`),
+      custom: false,
+      entries: BUILTIN_CATALOG.filter((e) => e.kind === kind && matches(e)) as Array<
+        CatalogEntry | CustomCatalogEntry
+      >,
+    }))
+    const mine = {
+      key: 'custom',
+      title: t('library.mine'),
+      custom: true,
+      entries: custom.filter(matches) as Array<CatalogEntry | CustomCatalogEntry>,
+    }
+    return [mine, ...builtin].filter((g) => g.entries.length > 0)
+  }, [query, t, custom])
+
+  const remove = (entry: CustomCatalogEntry) => {
+    deleteCustomEntry(catalogRepo, entry.id)
+      .then(() => toast(t('library.removed', { name: entry.name })))
+      .catch(() => toast(t('library.saveError'), 'error'))
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -56,16 +82,16 @@ export function LibraryPanel() {
           <p className="mt-4 text-sm text-slate-500">{t('library.noResults')}</p>
         )}
         {groups.map((group) => (
-          <section key={group.kind} className="mt-3">
+          <section key={group.key} className="mt-3">
             <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              {t(`kinds.${group.kind}`)}
+              {group.title}
             </h3>
             <ul className="grid grid-cols-2 gap-1.5">
               {group.entries.map((entry) => {
-                const name = t(`catalog.${entry.id}`)
+                const name = nameOf(entry)
                 const size = `${formatNumber(entry.w, unit, i18n.language)} × ${entry.fullHeight ? '↕' : formatNumber(entry.h, unit, i18n.language)}`
                 return (
-                  <li key={entry.id}>
+                  <li key={entry.id} className="relative">
                     <button
                       type="button"
                       draggable
@@ -83,6 +109,17 @@ export function LibraryPanel() {
                       </span>
                       <span className="text-[10px] tabular-nums text-slate-400">{size}</span>
                     </button>
+                    {group.custom && 'name' in entry && (
+                      <button
+                        type="button"
+                        aria-label={t('library.remove', { name })}
+                        title={t('library.remove', { name })}
+                        onClick={() => remove(entry)}
+                        className="absolute right-1 top-1 rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                      >
+                        <X size={12} />
+                      </button>
+                    )}
                   </li>
                 )
               })}
@@ -96,7 +133,7 @@ export function LibraryPanel() {
 
 const PREVIEW = { w: 64, h: 40, pad: 3 }
 
-function Preview({ entry }: { entry: CatalogEntry }) {
+function Preview({ entry }: { entry: CatalogEntry | CustomCatalogEntry }) {
   const h = entry.fullHeight ? 250 : entry.h
   const scale = Math.min((PREVIEW.w - PREVIEW.pad * 2) / entry.w, (PREVIEW.h - PREVIEW.pad * 2) / h)
   const w = entry.w * scale

@@ -7,13 +7,18 @@ import {
   Copy,
   Lock,
   LockOpen,
+  PackagePlus,
   RotateCw,
   SendToBack,
   Trash2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { LIMITS, type Item, type Unit, type Wall } from '../../../domain/schema'
+import { customEntryFromItem } from '../../../catalog/custom'
 import { formatLength } from '../../../domain/units'
+import { useCatalogRepository } from '../../../persistence/repositoryContext'
+import { saveCustomEntry } from '../../../state/catalogStore'
+import { toast } from '../../../ui/toastStore'
 import {
   centerSelection,
   deleteSelection,
@@ -34,6 +39,12 @@ export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; un
   const locked = item.locked
   const set = (patch: Partial<Item>) => updateItem(item.id, patch)
   const others = wall.items.filter((o) => o.id !== item.id)
+  const catalogRepo = useCatalogRepository()
+  const saveToLibrary = () => {
+    saveCustomEntry(catalogRepo, customEntryFromItem(item))
+      .then(() => toast(t('library.saved', { name: item.name }), 'success'))
+      .catch(() => toast(t('library.saveError'), 'error'))
+  }
 
   return (
     <>
@@ -212,6 +223,9 @@ export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; un
         <div className="flex flex-wrap gap-1.5">
           <Button size="sm" icon={<Copy size={14} />} onClick={duplicateSelection}>
             {t('inspector.duplicate')}
+          </Button>
+          <Button size="sm" icon={<PackagePlus size={14} />} onClick={saveToLibrary}>
+            {t('inspector.saveToLibrary')}
           </Button>
           <Button
             size="sm"

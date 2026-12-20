@@ -2,7 +2,6 @@ import {
   ChevronLeft,
   CloudAlert,
   CloudCheck,
-  Download,
   Grid2x2Check,
   Maximize,
   Redo2,
@@ -14,7 +13,6 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { downloadProjectJson } from '../../persistence/fileIO'
 import { renameProject, updateSettings } from '../../state/commands'
 import { canRedo, canUndo, redo, undo, useEditorStore } from '../../state/editorStore'
 import { IconButton } from '../../ui/Button'
@@ -91,7 +89,7 @@ export function TopBar() {
       </div>
 
       <div className="flex items-center gap-2">
-        <ExportMenu onJson={() => downloadProjectJson(project)} icon={<Download size={16} />} />
+        <ExportMenu />
         <LanguageSwitch />
       </div>
     </header>

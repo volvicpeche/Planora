@@ -1,13 +1,87 @@
-import type { ReactNode } from 'react'
+import { Braces, ChevronDown, Download, FileImage, Image, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { downloadProjectJson } from '../../persistence/fileIO'
+import { getActiveWall, useEditorStore } from '../../state/editorStore'
 import { Button } from '../../ui/Button'
+import { Menu } from '../../ui/Menu'
+import { toast } from '../../ui/toastStore'
 
-/** Export actions. Image export is added with the export feature. */
-export function ExportMenu({ onJson, icon }: { onJson: () => void; icon: ReactNode }) {
-  const { t } = useTranslation()
+export function ExportMenu() {
+  const { t, i18n } = useTranslation()
+
+  const drawing = async () => {
+    const { project } = useEditorStore.getState()
+    const wall = getActiveWall()
+    if (!project || !wall) return null
+    const mod = await import('./export/exportDrawing')
+    const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(new Date())
+    const result = mod.renderDrawingSvg(project, wall, {
+      title: project.name,
+      subtitle: t('export.subtitle', { date }),
+      footer: t('export.footer'),
+    })
+    return { project, mod, result }
+  }
+
+  const run = (fn: () => Promise<void>) => () => {
+    fn().catch((err: unknown) => {
+      console.error(err)
+      toast(t('export.error'), 'error')
+    })
+  }
+
   return (
-    <Button size="sm" icon={icon} onClick={onJson}>
-      <span className="hidden sm:inline">{t('editor.exportJson')}</span>
-    </Button>
+    <Menu
+      trigger={({ open, toggle }) => (
+        <Button
+          size="sm"
+          icon={<Download size={16} />}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          onClick={toggle}
+        >
+          <span className="hidden sm:inline">{t('editor.export')}</span>
+          <ChevronDown size={14} />
+        </Button>
+      )}
+      items={[
+        {
+          label: t('export.png'),
+          description: t('export.pngHint'),
+          icon: <Image size={16} />,
+          onSelect: run(async () => {
+            const d = await drawing()
+            if (d) await d.mod.downloadPng(d.project, d.result)
+          }),
+        },
+        {
+          label: t('export.svg'),
+          description: t('export.svgHint'),
+          icon: <FileImage size={16} />,
+          onSelect: run(async () => {
+            const d = await drawing()
+            if (d) d.mod.downloadSvg(d.project, d.result.svg)
+          }),
+        },
+        {
+          label: t('export.print'),
+          description: t('export.printHint'),
+          icon: <Printer size={16} />,
+          onSelect: run(async () => {
+            const d = await drawing()
+            if (d) d.mod.printDrawing(d.project.name, d.result.svg)
+          }),
+        },
+        {
+          label: t('export.json'),
+          description: t('export.jsonHint'),
+          icon: <Braces size={16} />,
+          onSelect: () => {
+            const { project } = useEditorStore.getState()
+            if (project) downloadProjectJson(project)
+          },
+        },
+      ]}
+    />
   )
 }

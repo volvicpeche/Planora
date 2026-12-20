@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
-import type { ProjectRepository } from './ProjectRepository'
-import { RepositoryContext } from './repositoryContext'
+import { RepositoryContext, type Repositories } from './repositoryContext'
 
 export function RepositoryProvider({
-  repository,
+  repositories,
   children,
 }: {
-  repository: ProjectRepository
+  repositories: Repositories
   children: ReactNode
 }) {
-  return <RepositoryContext.Provider value={repository}>{children}</RepositoryContext.Provider>
+  return <RepositoryContext.Provider value={repositories}>{children}</RepositoryContext.Provider>
 }

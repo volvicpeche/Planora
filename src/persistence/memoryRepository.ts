@@ -1,3 +1,5 @@
+import type { CustomCatalogEntry } from '../catalog/custom'
+import type { CatalogRepository } from './CatalogRepository'
 import type { Project } from '../domain/schema'
 import {
   sortByRecent,
@@ -29,5 +31,21 @@ export class MemoryProjectRepository implements ProjectRepository {
 
   async delete(id: string): Promise<void> {
     this.projects.delete(id)
+  }
+}
+
+export class MemoryCatalogRepository implements CatalogRepository {
+  private readonly entries = new Map<string, CustomCatalogEntry>()
+
+  async list(): Promise<CustomCatalogEntry[]> {
+    return [...this.entries.values()].sort((a, b) => a.name.localeCompare(b.name))
+  }
+
+  async save(entry: CustomCatalogEntry): Promise<void> {
+    this.entries.set(entry.id, { ...entry })
+  }
+
+  async delete(id: string): Promise<void> {
+    this.entries.delete(id)
   }
 }

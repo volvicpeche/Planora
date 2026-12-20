@@ -128,7 +128,12 @@
     "search": "Rechercher un objet",
     "hint": "Cliquez pour ajouter au centre du mur, ou glissez sur le plan.",
     "noResults": "Aucun objet ne correspond.",
-    "addTitle": "Ajouter « {{name}} »"
+    "addTitle": "Ajouter « {{name}} »",
+    "mine": "Mes objets",
+    "saved": "« {{name}} » ajouté à mes objets",
+    "removed": "« {{name}} » retiré de mes objets",
+    "remove": "Retirer « {{name}} » de mes objets",
+    "saveError": "Impossible d’enregistrer vos objets dans ce navigateur."
   },
   "units": {
     "cm": "Centimètres",
@@ -192,7 +197,8 @@
     "alignBottom": "Aligner les bords bas",
     "distributeX": "Répartir horizontalement",
     "distributeY": "Répartir verticalement",
-    "alignHint": "Aligne sur la sélection. Avec un seul objet, le mur sert de référence."
+    "alignHint": "Aligne sur la sélection. Avec un seul objet, le mur sert de référence.",
+    "saveToLibrary": "Ajouter à mes objets"
   },
   "shortcuts": {
     "title": "Raccourcis",
@@ -216,5 +222,18 @@
       "zoom": "Ctrl + molette",
       "redo": "Ctrl Maj Z"
     }
+  },
+  "export": {
+    "png": "Image (PNG)",
+    "pngHint": "Pour partager ou envoyer par message",
+    "svg": "Dessin vectoriel (SVG)",
+    "svgHint": "Net à toutes les tailles, s’ouvre dans les logiciels de dessin",
+    "print": "Imprimer ou enregistrer en PDF",
+    "printHint": "Page paysage avec les cotes",
+    "json": "Fichier Planora (JSON)",
+    "jsonHint": "Pour sauvegarder ou ouvrir sur un autre appareil",
+    "subtitle": "Vue de face et vue de dessus · {{date}}",
+    "footer": "Réalisé avec Planora",
+    "error": "L’export a échoué. Veuillez réessayer."
   }
 }

@@ -128,7 +128,12 @@
     "search": "Search objects",
     "hint": "Click to add to the centre of the wall, or drag onto the plan.",
     "noResults": "No object matches your search.",
-    "addTitle": "Add “{{name}}”"
+    "addTitle": "Add “{{name}}”",
+    "mine": "My objects",
+    "saved": "“{{name}}” added to my objects",
+    "removed": "“{{name}}” removed from my objects",
+    "remove": "Remove “{{name}}” from my objects",
+    "saveError": "Your objects could not be saved in this browser."
   },
   "units": {
     "cm": "Centimetres",
@@ -192,7 +197,8 @@
     "alignBottom": "Align bottom edges",
     "distributeX": "Distribute horizontally",
     "distributeY": "Distribute vertically",
-    "alignHint": "Aligns on the selection. With one object selected, the wall is used instead."
+    "alignHint": "Aligns on the selection. With one object selected, the wall is used instead.",
+    "saveToLibrary": "Save to my objects"
   },
   "shortcuts": {
     "title": "Shortcuts",
@@ -216,5 +222,18 @@
       "zoom": "Ctrl + scroll",
       "redo": "Ctrl Shift Z"
     }
+  },
+  "export": {
+    "png": "Image (PNG)",
+    "pngHint": "To share or send by message",
+    "svg": "Vector drawing (SVG)",
+    "svgHint": "Sharp at any size, opens in design tools",
+    "print": "Print or save as PDF",
+    "printHint": "Landscape page with dimensions",
+    "json": "Planora file (JSON)",
+    "jsonHint": "To back up or open on another device",
+    "subtitle": "Front and top views · {{date}}",
+    "footer": "Made with Planora",
+    "error": "The export failed. Please try again."
   }
 }

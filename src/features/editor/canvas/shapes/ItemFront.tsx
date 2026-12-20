@@ -21,7 +21,9 @@ interface Props {
 export const ItemFront = memo(function ItemFront({ item, rect, scale, showLabel }: Props) {
   const { x, y, w, h } = rect
   const stroke = shade(item.color, -0.45)
-  const label = showLabel && w > 36 && h > 14 ? fitLabel(item.name, w) : null
+  // Outlets and switches are too small for a label; their tooltip names them.
+  const labelled = showLabel && item.shape !== 'outlet' && item.shape !== 'switch'
+  const label = labelled && w > 36 && h > 14 ? fitLabel(item.name, w) : null
 
   return (
     <g>
