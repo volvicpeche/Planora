@@ -35,6 +35,7 @@ export const BUILTIN_CATALOG: readonly CatalogEntry[] = [
   { id: 'bed', kind: 'furniture', shape: 'box', w: 160, h: 50, d: 200, y: 0, color: '#cbd5e1', collides: true },
   // Openings
   { id: 'door', kind: 'opening', shape: 'door', w: 90, h: 204, d: 6, y: 0, color: '#334155', collides: true },
+  { id: 'french-window', kind: 'opening', shape: 'window', w: 140, h: 215, d: 20, y: 0, color: '#bae6fd', collides: true },
   { id: 'window', kind: 'opening', shape: 'window', w: 120, h: 125, d: 20, y: 95, color: '#bae6fd', collides: true },
   // Devices
   { id: 'tv-55', kind: 'device', shape: 'tv', w: 123, h: 71, d: 6, y: 90, color: '#0f172a', collides: true },

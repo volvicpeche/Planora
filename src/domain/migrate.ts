@@ -10,6 +10,7 @@ export type MigrateError =
  * v1 → v2: objects can be attached to a support (`parentId`, filled in automatically)
  * and cabinets can have a detailed front (`furniture`, optional).
  * v2 → v3: projects can describe a whole room (`room`, optional); older ones are single walls.
+ * v3 → v4: rooms can have partition walls (`room.partitions`, empty by default).
  */
 export function migrateProjectData(
   raw: Record<string, unknown>,

@@ -196,6 +196,7 @@ function keepExisting(selection: string[], project: Project): string[] {
   const ids = new Set([
     ...project.walls.flatMap((w) => w.items.map((it) => it.id)),
     ...(project.room?.items.map((it) => it.id) ?? []),
+    ...(project.room?.partitions.map((p) => p.id) ?? []),
   ])
   return selection.filter((id) => ids.has(id))
 }
@@ -220,7 +221,8 @@ export function clearSelection(): void {
 export function selectAll(): void {
   const { view, project } = get()
   if (view === 'room') {
-    set({ selection: project?.room?.items.map((it) => it.id) ?? [] })
+    const room = project?.room
+    set({ selection: room ? [...room.items, ...room.partitions].map((it) => it.id) : [] })
     return
   }
   const wall = getActiveWall()

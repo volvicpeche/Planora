@@ -4,6 +4,7 @@ import { ItemInspector } from './ItemInspector'
 import { MultiInspector } from './MultiInspector'
 import { WallInspector } from './WallInspector'
 import { FloorItemInspector, FloorMultiInspector } from '../room/FloorItemInspector'
+import { PartitionInspector } from '../room/PartitionInspector'
 import { RoomInspector } from '../room/RoomInspector'
 
 export function InspectorPanel() {
@@ -16,22 +17,34 @@ export function InspectorPanel() {
   if (view === 'room') {
     const { room } = project
     const floor = room ? room.items.filter((it) => selection.includes(it.id)) : []
+    const parts = room ? room.partitions.filter((pt) => selection.includes(pt.id)) : []
+    const wallItems = project.walls.flatMap((w) =>
+      w.items.filter((it) => selection.includes(it.id)).map((it) => ({ wall: w, item: it })),
+    )
+    const count = floor.length + parts.length + wallItems.length
+    const single = count === 1 ? (floor[0] ?? parts[0] ?? wallItems[0]?.item) : undefined
     return (
       <div className="flex h-full flex-col">
         <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-900">
-          {floor.length === 0
-            ? t('room.title')
-            : floor.length === 1
-              ? floor[0]!.name
-              : t('inspector.selection')}
+          {count === 0 ? t('room.title') : single ? single.name : t('inspector.selection')}
         </h2>
         <div className="flex-1 overflow-y-auto">
           {!room && <p className="p-4 text-sm text-slate-500">{t('room.noRoomInspector')}</p>}
-          {room && floor.length === 0 && <RoomInspector project={project} room={room} />}
-          {floor.length === 1 && (
-            <FloorItemInspector item={floor[0]!} unit={project.settings.unit} />
+          {room && count === 0 && <RoomInspector project={project} room={room} />}
+          {count === 1 && floor[0] && (
+            <FloorItemInspector item={floor[0]} unit={project.settings.unit} />
           )}
-          {floor.length > 1 && <FloorMultiInspector items={floor} />}
+          {count === 1 && parts[0] && room && (
+            <PartitionInspector part={parts[0]} room={room} unit={project.settings.unit} />
+          )}
+          {count === 1 && wallItems[0] && (
+            <ItemInspector
+              item={wallItems[0].item}
+              wall={wallItems[0].wall}
+              unit={project.settings.unit}
+            />
+          )}
+          {count > 1 && <FloorMultiInspector count={count} />}
         </div>
       </div>
     )

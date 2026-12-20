@@ -11,6 +11,7 @@ import {
   LIMITS,
   type FloorItem,
   type Item,
+  type Partition,
   type Project,
   type Room,
   type RoomShape,
@@ -47,6 +48,7 @@ export function createRoom(init: RoomInit = {}): Room {
     // The top wall (A) keeps the full width, so turning a wall into a room keeps its length.
     corner: 'se',
     items: [],
+    partitions: [],
   }
 }
 
@@ -172,6 +174,47 @@ export function floorItemCorners(item: Pick<FloorItem, 'x' | 'y' | 'w' | 'd' | '
     x: item.x + lx! * cos - ly! * sin,
     y: item.y + lx! * sin + ly! * cos,
   }))
+}
+
+export function partitionLength(p: Pick<Partition, 'x1' | 'y1' | 'x2' | 'y2'>): number {
+  return Math.hypot(p.x2 - p.x1, p.y2 - p.y1)
+}
+
+/** Angle of a partition in degrees, clockwise from the x axis, in [0, 360). */
+export function partitionAngle(p: Pick<Partition, 'x1' | 'y1' | 'x2' | 'y2'>): number {
+  return normalizeAngle((Math.atan2(p.y2 - p.y1, p.x2 - p.x1) * 180) / Math.PI)
+}
+
+/** Outline of a partition: its centre line widened by half its thickness on each side. */
+export function partitionCorners(
+  p: Pick<Partition, 'x1' | 'y1' | 'x2' | 'y2' | 'thickness'>,
+): Point[] {
+  const len = partitionLength(p) || 1
+  const nx = (-(p.y2 - p.y1) / len) * (p.thickness / 2)
+  const ny = ((p.x2 - p.x1) / len) * (p.thickness / 2)
+  return [
+    { x: p.x1 + nx, y: p.y1 + ny },
+    { x: p.x2 + nx, y: p.y2 + ny },
+    { x: p.x2 - nx, y: p.y2 - ny },
+    { x: p.x1 - nx, y: p.y1 - ny },
+  ]
+}
+
+/** Closest wall of the room to a point, and the distance along it from its left end. */
+export function nearestWall(
+  room: Room,
+  p: Point,
+): { index: number; along: number; distance: number } {
+  let best = { index: 0, along: 0, distance: Infinity }
+  for (const seg of roomSegments(room)) {
+    const along = Math.max(
+      0,
+      Math.min(seg.length, (p.x - seg.a.x) * seg.dir.x + (p.y - seg.a.y) * seg.dir.y),
+    )
+    const distance = distanceToSegment(p, seg.a, seg.b)
+    if (distance < best.distance) best = { index: seg.index, along, distance }
+  }
+  return best
 }
 
 export interface Box {
@@ -327,7 +370,7 @@ export function wallLetter(index: number): string {
 export interface RoomProblems {
   /** Pairs of overlapping objects: floor/floor or floor/wall item. */
   collisions: Array<[string, string]>
-  /** Floor objects that stick out of the room. */
+  /** Floor objects and partitions that stick out of the room. */
   outside: string[]
 }
 
@@ -346,6 +389,7 @@ export function findRoomProblems(project: Project): RoomProblems {
       .map((it) => ({ it, poly: wallItemFootprint(seg, it) }))
   })
 
+  const partitions = room.partitions.map((p) => ({ p, poly: partitionCorners(p) }))
   const collisions: Array<[string, string]> = []
   for (let i = 0; i < floor.length; i++) {
     const a = floor[i]!
@@ -353,6 +397,9 @@ export function findRoomProblems(project: Project): RoomProblems {
     for (let j = i + 1; j < floor.length; j++) {
       const b = floor[j]!
       if (b.it.collides && polygonsOverlap(a.poly, b.poly)) collisions.push([a.it.id, b.it.id])
+    }
+    for (const part of partitions) {
+      if (polygonsOverlap(a.poly, part.poly)) collisions.push([a.it.id, part.p.id])
     }
     for (const w of wallSolids) {
       // A wall cabinet above a sofa does not touch it.
@@ -362,7 +409,10 @@ export function findRoomProblems(project: Project): RoomProblems {
       }
     }
   }
-  const outside = floor.filter((f) => !isInsideOutline(f.poly, outline)).map((f) => f.it.id)
+  const outside = [
+    ...floor.filter((f) => !isInsideOutline(f.poly, outline)).map((f) => f.it.id),
+    ...partitions.filter((f) => !isInsideOutline(f.poly, outline)).map((f) => f.p.id),
+  ]
   return { collisions, outside }
 }
 
@@ -378,6 +428,7 @@ export function findFreeSpot(project: Project, size: { w: number; d: number }): 
   const segments = roomSegments(room)
   const obstacles = [
     ...room.items.filter((it) => it.collides).map((it) => floorItemCorners(it)),
+    ...room.partitions.map((p) => partitionCorners(p)),
     ...project.walls.flatMap((wall, i) => {
       const seg = segments[i]
       if (!seg) return []
@@ -419,8 +470,16 @@ export interface WallDistance {
  * Free space between an object and the walls, measured straight out from the middle of each
  * side of its bounding box (left, right, up, down on the plan).
  */
-export function distancesToWalls(box: Box, room: Room): WallDistance[] {
-  const segments = roomSegments(room)
+export function distancesToWalls(box: Box, room: Room, excludeId?: string): WallDistance[] {
+  const segments: Array<{ a: Point; b: Point }> = [
+    ...roomSegments(room),
+    ...room.partitions
+      .filter((p) => p.id !== excludeId)
+      .flatMap((p) => {
+        const c = partitionCorners(p)
+        return c.map((a, i) => ({ a, b: c[(i + 1) % c.length]! }))
+      }),
+  ]
   const cx = box.x + box.w / 2
   const cy = box.y + box.h / 2
   const rays: Array<{ from: Point; dir: Point }> = [
@@ -457,6 +516,33 @@ function rayHitsSegment(o: Point, d: Point, a: Point, b: Point): number | null {
   const u = ((a.x - o.x) * d.y - (a.y - o.y) * d.x) / denom
   if (t < -0.01 || u < -1e-6 || u > 1 + 1e-6) return null
   return Math.max(0, t)
+}
+
+/**
+ * Left edge for a new wall item of width `w` placed from `y` to `y + h`: the free spot closest
+ * to `preferred` (by default the middle of the wall) that overlaps no other solid item.
+ */
+export function freeXOnWall(
+  wall: Pick<Wall, 'width' | 'items'>,
+  size: { w: number; h: number; y: number },
+  preferred = (wall.width - size.w) / 2,
+): number {
+  const max = Math.max(0, wall.width - size.w)
+  const solids = wall.items.filter(
+    (it) =>
+      it.collides &&
+      it.kind !== 'finish' &&
+      Math.min(size.y + size.h, it.y + it.h) - Math.max(size.y, it.y) > 0.2,
+  )
+  const free = (x: number) =>
+    solids.every((it) => Math.min(x + size.w, it.x + it.w) - Math.max(x, it.x) <= 0.2)
+  const start = Math.min(max, Math.max(0, preferred))
+  for (let d = 0; d <= wall.width; d += 5) {
+    for (const x of [start - d, start + d]) {
+      if (x >= 0 && x <= max && free(x)) return Math.round(x * 10) / 10
+    }
+  }
+  return start
 }
 
 /** Normalises an angle to [0, 360). */

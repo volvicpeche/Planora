@@ -144,7 +144,8 @@
     "floor-bed-140": "Double bed 140",
     "floor-bed-160": "Queen bed 160",
     "floor-desk": "Desk",
-    "floor-box": "Cabinet (block)"
+    "floor-box": "Cabinet (block)",
+    "french-window": "French window"
   },
   "library": {
     "title": "Objects",
@@ -320,7 +321,7 @@
   "room": {
     "title": "Room",
     "canvasLabel": "Room floor plan seen from above",
-    "canvasHint": "Drag objects to place them · Click a wall to select it, double-click to open it",
+    "canvasHint": "Drag furniture and partitions · Doors slide along their wall · Double-click a wall to open it",
     "createTitle": "Create a room",
     "createText": "Draw the room’s outline, then place furniture on the floor (sofa, table…) and see it all from above.",
     "createKeepsWall": "Your current wall becomes wall A (at the top of the plan) and keeps all its objects.",
@@ -359,7 +360,7 @@
     "rotateRight": "Turn 90° right",
     "positionHint": "Position of the centre from the top-left corner of the plan. Distances to the walls show on the plan.",
     "collides": "Check for overlaps",
-    "libraryHint": "Click to place in the middle of the room, or drag onto the plan.",
+    "libraryHint": "Click to add (doors go on the selected wall), or drag onto the plan.",
     "libraryNoRoom": "Create the room first to place furniture in it.",
     "noRoomInspector": "This plan has a single wall. Create a room around it to place furniture on the floor.",
     "widthFromRoom": "Set by the room’s shape",
@@ -368,8 +369,28 @@
       "living": "Living room",
       "dining": "Dining room",
       "bedroom": "Bedroom",
-      "other": "Other"
-    }
+      "other": "Other",
+      "structure": "Walls and openings"
+    },
+    "structure": {
+      "door": "Door",
+      "french-window": "French window",
+      "window": "Window",
+      "partition": "Partition wall",
+      "low-wall": "Low wall"
+    },
+    "structureHint": {
+      "opening": "On a wall",
+      "partition": "In the room"
+    },
+    "partition": "Partition",
+    "length": "Length",
+    "thickness": "Thickness",
+    "fullHeight": "Up to the ceiling",
+    "lowWallHeight": "Low wall (110 cm)",
+    "startX": "Start X",
+    "startY": "Start Y",
+    "partitionHint": "Drag the partition to move it, or its ends to stretch and turn it. They snap to the walls."
   },
   "views": {
     "label": "View",

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { findFloorEntry } from '../catalog/floor'
+import { findCatalogEntry } from '../catalog/builtin'
+import { findFloorEntry, findStructureEntry, type StructureEntry } from '../catalog/floor'
 import { createProject } from '../domain/model'
 import { makeItem } from '../domain/testUtils'
 import {
@@ -15,6 +16,12 @@ import {
 } from './editorStore'
 import {
   addFloorItem,
+  addOpening,
+  addPartition,
+  movePartitions,
+  setPartitionAngle,
+  setPartitionLength,
+  slideWallItems,
   copyFloorSelection,
   createRoomForProject,
   deleteFloorSelection,
@@ -133,5 +140,66 @@ describe('floor objects', () => {
     select([id])
     undo()
     expect(useEditorStore.getState().selection).toEqual([])
+  })
+})
+
+describe('doors and partitions', () => {
+  const partition = findStructureEntry('partition') as Extract<
+    StructureEntry,
+    { type: 'partition' }
+  >
+  const lowWall = findStructureEntry('low-wall') as Extract<StructureEntry, { type: 'partition' }>
+  const door = findCatalogEntry('door')!
+
+  beforeEach(() => {
+    createRoomForProject({ width: 500, depth: 400, height: 250 })
+  })
+
+  it('puts a door on the selected wall, next to what is already there', () => {
+    const id = addOpening(door, 'Door')!
+    const wallA = project().walls[0]!
+    const placed = wallA.items.find((it) => it.id === id)!
+    // The TV (100..220) is in the way of the middle (205..295).
+    expect(placed.x).toBe(220)
+    expect(useEditorStore.getState().selection).toEqual([id])
+  })
+
+  it('puts a dropped door on the wall under the pointer, and slides it', () => {
+    const id = addOpening(door, 'Door', { wallIndex: 1, along: 100 })!
+    const wallB = project().walls[1]!
+    expect(wallB.items[0]).toMatchObject({ id, x: 55 })
+    expect(getActiveWall()!.id).toBe(wallB.id)
+    slideWallItems(new Map([[id, 1000]]))
+    expect(project().walls[1]!.items[0]!.x).toBe(400 - 90)
+    nudgeFloorSelection(0, -20) // wall B runs downwards: moving up slides it back
+    expect(project().walls[1]!.items[0]!.x).toBe(290)
+    deleteFloorSelection()
+    expect(project().walls[1]!.items).toHaveLength(0)
+  })
+
+  it('adds partitions and low walls no higher than the ceiling', () => {
+    const a = addPartition(partition, 'Partition', { x: 250, y: 200 })!
+    const b = addPartition(lowWall, 'Low wall')!
+    const [pa, pb] = room().partitions
+    expect(pa).toMatchObject({ id: a, x1: 175, x2: 325, y1: 200, height: 250 })
+    expect(pb!.id).toBe(b)
+    expect(pb!.height).toBe(110)
+  })
+
+  it('stretches, turns, moves, rotates and copies partitions', () => {
+    const id = addPartition(partition, 'Partition', { x: 250, y: 200 })!
+    setPartitionLength(id, 200)
+    expect(room().partitions[0]).toMatchObject({ x1: 175, x2: 375 })
+    setPartitionAngle(id, 90)
+    expect(room().partitions[0]).toMatchObject({ x1: 175, y1: 200, x2: 175, y2: 400 })
+    movePartitions(new Map([[id, { x1: 0, y1: 0, x2: 0, y2: 100 }]]))
+    rotateFloorSelection(90)
+    expect(room().partitions[0]).toMatchObject({ x1: 50, y1: 50, x2: -50, y2: 50 })
+    duplicateFloorSelection()
+    expect(room().partitions).toHaveLength(2)
+    expect(room().partitions[1]).toMatchObject({ x1: 70, y1: 70 })
+    selectAll()
+    deleteFloorSelection()
+    expect(room().partitions).toHaveLength(0)
   })
 })

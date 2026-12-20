@@ -4,6 +4,11 @@ import {
   createRoom,
   distancesToWalls,
   findFreeSpot,
+  freeXOnWall,
+  nearestWall,
+  partitionAngle,
+  partitionCorners,
+  partitionLength,
   findRoomProblems,
   floorItemBounds,
   floorItemCorners,
@@ -191,5 +196,71 @@ describe('distances to walls', () => {
   it('measures the free space around an object', () => {
     const d = distancesToWalls({ x: 100, y: 50, w: 100, h: 50 }, rect)
     expect(d.map((x) => Math.round(x.distance)).sort((a, b) => a - b)).toEqual([50, 100, 300, 300])
+  })
+})
+
+describe('partitions', () => {
+  const part = {
+    id: 'p1',
+    name: '',
+    x1: 100,
+    y1: 200,
+    x2: 300,
+    y2: 200,
+    thickness: 10,
+    height: 250,
+    color: '#64748b',
+    locked: false,
+  }
+
+  it('has a length, an angle and an outline', () => {
+    expect(partitionLength(part)).toBe(200)
+    expect(partitionAngle({ ...part, x2: 100, y2: 300 })).toBe(90)
+    const c = partitionCorners(part)
+    expect(c[0]).toEqual({ x: 100, y: 205 })
+    expect(c[2]).toEqual({ x: 300, y: 195 })
+  })
+
+  it('collides with floor objects and must stay in the room', () => {
+    const base = syncRoomWalls({ ...createProject({ name: 'p' }), room: rect })
+    const project = {
+      ...base,
+      room: {
+        ...rect,
+        items: [floor({ id: 'sofa', x: 200, y: 220 }), floor({ id: 'ok', x: 200, y: 300 })],
+        partitions: [part, { ...part, id: 'p2', x2: 600 }],
+      },
+    }
+    const problems = findRoomProblems(project)
+    expect(problems.collisions).toContainEqual(['sofa', 'p1'])
+    expect(problems.collisions.flat()).not.toContain('ok')
+    expect(problems.outside).toEqual(['p2'])
+  })
+
+  it('is measured by the distances of nearby objects', () => {
+    const room = { ...rect, partitions: [part] }
+    const d = distancesToWalls({ x: 150, y: 250, w: 100, h: 50 }, room)
+    expect(Math.min(...d.map((x) => x.distance))).toBeCloseTo(45)
+  })
+})
+
+describe('openings', () => {
+  it('finds the closest wall to a point on the plan', () => {
+    expect(nearestWall(rect, { x: 120, y: 10 })).toMatchObject({ index: 0, along: 120 })
+    expect(nearestWall(rect, { x: 490, y: 300 })).toMatchObject({ index: 1, along: 300 })
+    // Bottom wall runs right to left: 400 cm from its left end at (500, 400).
+    expect(nearestWall(rect, { x: 100, y: 395 })).toMatchObject({ index: 2, along: 400 })
+  })
+
+  it('places a door in a free spot of the wall', () => {
+    const wall = {
+      width: 500,
+      items: [makeItem({ id: 'unit', x: 150, w: 200, h: 50 })],
+    }
+    // Both sides of the unit are as close to the middle; the left one wins.
+    expect(freeXOnWall(wall, { w: 90, h: 204, y: 0 })).toBe(60)
+    expect(freeXOnWall(wall, { w: 90, h: 204, y: 0 }, 20)).toBe(20)
+    // A window above the unit fits in the middle.
+    expect(freeXOnWall(wall, { w: 100, h: 100, y: 100 })).toBe(200)
   })
 })

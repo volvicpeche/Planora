@@ -105,3 +105,38 @@ test('creates a room, furnishes it and opens one of its walls', async ({ page })
   await page.getByRole('tab', { name: 'Room' }).click()
   await expect(page.locator('[data-floor-id]')).toHaveCount(2)
 })
+
+test('adds a door and a partition from the room plan', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New plan' }).first().click()
+  await page.getByText('Empty room').click()
+  await page.getByRole('button', { name: 'Create' }).click()
+
+  // The door goes on the selected wall (B).
+  await page.getByRole('button', { name: /^B Wall B/ }).click()
+  await page.getByTitle('Add “Door”').click()
+  await expect(page.getByRole('heading', { name: 'Door', level: 2 })).toBeVisible()
+  await expect(page.locator('[data-wall-item-id]')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /^B Wall B.*1 object/ })).toBeVisible()
+
+  await page.getByTitle('Add “Partition wall”').click()
+  await expect(page.locator('[data-partition-id]')).toHaveCount(1)
+  await page.getByLabel('Length').fill('200')
+  await page.getByLabel('Length').press('Enter')
+  await expect(page.getByText('200 cm').first()).toBeVisible()
+
+  // Dragging an end stretches it.
+  const end = page.locator('[data-partition-end="2"]')
+  const box = (await end.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 60, box.y + box.height / 2, { steps: 5 })
+  await page.mouse.up()
+  await expect(page.getByLabel('Length')).not.toHaveValue('200')
+
+  await page.keyboard.press('Delete')
+  await expect(page.locator('[data-partition-id]')).toHaveCount(0)
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('[data-partition-id]')).toHaveCount(1)
+})
