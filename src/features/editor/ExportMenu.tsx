@@ -10,16 +10,22 @@ export function ExportMenu() {
   const { t, i18n } = useTranslation()
 
   const drawing = async () => {
-    const { project } = useEditorStore.getState()
+    const { project, view } = useEditorStore.getState()
     const wall = getActiveWall()
     if (!project || !wall) return null
     const mod = await import('./export/exportDrawing')
     const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(new Date())
-    const result = mod.renderDrawingSvg(project, wall, {
+    const roomPlan = view === 'room' && Boolean(project.room)
+    const text = {
       title: project.name,
-      subtitle: t('export.subtitle', { date }),
+      subtitle: t(roomPlan ? 'export.roomSubtitle' : 'export.subtitle', { date }),
       footer: t('export.footer'),
-    })
+    }
+    // The room view exports the floor plan; the wall view exports the open wall.
+    const result =
+      roomPlan && project.room
+        ? mod.renderRoomSvg(project, project.room, text)
+        : mod.renderDrawingSvg(project, wall, text)
     return { project, mod, result }
   }
 

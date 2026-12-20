@@ -1,15 +1,19 @@
 import { produce, type Draft } from 'immer'
 import { create } from 'zustand'
 import { normalizeAttachments } from '../domain/attachments'
+import { syncRoomWalls } from '../domain/room'
 import type { Project, Wall } from '../domain/schema'
 
 export const HISTORY_LIMIT = 100
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
+/** Floor plan of the whole room, or front and top views of one wall. */
+export type EditorView = 'room' | 'wall'
 
 export interface EditorState {
   project: Project | null
   activeWallId: string | null
+  view: EditorView
   /** Older versions of the project, most recent last. */
   past: Project[]
   /** Versions undone, most recent last. */
@@ -23,6 +27,7 @@ export interface EditorState {
 const initialState: EditorState = {
   project: null,
   activeWallId: null,
+  view: 'wall',
   past: [],
   future: [],
   gestureBase: null,
@@ -40,7 +45,28 @@ export function loadProject(project: Project): void {
     ...initialState,
     project,
     activeWallId: project.walls[0]?.id ?? null,
+    view: project.room ? 'room' : 'wall',
   })
+}
+
+/** Switches between the room plan and the wall views. The selection belongs to one view. */
+export function setView(view: EditorView): void {
+  if (get().view === view) return
+  set({ view, selection: [] })
+}
+
+/** Highlights a wall (room plan) or shows it (wall view). */
+export function setActiveWall(wallId: string): void {
+  const { project, activeWallId, view } = get()
+  if (!project || activeWallId === wallId) return
+  if (!project.walls.some((w) => w.id === wallId)) return
+  set({ activeWallId: wallId, selection: view === 'wall' ? [] : get().selection })
+}
+
+/** Opens the front and top views of a wall. */
+export function openWall(wallId: string): void {
+  setActiveWall(wallId)
+  setView('wall')
 }
 
 export function closeProject(): void {
@@ -75,15 +101,19 @@ export function changeProject(
     d.updatedAt = new Date().toISOString()
   })
   if (options.transient || gestureBase) {
-    set({ project: next })
+    set({ project: next, ...keepActiveWall(next) })
     return
   }
-  set({ project: next, past: pushLimited(past, project), future: [] })
+  set({ project: next, past: pushLimited(past, project), future: [], ...keepActiveWall(next) })
 }
 
-/** Rules applied after every change (attached objects follow their support). */
-function applyRules(before: Project, after: Project): Project {
-  let touched = false
+/**
+ * Rules applied after every change: the walls follow the room outline, and attached objects
+ * follow their support.
+ */
+function applyRules(before: Project, edited: Project): Project {
+  const after = syncRoomWalls(edited)
+  let touched = after !== edited
   const walls = after.walls.map((wall) => {
     const prev = before.walls.find((w) => w.id === wall.id)
     const next = prev === wall ? wall : normalizeAttachments(prev, wall)
@@ -91,6 +121,13 @@ function applyRules(before: Project, after: Project): Project {
     return next
   })
   return touched ? { ...after, walls } : after
+}
+
+/** Falls back to the first wall when the active one no longer exists (room made smaller). */
+function keepActiveWall(project: Project): Partial<EditorState> {
+  const { activeWallId } = get()
+  if (project.walls.some((w) => w.id === activeWallId)) return {}
+  return { activeWallId: project.walls[0]?.id ?? null }
 }
 
 function pushLimited(list: Project[], entry: Project): Project[] {
@@ -138,6 +175,7 @@ export function undo(): void {
     past: past.slice(0, -1),
     future: [...future, project],
     selection: keepExisting(get().selection, previous),
+    ...keepActiveWall(previous),
   })
 }
 
@@ -150,11 +188,15 @@ export function redo(): void {
     past: pushLimited(past, project),
     future: future.slice(0, -1),
     selection: keepExisting(get().selection, next),
+    ...keepActiveWall(next),
   })
 }
 
 function keepExisting(selection: string[], project: Project): string[] {
-  const ids = new Set(project.walls.flatMap((w) => w.items.map((it) => it.id)))
+  const ids = new Set([
+    ...project.walls.flatMap((w) => w.items.map((it) => it.id)),
+    ...(project.room?.items.map((it) => it.id) ?? []),
+  ])
   return selection.filter((id) => ids.has(id))
 }
 
@@ -176,6 +218,11 @@ export function clearSelection(): void {
 }
 
 export function selectAll(): void {
+  const { view, project } = get()
+  if (view === 'room') {
+    set({ selection: project?.room?.items.map((it) => it.id) ?? [] })
+    return
+  }
   const wall = getActiveWall()
   if (wall) set({ selection: wall.items.map((it) => it.id) })
 }

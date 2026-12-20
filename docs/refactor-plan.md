@@ -31,8 +31,17 @@ Follow-up branches, stacked on phase 6:
 | ----------------------------- | -------------------------------------------------------------------------------- |
 | `feat/attached-items`         | Objects fixed on a support (`parentId`) and re-centred when it moves or resizes  |
 | `feat/furniture-configurator` | Cabinet fronts: columns, doors, shelves, drawers, base, handles; clearer drawing |
+| `feat/room-generator`         | Rooms (rectangle or L) whose walls follow the outline; floor furniture on a plan |
 
-Project format is now **version 2** (`parentId`, `furniture`); version 1 plans and files are migrated on load.
+Project format is now **version 3** (`room`, optional). Versions 1 and 2 are migrated on load.
+
+**Rooms (`feat/room-generator`)**
+
+- `project.room` holds the generator settings (shape, width, depth, height, L cut-out and corner) and the floor objects. Projects without `room` are single walls, as before.
+- The walls are derived from the outline: wall _i_ runs from corner _i_ to corner _i + 1_, clockwise, seen from inside, so a wall item at `x` sits `x` cm from corner _i_. `syncRoomWalls` runs after every change (in `applyRules`): it sets lengths and heights, adds walls, and drops extra ones while keeping ids and items in order.
+- Floor objects (`FloorItem`) have a centre, a free rotation, width/depth/height. Overlaps are checked between floor objects, and against wall items when their heights overlap (a wall cabinet above a sofa is fine).
+- Editor: a **Room / Wall** switch in the top bar. The room view has its own viewport, library (floor catalog), inspector and shortcuts; double-clicking a wall opens its front view. Export in the room view produces the floor plan.
+- **Next:** a 3D view of the whole room (React Three Fiber), on its own branch.
 
 **Where the build differs from this plan**
 
@@ -191,7 +200,7 @@ Each phase ends with a working, tested state and a merge to `main`.
 | 4     | **Panels**              | Library with built-in catalog, inspector, wall settings, alerts panel, FR/EN translations                                               | A user can build a plan of any wall without touching code                      |
 | 5     | **Pro features**        | snapping and guides, multi-select, align/distribute, copy/paste, resize handles, zoom/pan, SVG/PNG/print export, custom catalog entries |                                                                                |
 | 6     | **Hardening & release** | Playwright e2e, accessibility pass, performance check, error boundary, onboarding/empty states, deploy                                  | Public URL; `legacy/` removed                                                  |
-| later | **Cloud**               | Supabase auth + `SupabaseRepository`, sharing links, then rooms with several walls                                                      |                                                                                |
+| later | **Cloud**               | Supabase auth + `SupabaseRepository`, sharing links (rooms with several walls are done, see Status)                                     |                                                                                |
 
 ## 8. Prototype feature checklist
 

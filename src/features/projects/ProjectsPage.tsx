@@ -167,6 +167,7 @@ export function ProjectsPage() {
                     template: 'living-room',
                     width: 0,
                     height: 0,
+                    depth: 0,
                   })
                 }
               >

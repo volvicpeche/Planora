@@ -43,12 +43,19 @@
     "deleteConfirm": "“{{name}}” will be deleted from this browser. Export it first if you want to keep a copy.",
     "deleted": "“{{name}}” deleted",
     "copyOf": "{{name}} (copy)",
-    "loadError": "Your plans could not be loaded from this browser."
+    "loadError": "Your plans could not be loaded from this browser.",
+    "roomWidth": "Width (cm)",
+    "roomDepth": "Depth (cm)",
+    "roomHeight": "Height (cm)"
   },
   "templates": {
     "blank": {
       "name": "Empty wall",
       "description": "Any size, add objects yourself."
+    },
+    "room": {
+      "name": "Empty room",
+      "description": "A rectangular room with its 4 walls, ready to furnish."
     },
     "living-room": {
       "name": "Living room example",
@@ -122,7 +129,22 @@
     "column": "Column",
     "wood-slats": "Wood slats",
     "wall-panel": "Wall panel",
-    "dresser": "Chest of drawers"
+    "dresser": "Chest of drawers",
+    "floor-sofa": "Sofa (2-3 seats)",
+    "floor-sofa-3": "Large sofa",
+    "floor-corner-sofa": "Corner sofa",
+    "floor-armchair": "Armchair",
+    "floor-coffee-table": "Coffee table",
+    "floor-rug": "Rug",
+    "floor-lamp": "Floor lamp",
+    "floor-plant": "Plant",
+    "floor-dining-table": "Dining table",
+    "floor-round-table": "Round table",
+    "floor-chair": "Chair",
+    "floor-bed-140": "Double bed 140",
+    "floor-bed-160": "Queen bed 160",
+    "floor-desk": "Desk",
+    "floor-box": "Cabinet (block)"
   },
   "library": {
     "title": "Objects",
@@ -239,7 +261,8 @@
     "jsonHint": "To back up or open on another device",
     "subtitle": "Front and top views · {{date}}",
     "footer": "Made with Planora",
-    "error": "The export failed. Please try again."
+    "error": "The export failed. Please try again.",
+    "roomSubtitle": "Room plan · {{date}}"
   },
   "objects": {
     "title": "Objects on this wall",
@@ -293,5 +316,67 @@
       "knob": "Knob",
       "none": "Push (none)"
     }
+  },
+  "room": {
+    "title": "Room",
+    "canvasLabel": "Room floor plan seen from above",
+    "canvasHint": "Drag objects to place them · Click a wall to select it, double-click to open it",
+    "createTitle": "Create a room",
+    "createText": "Draw the room’s outline, then place furniture on the floor (sofa, table…) and see it all from above.",
+    "createKeepsWall": "Your current wall becomes wall A (at the top of the plan) and keeps all its objects.",
+    "create": "Create the room",
+    "shape": "Shape",
+    "shapes": {
+      "rect": "Rectangle",
+      "l": "L-shaped"
+    },
+    "width": "Width",
+    "depth": "Depth",
+    "height": "Ceiling height",
+    "cutCorner": "Removed corner",
+    "cutWidth": "Cut-out width",
+    "cutDepth": "Cut-out depth",
+    "hint": "Walls follow the room’s shape: their length updates and their objects stay in place.",
+    "walls": "Walls",
+    "wallDefault": "Wall {{letter}}",
+    "wallTitle": "Wall {{letter}} {{name}}",
+    "objectsCount_one": "{{count}} object",
+    "objectsCount_other": "{{count}} objects",
+    "openWall": "Open the front view",
+    "openWallNamed": "Open wall {{letter}}",
+    "wallsHint": "Open a wall to place a TV, outlets, wall cabinets… They then show on the plan.",
+    "overlap": "{{a}} overlaps {{b}}",
+    "outside": "{{name}} sticks out of the room",
+    "floorObjects": "Floor objects",
+    "object": "Object",
+    "delete": "Delete",
+    "itemWidth": "Width",
+    "itemDepth": "Depth",
+    "centerX": "Centre X",
+    "centerY": "Centre Y",
+    "rotation": "Rotation",
+    "rotateLeft": "Turn 90° left",
+    "rotateRight": "Turn 90° right",
+    "positionHint": "Position of the centre from the top-left corner of the plan. Distances to the walls show on the plan.",
+    "collides": "Check for overlaps",
+    "libraryHint": "Click to place in the middle of the room, or drag onto the plan.",
+    "libraryNoRoom": "Create the room first to place furniture in it.",
+    "noRoomInspector": "This plan has a single wall. Create a room around it to place furniture on the floor.",
+    "widthFromRoom": "Set by the room’s shape",
+    "wallInRoomHint": "This wall’s length comes from the room; change it in the Room view.",
+    "groups": {
+      "living": "Living room",
+      "dining": "Dining room",
+      "bedroom": "Bedroom",
+      "other": "Other"
+    }
+  },
+  "views": {
+    "label": "View",
+    "room": "Room",
+    "wall": "Wall",
+    "roomHint": "Room floor plan seen from above",
+    "wallHint": "Front and top views of one wall",
+    "pickWall": "Pick the wall"
   }
 }

@@ -9,6 +9,7 @@ export type MigrateError =
  * Upgrades stored or exported project data to the current format, then validates it.
  * v1 → v2: objects can be attached to a support (`parentId`, filled in automatically)
  * and cabinets can have a detailed front (`furniture`, optional).
+ * v2 → v3: projects can describe a whole room (`room`, optional); older ones are single walls.
  */
 export function migrateProjectData(
   raw: Record<string, unknown>,

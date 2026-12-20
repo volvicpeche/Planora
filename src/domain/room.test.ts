@@ -1,0 +1,195 @@
+import { describe, expect, it } from 'vitest'
+import { createProject } from './model'
+import {
+  createRoom,
+  distancesToWalls,
+  findFreeSpot,
+  findRoomProblems,
+  floorItemBounds,
+  floorItemCorners,
+  isInsideOutline,
+  normalizeAngle,
+  polygonsOverlap,
+  roomCenter,
+  roomOutline,
+  roomSegments,
+  syncRoomWalls,
+  wallItemFootprint,
+} from './room'
+import type { FloorItem, Room } from './schema'
+import { makeItem } from './testUtils'
+
+function floor(init: Partial<FloorItem> = {}): FloorItem {
+  return {
+    id: init.id ?? 'f1',
+    name: '',
+    shape: 'box',
+    x: 100,
+    y: 100,
+    rotation: 0,
+    w: 100,
+    d: 50,
+    h: 80,
+    color: '#cccccc',
+    collides: true,
+    locked: false,
+    ...init,
+  }
+}
+
+const rect: Room = createRoom({ width: 500, depth: 400, height: 250 })
+const lShape: Room = { ...rect, shape: 'l', cutWidth: 200, cutDepth: 150, corner: 'ne' }
+
+describe('room outline', () => {
+  it('lists the corners of a rectangle clockwise from the top-left', () => {
+    expect(roomOutline(rect)).toEqual([
+      { x: 0, y: 0 },
+      { x: 500, y: 0 },
+      { x: 500, y: 400 },
+      { x: 0, y: 400 },
+    ])
+  })
+
+  it('removes the chosen corner in an L-shaped room', () => {
+    expect(roomOutline(lShape)).toHaveLength(6)
+    expect(roomOutline(lShape)[1]).toEqual({ x: 300, y: 0 })
+    for (const corner of ['ne', 'nw', 'se', 'sw'] as const) {
+      const segs = roomSegments({ ...lShape, corner })
+      const perimeter = segs.reduce((sum, s) => sum + s.length, 0)
+      // An L has the same perimeter as its bounding rectangle.
+      expect(perimeter).toBeCloseTo(1800)
+    }
+  })
+
+  it('keeps both arms of the L when the cut is too large', () => {
+    const outline = roomOutline({ ...lShape, cutWidth: 5000 })
+    expect(outline[1]!.x).toBe(50)
+  })
+
+  it('gives each wall an inward normal', () => {
+    const [top, right, bottom, left] = roomSegments(rect)
+    expect(top!.normal).toEqual({ x: -0, y: 1 })
+    expect(right!.normal).toEqual({ x: -1, y: 0 })
+    expect(bottom!.normal.y).toBe(-1)
+    expect(left!.normal.x).toBe(1)
+  })
+})
+
+describe('walls follow the room', () => {
+  it('creates one wall per side with its length and the room height', () => {
+    const project = syncRoomWalls({ ...createProject({ name: 'p' }), room: lShape })
+    expect(project.walls.map((w) => w.width)).toEqual([300, 150, 200, 250, 500, 400])
+    expect(project.walls.every((w) => w.height === 250)).toBe(true)
+  })
+
+  it('keeps existing walls and their items, and drops the extra ones', () => {
+    const base = createProject({ name: 'p', wall: { width: 500 } })
+    base.walls[0]!.items.push(makeItem({ id: 'tv' }))
+    const asL = syncRoomWalls({ ...base, room: lShape })
+    const back = syncRoomWalls({ ...asL, room: rect })
+    expect(back.walls).toHaveLength(4)
+    expect(back.walls[0]!.id).toBe(base.walls[0]!.id)
+    expect(back.walls[0]!.items[0]!.id).toBe('tv')
+    expect(back.walls[0]!.width).toBe(500)
+  })
+
+  it('returns the same project when nothing changes', () => {
+    const p = syncRoomWalls({ ...createProject({ name: 'p' }), room: rect })
+    expect(syncRoomWalls(p)).toBe(p)
+  })
+})
+
+describe('floor items', () => {
+  it('turns the footprint with the rotation', () => {
+    const b = floorItemBounds(floor({ rotation: 90 }))
+    expect(b.w).toBeCloseTo(50)
+    expect(b.h).toBeCloseTo(100)
+    expect(floorItemCorners(floor())[0]).toEqual({ x: 50, y: 75 })
+  })
+
+  it('detects overlapping and separate shapes', () => {
+    const a = floorItemCorners(floor())
+    expect(polygonsOverlap(a, floorItemCorners(floor({ x: 160 })))).toBe(true)
+    expect(polygonsOverlap(a, floorItemCorners(floor({ x: 200 })))).toBe(false)
+    expect(polygonsOverlap(a, floorItemCorners(floor({ x: 170, rotation: 45 })))).toBe(true)
+  })
+
+  it('knows when an object crosses the notch of an L-shaped room', () => {
+    const outline = roomOutline(lShape)
+    expect(isInsideOutline(floorItemCorners(floor({ x: 150, y: 200 })), outline)).toBe(true)
+    // Bottom-right is in the room, top-right corner is in the cut-out.
+    expect(isInsideOutline(floorItemCorners(floor({ x: 350, y: 100 })), outline)).toBe(false)
+    expect(isInsideOutline(floorItemCorners(floor({ x: 450, y: 200 })), outline)).toBe(true)
+  })
+
+  it('places new objects inside the room', () => {
+    const c = roomCenter({ ...lShape, cutWidth: 400, cutDepth: 300 })
+    expect(isInsideOutline([c], roomOutline({ ...lShape, cutWidth: 400, cutDepth: 300 }))).toBe(
+      true,
+    )
+  })
+
+  it('normalises angles', () => {
+    expect(normalizeAngle(-90)).toBe(270)
+    expect(normalizeAngle(450)).toBe(90)
+    expect(normalizeAngle(360)).toBe(0)
+  })
+})
+
+describe('room problems', () => {
+  it('reports floor overlaps, wall overlaps at the same height, and objects outside', () => {
+    const base = syncRoomWalls({ ...createProject({ name: 'p' }), room: rect })
+    // TV unit along wall A (top), 40 cm deep, 50 cm high; wall cabinet above at 150 cm.
+    base.walls[0]!.items.push(makeItem({ id: 'unit', x: 0, y: 0, w: 200, h: 50, d: 40 }))
+    base.walls[0]!.items.push(makeItem({ id: 'cab', x: 300, y: 150, w: 100, h: 40, d: 35 }))
+    const project = {
+      ...base,
+      room: {
+        ...rect,
+        items: [
+          floor({ id: 'sofa', x: 100, y: 50 }), // touches the TV unit (y 25..75 vs 0..40)
+          floor({ id: 'table', x: 120, y: 60 }), // overlaps the sofa
+          floor({ id: 'chair', x: 350, y: 30 }), // under the wall cabinet: lower than 150 cm
+          floor({ id: 'out', x: 490, y: 300 }),
+          floor({ id: 'rug', x: 100, y: 60, collides: false }),
+        ],
+      },
+    }
+    const problems = findRoomProblems(project)
+    expect(problems.collisions).toContainEqual(['sofa', 'table'])
+    expect(problems.collisions).toContainEqual(['sofa', 'unit'])
+    expect(problems.collisions.flat()).not.toContain('cab')
+    expect(problems.collisions.flat()).not.toContain('rug')
+    expect(problems.outside).toEqual(['out'])
+  })
+
+  it('maps wall items to the floor plan on every side', () => {
+    const [, right] = roomSegments(rect)
+    const fp = wallItemFootprint(right!, { x: 100, w: 50, z: 0, d: 40 })
+    // Right wall runs downwards from (500, 0); the item sticks out to the left.
+    expect(fp[0]).toEqual({ x: 500, y: 100 })
+    expect(fp[2]).toEqual({ x: 460, y: 150 })
+  })
+})
+
+describe('free spot for new objects', () => {
+  it('starts in the middle and avoids objects already there', () => {
+    const base = syncRoomWalls({ ...createProject({ name: 'p' }), room: rect })
+    expect(findFreeSpot(base, { w: 100, d: 50 })).toEqual({ x: 250, y: 200 })
+    const busy = { ...base, room: { ...rect, items: [floor({ x: 250, y: 200 })] } }
+    const spot = findFreeSpot(busy, { w: 100, d: 50 })
+    expect(
+      polygonsOverlap(
+        floorItemCorners({ ...spot, w: 100, d: 50, rotation: 0 }),
+        floorItemCorners(floor({ x: 250, y: 200 })),
+      ),
+    ).toBe(false)
+  })
+})
+
+describe('distances to walls', () => {
+  it('measures the free space around an object', () => {
+    const d = distancesToWalls({ x: 100, y: 50, w: 100, h: 50 }, rect)
+    expect(d.map((x) => Math.round(x.distance)).sort((a, b) => a - b)).toEqual([50, 100, 300, 300])
+  })
+})

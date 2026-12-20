@@ -1,0 +1,40 @@
+import type { FloorShape } from '../domain/schema'
+
+/** Objects that stand on the floor of a room. Names use the `catalog.<id>` key. */
+export interface FloorCatalogEntry {
+  id: string
+  group: FloorGroup
+  shape: FloorShape
+  /** Width (left to right), depth (back to front) and height, in cm. */
+  w: number
+  d: number
+  h: number
+  color: string
+  collides: boolean
+}
+
+export const FLOOR_GROUPS = ['living', 'dining', 'bedroom', 'other'] as const
+export type FloorGroup = (typeof FLOOR_GROUPS)[number]
+
+// prettier-ignore
+export const FLOOR_CATALOG: readonly FloorCatalogEntry[] = [
+  { id: 'floor-sofa', group: 'living', shape: 'sofa', w: 220, d: 95, h: 85, color: '#94a3b8', collides: true },
+  { id: 'floor-sofa-3', group: 'living', shape: 'sofa', w: 260, d: 100, h: 85, color: '#a8a29e', collides: true },
+  { id: 'floor-corner-sofa', group: 'living', shape: 'cornerSofa', w: 280, d: 200, h: 85, color: '#94a3b8', collides: true },
+  { id: 'floor-armchair', group: 'living', shape: 'armchair', w: 85, d: 85, h: 80, color: '#cbd5e1', collides: true },
+  { id: 'floor-coffee-table', group: 'living', shape: 'coffeeTable', w: 110, d: 60, h: 40, color: '#d6b48c', collides: true },
+  { id: 'floor-rug', group: 'living', shape: 'rug', w: 200, d: 290, h: 1, color: '#e7e5e4', collides: false },
+  { id: 'floor-lamp', group: 'living', shape: 'floorLamp', w: 40, d: 40, h: 165, color: '#fde68a', collides: true },
+  { id: 'floor-plant', group: 'living', shape: 'plant', w: 50, d: 50, h: 120, color: '#4d7c0f', collides: true },
+  { id: 'floor-dining-table', group: 'dining', shape: 'table', w: 180, d: 90, h: 75, color: '#c4a484', collides: true },
+  { id: 'floor-round-table', group: 'dining', shape: 'roundTable', w: 110, d: 110, h: 75, color: '#c4a484', collides: true },
+  { id: 'floor-chair', group: 'dining', shape: 'chair', w: 45, d: 50, h: 85, color: '#78716c', collides: true },
+  { id: 'floor-bed-140', group: 'bedroom', shape: 'bed', w: 140, d: 200, h: 50, color: '#cbd5e1', collides: true },
+  { id: 'floor-bed-160', group: 'bedroom', shape: 'bed', w: 160, d: 200, h: 50, color: '#cbd5e1', collides: true },
+  { id: 'floor-desk', group: 'other', shape: 'desk', w: 120, d: 60, h: 75, color: '#e7e5e4', collides: true },
+  { id: 'floor-box', group: 'other', shape: 'box', w: 80, d: 50, h: 80, color: '#cbd5e1', collides: true },
+]
+
+export function findFloorEntry(id: string): FloorCatalogEntry | undefined {
+  return FLOOR_CATALOG.find((e) => e.id === id)
+}

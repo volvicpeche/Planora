@@ -3,7 +3,9 @@ import {
   CloudAlert,
   CloudCheck,
   Grid2x2Check,
+  LayoutPanelTop,
   Maximize,
+  Square,
   Redo2,
   Ruler,
   Undo2,
@@ -14,13 +16,22 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { renameProject, updateSettings } from '../../state/commands'
-import { canRedo, canUndo, redo, undo, useEditorStore } from '../../state/editorStore'
+import {
+  canRedo,
+  canUndo,
+  openWall,
+  redo,
+  setView,
+  undo,
+  useEditorStore,
+} from '../../state/editorStore'
+import { wallLetter } from '../../domain/room'
+import { cn } from '../../ui/cn'
 import { IconButton } from '../../ui/Button'
 import { LanguageSwitch } from '../../ui/LanguageSwitch'
 import { Logo } from '../projects/ProjectsPage'
-import { useViewStore, zoomBy } from './canvas/viewStore'
 import { ExportMenu } from './ExportMenu'
-import { fitCurrentWall, ZOOM_STEP } from './useEditorShortcuts'
+import { fitActive, useActiveZoom, zoomActive, ZOOM_STEP } from './viewControls'
 
 export function TopBar() {
   const { t } = useTranslation()
@@ -28,7 +39,7 @@ export function TopBar() {
   const undoable = useEditorStore(canUndo)
   const redoable = useEditorStore(canRedo)
   const saveStatus = useEditorStore((s) => s.saveStatus)
-  const zoom = useViewStore((s) => s.viewport.scale / s.fitScale)
+  const zoom = useActiveZoom()
   if (!project) return null
   const { settings } = project
 
@@ -46,6 +57,8 @@ export function TopBar() {
       <SaveIndicator status={saveStatus} />
 
       <div className="mx-auto flex items-center gap-0.5">
+        <ViewSwitch />
+        <span className="mx-1.5 h-5 w-px bg-slate-200" />
         <IconButton label={t('editor.undo')} shortcut="Ctrl+Z" disabled={!undoable} onClick={undo}>
           <Undo2 size={17} />
         </IconButton>
@@ -58,16 +71,20 @@ export function TopBar() {
           <Redo2 size={17} />
         </IconButton>
         <span className="mx-1.5 h-5 w-px bg-slate-200" />
-        <IconButton label={t('editor.zoomOut')} shortcut="−" onClick={() => zoomBy(1 / ZOOM_STEP)}>
+        <IconButton
+          label={t('editor.zoomOut')}
+          shortcut="−"
+          onClick={() => zoomActive(1 / ZOOM_STEP)}
+        >
           <ZoomOut size={17} />
         </IconButton>
         <span className="w-12 text-center text-xs tabular-nums text-slate-600" aria-live="polite">
           {Math.round(zoom * 100)}%
         </span>
-        <IconButton label={t('editor.zoomIn')} shortcut="+" onClick={() => zoomBy(ZOOM_STEP)}>
+        <IconButton label={t('editor.zoomIn')} shortcut="+" onClick={() => zoomActive(ZOOM_STEP)}>
           <ZoomIn size={17} />
         </IconButton>
-        <IconButton label={t('editor.fit')} shortcut="0" onClick={fitCurrentWall}>
+        <IconButton label={t('editor.fit')} shortcut="0" onClick={fitActive}>
           <Maximize size={16} />
         </IconButton>
         <span className="mx-1.5 h-5 w-px bg-slate-200" />
@@ -93,6 +110,61 @@ export function TopBar() {
         <LanguageSwitch />
       </div>
     </header>
+  )
+}
+
+/** Room plan or one wall's views; in a room, a menu picks the wall. */
+function ViewSwitch() {
+  const { t } = useTranslation()
+  const view = useEditorStore((s) => s.view)
+  const walls = useEditorStore((s) => s.project?.walls ?? [])
+  const hasRoom = useEditorStore((s) => Boolean(s.project?.room))
+  const activeWallId = useEditorStore((s) => s.activeWallId)
+  const tab = (active: boolean) =>
+    cn(
+      'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors',
+      active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100',
+    )
+  return (
+    <div role="tablist" aria-label={t('views.label')} className="flex items-center gap-0.5">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === 'room'}
+        className={tab(view === 'room')}
+        onClick={() => setView('room')}
+        title={t('views.roomHint')}
+      >
+        <LayoutPanelTop size={15} />
+        <span className="hidden md:inline">{t('views.room')}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === 'wall'}
+        className={tab(view === 'wall')}
+        onClick={() => setView('wall')}
+        title={t('views.wallHint')}
+      >
+        <Square size={14} />
+        <span className="hidden md:inline">{t('views.wall')}</span>
+      </button>
+      {view === 'wall' && hasRoom && walls.length > 1 && (
+        <select
+          aria-label={t('views.pickWall')}
+          value={activeWallId ?? ''}
+          onChange={(e) => openWall(e.target.value)}
+          className="ml-1 h-8 max-w-36 rounded-md border border-slate-300 bg-white px-1.5 text-xs"
+        >
+          {walls.map((w, i) => (
+            <option key={w.id} value={w.id}>
+              {t('room.wallDefault', { letter: wallLetter(i) })}
+              {w.name ? ` — ${w.name}` : ''}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
   )
 }
 

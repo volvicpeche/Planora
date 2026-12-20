@@ -1,9 +1,10 @@
 import { convertLegacy, type LegacyLabels } from '../domain/legacy'
 import { createProject } from '../domain/model'
+import { createRoom, syncRoomWalls } from '../domain/room'
 import type { Project } from '../domain/schema'
 import livingRoom from './templates/living-room.legacy.json'
 
-export const TEMPLATE_IDS = ['blank', 'living-room'] as const
+export const TEMPLATE_IDS = ['blank', 'room', 'living-room'] as const
 export type TemplateId = (typeof TEMPLATE_IDS)[number]
 
 /** Returns the translation of a key such as `catalog.door`. */
@@ -12,9 +13,10 @@ export type Translate = (key: string) => string
 export interface NewProjectOptions {
   name: string
   template: TemplateId
-  /** Wall size for the blank template (cm). */
+  /** Wall size for the blank template, room size for the room template (cm). */
   width?: number
   height?: number
+  depth?: number
   legacyLabels?: LegacyLabels
   /** Translates the example's object names into the user's language. */
   translate?: Translate
@@ -28,6 +30,15 @@ export function createProjectFromTemplate(options: NewProjectOptions): Project {
     })
     if (!res.ok) throw new Error('Invalid built-in template')
     return options.translate ? localizeExample(res.project, options.translate) : res.project
+  }
+  if (options.template === 'room') {
+    const room = createRoom({
+      width: options.width ?? 450,
+      depth: options.depth ?? 400,
+      height: options.height ?? 250,
+    })
+    const project = createProject({ name: options.name, wall: { height: room.height } })
+    return syncRoomWalls({ ...project, room })
   }
   return createProject({
     name: options.name,
