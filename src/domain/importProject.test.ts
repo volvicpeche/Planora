@@ -125,6 +125,15 @@ describe('project import', () => {
 })
 
 describe('format migration', () => {
+  it('reads version 3 rooms, which had no partitions', () => {
+    const project = createProject({ name: 'Room' })
+    const room = { shape: 'rect', width: 400, depth: 300, height: 250, items: [] }
+    const res = parseProjectData({ ...project, schemaVersion: 3, room }, options)
+    if (!res.ok) throw new Error('expected ok')
+    expect(res.project.schemaVersion).toBe(SCHEMA_VERSION)
+    expect(res.project.room?.partitions).toEqual([])
+  })
+
   it('reads version 1 files and attaches mounted objects', () => {
     const v1 = { ...createProject({ name: 'Old' }), schemaVersion: 1 }
     v1.walls[0]!.items.push(

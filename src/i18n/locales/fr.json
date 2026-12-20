@@ -144,7 +144,8 @@
     "floor-bed-140": "Lit 140",
     "floor-bed-160": "Lit 160",
     "floor-desk": "Bureau",
-    "floor-box": "Meuble (bloc)"
+    "floor-box": "Meuble (bloc)",
+    "french-window": "Porte-fenêtre"
   },
   "library": {
     "title": "Objets",
@@ -320,7 +321,7 @@
   "room": {
     "title": "Pièce",
     "canvasLabel": "Plan de la pièce vu de dessus",
-    "canvasHint": "Glissez les objets pour les placer · Clic sur un mur pour le sélectionner, double-clic pour l’ouvrir",
+    "canvasHint": "Glissez meubles et cloisons · Les portes glissent le long de leur mur · Double-clic sur un mur pour l’ouvrir",
     "createTitle": "Créer une pièce",
     "createText": "Dessinez le contour de la pièce, puis posez vos meubles au sol (canapé, table…) et voyez l’ensemble vu de dessus.",
     "createKeepsWall": "Votre mur actuel devient le mur A (en haut du plan) et garde tous ses objets.",
@@ -359,7 +360,7 @@
     "rotateRight": "Tourner de 90° à droite",
     "positionHint": "Position du centre depuis le coin en haut à gauche du plan. Les distances aux murs s’affichent sur le plan.",
     "collides": "Vérifier les chevauchements",
-    "libraryHint": "Cliquez pour poser au centre de la pièce, ou glissez sur le plan.",
+    "libraryHint": "Cliquez pour ajouter (les portes vont sur le mur sélectionné), ou glissez sur le plan.",
     "libraryNoRoom": "Créez d’abord la pièce pour y poser des meubles.",
     "noRoomInspector": "Ce plan n’a qu’un mur. Créez une pièce autour de lui pour placer des meubles au sol.",
     "widthFromRoom": "Défini par la forme de la pièce",
@@ -368,8 +369,28 @@
       "living": "Salon",
       "dining": "Salle à manger",
       "bedroom": "Chambre",
-      "other": "Divers"
-    }
+      "other": "Divers",
+      "structure": "Murs et ouvertures"
+    },
+    "structure": {
+      "door": "Porte",
+      "french-window": "Porte-fenêtre",
+      "window": "Fenêtre",
+      "partition": "Cloison",
+      "low-wall": "Muret"
+    },
+    "structureHint": {
+      "opening": "Sur un mur",
+      "partition": "Dans la pièce"
+    },
+    "partition": "Cloison",
+    "length": "Longueur",
+    "thickness": "Épaisseur",
+    "fullHeight": "Jusqu’au plafond",
+    "lowWallHeight": "Muret (110 cm)",
+    "startX": "Début X",
+    "startY": "Début Y",
+    "partitionHint": "Glissez la cloison pour la déplacer, ou ses extrémités pour l’allonger et l’orienter. Elles s’aimantent aux murs."
   },
   "views": {
     "label": "Vue",

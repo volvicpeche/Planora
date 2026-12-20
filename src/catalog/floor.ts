@@ -38,3 +38,43 @@ export const FLOOR_CATALOG: readonly FloorCatalogEntry[] = [
 export function findFloorEntry(id: string): FloorCatalogEntry | undefined {
   return FLOOR_CATALOG.find((e) => e.id === id)
 }
+
+/** Walls and openings that can be added from the room plan. */
+export type StructureEntry =
+  | {
+      id: 'partition' | 'low-wall'
+      type: 'partition'
+      length: number
+      thickness: number
+      /** Height in cm, or null for the room's ceiling height. */
+      height: number | null
+      color: string
+    }
+  | {
+      id: 'door' | 'french-window' | 'window'
+      type: 'opening'
+      /** Built-in wall catalog entry placed on a wall of the room. */
+      catalogId: string
+    }
+
+export const STRUCTURE_CATALOG: readonly StructureEntry[] = [
+  { id: 'door', type: 'opening', catalogId: 'door' },
+  { id: 'french-window', type: 'opening', catalogId: 'french-window' },
+  { id: 'window', type: 'opening', catalogId: 'window' },
+  {
+    id: 'partition',
+    type: 'partition',
+    length: 150,
+    thickness: 10,
+    height: null,
+    color: '#64748b',
+  },
+  { id: 'low-wall', type: 'partition', length: 120, thickness: 10, height: 110, color: '#94a3b8' },
+]
+
+/** Drag-and-drop data type for structure entries (the catalog type is used for objects). */
+export const STRUCTURE_DRAG_TYPE = 'application/x-planora-structure'
+
+export function findStructureEntry(id: string): StructureEntry | undefined {
+  return STRUCTURE_CATALOG.find((e) => e.id === id)
+}

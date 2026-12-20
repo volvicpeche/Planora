@@ -9,6 +9,7 @@ import {
   setFloorSelectionLocked,
   updateFloorItem,
 } from '../../../state/roomCommands'
+import { useEditorStore } from '../../../state/editorStore'
 import { Button, IconButton } from '../../../ui/Button'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
@@ -147,11 +148,21 @@ export function FloorItemInspector({ item, unit }: { item: FloorItem; unit: Unit
 }
 
 /** Several floor objects selected. */
-export function FloorMultiInspector({ items }: { items: FloorItem[] }) {
+export function FloorMultiInspector({ count }: { count: number }) {
   const { t } = useTranslation()
-  const allLocked = items.every((it) => it.locked)
+  const allLocked = useEditorStore((s) => {
+    const ids = new Set(s.selection)
+    const p = s.project
+    if (!p) return false
+    const all = [
+      ...(p.room?.items ?? []),
+      ...(p.room?.partitions ?? []),
+      ...p.walls.flatMap((w) => w.items),
+    ].filter((it) => ids.has(it.id))
+    return all.length > 0 && all.every((it) => it.locked)
+  })
   return (
-    <Section title={t('inspector.multiTitle', { count: items.length })}>
+    <Section title={t('inspector.multiTitle', { count })}>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" icon={<RotateCw size={14} />} onClick={() => rotateFloorSelection(90)}>
           {t('room.rotateRight')}
@@ -179,7 +190,7 @@ export function FloorMultiInspector({ items }: { items: FloorItem[] }) {
   )
 }
 
-function NameField({ name, onCommit }: { name: string; onCommit: (name: string) => void }) {
+export function NameField({ name, onCommit }: { name: string; onCommit: (name: string) => void }) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(name)
   return (
@@ -197,7 +208,7 @@ function NameField({ name, onCommit }: { name: string; onCommit: (name: string) 
   )
 }
 
-function AngleField({
+export function AngleField({
   value,
   disabled,
   onCommit,

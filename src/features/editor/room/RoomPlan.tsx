@@ -4,6 +4,9 @@ import {
   distancesToWalls,
   floorItemBounds,
   floorItemCorners,
+  boundsOfPoints,
+  partitionCorners,
+  partitionLength,
   roomOutline,
   roomSegments,
   wallItemFootprint,
@@ -11,7 +14,7 @@ import {
   type Point,
   type WallSegment,
 } from '../../../domain/room'
-import type { FloorItem, Item, Project, Room, Unit } from '../../../domain/schema'
+import type { FloorItem, Item, Partition, Project, Room, Unit } from '../../../domain/schema'
 import { formatLength } from '../../../domain/units'
 import { PALETTE, shade } from '../canvas/colors'
 import type { Viewport } from '../canvas/viewport'
@@ -74,6 +77,18 @@ export function RoomPlan({
   const inner = roomOutline(room).map(s)
   const outer = outerOutline(segments, WALL_THICKNESS).map(s)
   const selectedFloor = room.items.filter((it) => selection.has(it.id))
+  const selectedParts = room.partitions.filter((p) => selection.has(p.id))
+  const measured =
+    selection.size !== 1
+      ? null
+      : selectedFloor.length === 1
+        ? { box: floorItemBounds(selectedFloor[0]!), exclude: undefined }
+        : selectedParts.length === 1
+          ? {
+              box: boundsOfPoints(partitionCorners(selectedParts[0]!)),
+              exclude: selectedParts[0]!.id,
+            }
+          : null
 
   return (
     <g>
@@ -125,11 +140,26 @@ export function RoomPlan({
                   wallId={wall.id}
                   viewport={v}
                   colliding={colliding.has(it.id)}
+                  selected={selection.has(it.id)}
                 />
               ))}
           </g>
         )
       })}
+
+      {/* Partitions and low walls */}
+      {room.partitions.map((part) => (
+        <PartitionOnPlan
+          key={part.id}
+          part={part}
+          viewport={v}
+          low={part.height < room.height}
+          selected={selection.has(part.id)}
+          handles={selection.size === 1 && selection.has(part.id) && !part.locked}
+          problem={colliding.has(part.id) || outside.has(part.id)}
+          lengthLabel={selection.has(part.id) ? fmt(partitionLength(part)) : null}
+        />
+      ))}
 
       {/* Floor items, in list order (rugs first) */}
       {room.items.map((it) => (
@@ -179,8 +209,8 @@ export function RoomPlan({
 
       {/* Free space around the selected object */}
       {showDimensions &&
-        selectedFloor.length === 1 &&
-        distancesToWalls(floorItemBounds(selectedFloor[0]!), room).map((dist, i) => {
+        measured &&
+        distancesToWalls(measured.box, room, measured.exclude).map((dist, i) => {
           const a = s(dist.from)
           const b = s(dist.to)
           const mx = (a.x + b.x) / 2
@@ -230,12 +260,14 @@ function WallItemOnPlan({
   wallId,
   viewport: v,
   colliding,
+  selected,
 }: {
   item: Item
   seg: WallSegment
   wallId: string
   viewport: Viewport
   colliding: boolean
+  selected: boolean
 }) {
   const s = (p: Point) => toScreen(v, p)
   const wallPt = (x: number, z: number) =>
@@ -256,8 +288,21 @@ function WallItemOnPlan({
     const open = wallPt(item.x, item.w)
     const closed = wallPt(item.x + item.w, 0)
     const radius = item.w * v.scale
+    const reach = item.shape === 'door' ? item.w : 6
+    const outline = [
+      wallPt(item.x, -WALL_THICKNESS),
+      wallPt(item.x + item.w, -WALL_THICKNESS),
+      wallPt(item.x + item.w, reach),
+      wallPt(item.x, reach),
+    ]
     return (
-      <g data-wall-id={wallId} className="cursor-pointer">
+      <g
+        data-wall-id={wallId}
+        data-wall-item-id={item.id}
+        className={item.locked ? 'cursor-pointer' : 'cursor-ew-resize'}
+      >
+        {/* Invisible area so the whole door swing can be grabbed. */}
+        <polygon points={pts(outline)} fill="transparent" />
         <polygon
           points={pts(hole)}
           fill={item.shape === 'door' ? FLOOR : '#e0f2fe'}
@@ -292,6 +337,15 @@ function WallItemOnPlan({
             />
           </>
         )}
+        {selected && (
+          <polygon
+            points={pts(outline)}
+            fill="none"
+            stroke={PALETTE.selection}
+            strokeWidth={2}
+            pointerEvents="none"
+          />
+        )}
         <title>{item.name}</title>
       </g>
     )
@@ -300,7 +354,11 @@ function WallItemOnPlan({
   const corners = wallItemFootprint(seg, item).map(s)
   const finish = item.kind === 'finish'
   return (
-    <g data-wall-id={wallId} className="cursor-pointer">
+    <g
+      data-wall-id={wallId}
+      data-wall-item-id={item.id}
+      className={item.locked ? 'cursor-pointer' : 'cursor-ew-resize'}
+    >
       <polygon
         points={pts(corners)}
         fill={item.color}
@@ -311,7 +369,109 @@ function WallItemOnPlan({
       {colliding && (
         <polygon points={pts(corners)} fill="url(#collision-hatch)" pointerEvents="none" />
       )}
+      {selected && (
+        <polygon
+          points={pts(corners)}
+          fill="none"
+          stroke={PALETTE.selection}
+          strokeWidth={2}
+          pointerEvents="none"
+        />
+      )}
       <title>{item.name}</title>
+    </g>
+  )
+}
+
+function PartitionOnPlan({
+  part,
+  viewport: v,
+  low,
+  selected,
+  handles,
+  problem,
+  lengthLabel,
+}: {
+  part: Partition
+  viewport: Viewport
+  low: boolean
+  selected: boolean
+  handles: boolean
+  problem: boolean
+  lengthLabel: string | null
+}) {
+  const corners = partitionCorners(part).map((p) => toScreen(v, p))
+  const a = toScreen(v, { x: part.x1, y: part.y1 })
+  const b = toScreen(v, { x: part.x2, y: part.y2 })
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+  const dir = { x: b.x - a.x, y: b.y - a.y }
+  const len = Math.hypot(dir.x, dir.y) || 1
+  const off = (part.thickness * v.scale) / 2 + 12
+  const label = { x: mid.x - (dir.y / len) * off, y: mid.y + (dir.x / len) * off }
+  return (
+    <g data-partition-id={part.id} className={part.locked ? 'cursor-default' : 'cursor-move'}>
+      <polygon
+        points={pts(corners)}
+        fill={part.color}
+        stroke={problem ? PALETTE.collision : shade(part.color, -0.45)}
+        strokeWidth={problem ? 2 : 1}
+      />
+      {low && (
+        // Low walls are hatched, like a section cut below the ceiling.
+        <line
+          x1={corners[0]!.x}
+          y1={corners[0]!.y}
+          x2={corners[2]!.x}
+          y2={corners[2]!.y}
+          stroke={shade(part.color, -0.45)}
+          strokeWidth={0.8}
+          pointerEvents="none"
+        />
+      )}
+      {selected && (
+        <polygon
+          points={pts(corners)}
+          fill="none"
+          stroke={PALETTE.selection}
+          strokeWidth={2}
+          pointerEvents="none"
+        />
+      )}
+      {handles &&
+        [
+          { end: '1', p: a },
+          { end: '2', p: b },
+        ].map(({ end, p }) => (
+          <circle
+            key={end}
+            data-partition-end={end}
+            cx={p.x}
+            cy={p.y}
+            r={5.5}
+            fill="white"
+            stroke={PALETTE.selection}
+            strokeWidth={2}
+            className="cursor-crosshair"
+          />
+        ))}
+      {lengthLabel && (
+        <text
+          x={label.x}
+          y={label.y}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={11}
+          fontWeight={600}
+          fill={PALETTE.selection}
+          stroke="white"
+          strokeWidth={3}
+          paintOrder="stroke"
+          pointerEvents="none"
+        >
+          {lengthLabel}
+        </text>
+      )}
+      <title>{part.name}</title>
     </g>
   )
 }

@@ -7,7 +7,7 @@ Everything runs in the browser. Plans are saved locally (IndexedDB) and can be e
 ## Features
 
 - Any wall size; objects from a built-in catalog or saved as "My objects"
-- Rooms: rectangle or L-shaped outline whose walls follow it, furniture placed on the floor plan (sofa, tables, bed…), distances to the walls, overlap checks with wall furniture
+- Rooms: rectangle or L-shaped outline whose walls follow it, furniture placed on the floor plan (sofa, tables, bed…), doors and windows, partition walls and low walls, distances to the walls, overlap checks with wall furniture
 - Drag, resize, multi-select, align, distribute, copy/paste, undo/redo
 - Snapping to edges, centres and grid, with guides (hold Alt to place freely)
 - Dimension chain, distances around the selected object, centre height

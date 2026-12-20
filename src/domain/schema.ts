@@ -5,8 +5,9 @@ import { FurnitureSchema } from './furniture'
  * Current version of the stored project format. Bump it and add a migration when it changes.
  * v2: `parentId` and `furniture` on items.
  * v3: optional `room` (outline generator and objects standing on the floor).
+ * v4: `room.partitions` (free-standing partition walls and low walls).
  */
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 export const LIMITS = {
   wallWidth: { min: 50, max: 5000 },
@@ -114,6 +115,20 @@ export const FloorItemSchema = z.object({
   locked: z.boolean().default(false),
 })
 
+/** Free-standing wall inside a room (partition or low wall), from one end to the other. */
+export const PartitionSchema = z.object({
+  id,
+  name,
+  x1: coord,
+  y1: coord,
+  x2: coord,
+  y2: coord,
+  thickness: z.number().min(2).max(60),
+  height: z.number().min(5).max(LIMITS.wallHeight.max),
+  color,
+  locked: z.boolean().default(false),
+})
+
 const roomLength = z.number().min(LIMITS.room.min).max(LIMITS.room.max)
 
 /**
@@ -130,6 +145,7 @@ export const RoomSchema = z.object({
   cutDepth: z.number().min(10).max(LIMITS.room.max).default(150),
   corner: z.enum(ROOM_CORNERS).default('se'),
   items: z.array(FloorItemSchema).max(2000).default([]),
+  partitions: z.array(PartitionSchema).max(200).default([]),
 })
 
 export const SettingsSchema = z.object({
@@ -159,6 +175,7 @@ export type RoomCorner = (typeof ROOM_CORNERS)[number]
 export type Item = z.infer<typeof ItemSchema>
 export type FloorItem = z.infer<typeof FloorItemSchema>
 export type Room = z.infer<typeof RoomSchema>
+export type Partition = z.infer<typeof PartitionSchema>
 export type Wall = z.infer<typeof WallSchema>
 export type ProjectSettings = z.infer<typeof SettingsSchema>
 export type Project = z.infer<typeof ProjectSchema>

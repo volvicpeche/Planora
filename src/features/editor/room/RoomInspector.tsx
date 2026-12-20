@@ -28,6 +28,7 @@ export function RoomInspector({ project, room }: { project: Project; room: Room 
   const names = useMemo(() => {
     const map = new Map<string, string>()
     for (const it of room.items) map.set(it.id, it.name)
+    for (const pt of room.partitions) map.set(pt.id, pt.name)
     for (const w of project.walls) for (const it of w.items) map.set(it.id, it.name)
     return map
   }, [project, room])
