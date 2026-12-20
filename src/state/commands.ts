@@ -174,6 +174,18 @@ export function moveItemsTo(positions: Map<string, Position>, options?: ChangeOp
   applyPositions(clamped, options)
 }
 
+/** Sets the distance from the wall (top view drag). */
+export function setItemsDepthOffset(offsets: Map<string, number>, options?: ChangeOptions): void {
+  if (offsets.size === 0) return
+  changeWall((wall) => {
+    for (const it of wall.items) {
+      const z = offsets.get(it.id)
+      if (z === undefined || it.locked) continue
+      it.z = clampNumber(roundTo(z, PRECISION), 0, LIMITS.depth.max)
+    }
+  }, options)
+}
+
 /** Moves the selection by an offset in cm (arrow keys). */
 export function nudgeSelection(dx: number, dy: number): void {
   const items = selectedItems()

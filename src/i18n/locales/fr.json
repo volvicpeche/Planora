@@ -1,3 +1,117 @@
 {
-  "app": { "name": "Planora", "tagline": "Planifiez vos murs en 2D — vue de face et vue de dessus" }
+  "app": {
+    "name": "Planora",
+    "tagline": "Planifiez vos murs en 2D — vue de face et vue de dessus"
+  },
+  "common": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "loading": "Chargement…",
+    "language": "Langue",
+    "delete": "Supprimer"
+  },
+  "canvas": {
+    "frontView": "Vue de face",
+    "topView": "Vue de dessus",
+    "label": "Plan du mur. Cliquez pour sélectionner, glissez pour déplacer, molette pour vous déplacer, Ctrl + molette pour zoomer."
+  },
+  "projects": {
+    "title": "Vos plans",
+    "new": "Nouveau plan",
+    "import": "Importer",
+    "newTitle": "Nouveau plan",
+    "create": "Créer",
+    "name": "Nom",
+    "namePlaceholder": "Salon — mur TV",
+    "template": "Partir de",
+    "wallWidth": "Largeur du mur (cm)",
+    "wallHeight": "Hauteur du mur (cm)",
+    "sizeError": "La largeur doit être entre {{minW}} et {{maxW}} cm, la hauteur entre {{minH}} et {{maxH}} cm.",
+    "untitled": "Plan sans titre",
+    "emptyTitle": "Aucun plan pour l’instant",
+    "emptyText": "Créez un plan pour n’importe quel mur, ou ouvrez l’exemple pour découvrir Planora.",
+    "tryExample": "Ouvrir l’exemple",
+    "itemCount_one": "{{count}} élément",
+    "itemCount_other": "{{count}} éléments",
+    "updated": "Modifié le {{date}}",
+    "rename": "Renommer",
+    "duplicate": "Dupliquer",
+    "exportJson": "Exporter en JSON",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer ce plan ?",
+    "deleteConfirm": "« {{name}} » sera supprimé de ce navigateur. Exportez-le d’abord si vous voulez en garder une copie.",
+    "deleted": "« {{name}} » supprimé",
+    "copyOf": "{{name}} (copie)",
+    "loadError": "Impossible de charger vos plans depuis ce navigateur."
+  },
+  "templates": {
+    "blank": { "name": "Mur vide", "description": "N’importe quelle taille, ajoutez vos objets." },
+    "living-room": {
+      "name": "Exemple de salon",
+      "description": "Mur TV en tasseaux, porte, meubles et enceintes."
+    }
+  },
+  "import": {
+    "success": "« {{name}} » importé",
+    "successLegacy": "« {{name}} » importé depuis le prototype d’origine",
+    "errors": {
+      "invalidJson": "Ce fichier n’est pas un JSON valide ({{details}}).",
+      "notObject": "Ce fichier ne contient pas de plan Planora.",
+      "unsupportedVersion": "Ce plan a été créé avec une version plus récente de Planora (format {{version}}).",
+      "invalidProject": "Ce fichier de plan est endommagé :\n{{details}}",
+      "legacyMissingField": "Il manque « {{field}} » dans ce fichier du prototype.",
+      "fileTooLarge": "Ce fichier est trop volumineux (5 Mo max)."
+    }
+  },
+  "legacy": { "tv": "TV murale", "segment": "Segment" },
+  "editor": {
+    "backToProjects": "Retour aux plans",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Ajuster à l’écran",
+    "showDimensions": "Afficher les cotes",
+    "snap": "Aimanter aux objets et à la grille (maintenir Alt pour désactiver)",
+    "export": "Exporter",
+    "exportJson": "Exporter",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré dans ce navigateur",
+    "saveError": "Non enregistré",
+    "notFound": "Ce plan n’existe pas dans ce navigateur.",
+    "loadError": "Impossible d’ouvrir ce plan."
+  },
+  "kinds": {
+    "furniture": "Meubles",
+    "opening": "Portes et fenêtres",
+    "device": "Équipements",
+    "fixture": "Éléments fixes",
+    "finish": "Revêtements"
+  },
+  "catalog": {
+    "tv-unit": "Meuble TV",
+    "sideboard": "Buffet",
+    "bookcase": "Bibliothèque",
+    "tall-cabinet": "Armoire haute",
+    "wall-cabinet": "Meuble mural",
+    "floating-shelf": "Étagère murale",
+    "desk": "Bureau",
+    "sofa": "Canapé",
+    "bed": "Lit",
+    "door": "Porte",
+    "window": "Fenêtre",
+    "tv-55": "TV 55″",
+    "tv-65": "TV 65″",
+    "speaker": "Enceinte murale",
+    "outlet": "Prise",
+    "outlet-triple": "Prise triple",
+    "switch": "Interrupteur",
+    "wall-light": "Applique",
+    "electrical-panel": "Tableau électrique (GTL)",
+    "radiator": "Radiateur",
+    "column": "Poteau",
+    "wood-slats": "Tasseaux bois",
+    "wall-panel": "Panneau mural"
+  }
 }

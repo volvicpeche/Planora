@@ -1,3 +1,114 @@
 {
-  "app": { "name": "Planora", "tagline": "Plan your walls in 2D — front and top views" }
+  "app": { "name": "Planora", "tagline": "Plan your walls in 2D — front and top views" },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "loading": "Loading…",
+    "language": "Language",
+    "delete": "Delete"
+  },
+  "canvas": {
+    "frontView": "Front view",
+    "topView": "Top view",
+    "label": "Wall plan. Click to select, drag to move, scroll to pan, Ctrl + scroll to zoom."
+  },
+  "projects": {
+    "title": "Your plans",
+    "new": "New plan",
+    "import": "Import",
+    "newTitle": "New plan",
+    "create": "Create",
+    "name": "Name",
+    "namePlaceholder": "Living room — TV wall",
+    "template": "Start from",
+    "wallWidth": "Wall width (cm)",
+    "wallHeight": "Wall height (cm)",
+    "sizeError": "Width must be between {{minW}} and {{maxW}} cm, height between {{minH}} and {{maxH}} cm.",
+    "untitled": "Untitled plan",
+    "emptyTitle": "No plans yet",
+    "emptyText": "Create a plan for any wall, or open the example to see what Planora can do.",
+    "tryExample": "Open the example",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "updated": "Edited {{date}}",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "exportJson": "Export JSON",
+    "delete": "Delete",
+    "deleteTitle": "Delete this plan?",
+    "deleteConfirm": "“{{name}}” will be deleted from this browser. Export it first if you want to keep a copy.",
+    "deleted": "“{{name}}” deleted",
+    "copyOf": "{{name}} (copy)",
+    "loadError": "Your plans could not be loaded from this browser."
+  },
+  "templates": {
+    "blank": { "name": "Empty wall", "description": "Any size, add objects yourself." },
+    "living-room": {
+      "name": "Living room example",
+      "description": "TV wall with slats, door, cabinets and speakers."
+    }
+  },
+  "import": {
+    "success": "“{{name}}” imported",
+    "successLegacy": "“{{name}}” imported from the original prototype",
+    "errors": {
+      "invalidJson": "This file is not valid JSON ({{details}}).",
+      "notObject": "This file does not contain a Planora plan.",
+      "unsupportedVersion": "This plan was made with a newer version of Planora (format {{version}}).",
+      "invalidProject": "This plan file is damaged:\n{{details}}",
+      "legacyMissingField": "This prototype file is missing “{{field}}”.",
+      "fileTooLarge": "This file is too large (5 MB max)."
+    }
+  },
+  "legacy": { "tv": "Wall TV", "segment": "Segment" },
+  "editor": {
+    "backToProjects": "Back to plans",
+    "undo": "Undo",
+    "redo": "Redo",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to screen",
+    "showDimensions": "Show dimensions",
+    "snap": "Snap to items and grid (hold Alt to disable)",
+    "export": "Export",
+    "exportJson": "Export",
+    "saving": "Saving…",
+    "saved": "Saved in this browser",
+    "saveError": "Not saved",
+    "notFound": "This plan does not exist in this browser.",
+    "loadError": "This plan could not be opened."
+  },
+  "kinds": {
+    "furniture": "Furniture",
+    "opening": "Doors & windows",
+    "device": "Devices",
+    "fixture": "Fixtures",
+    "finish": "Finishes"
+  },
+  "catalog": {
+    "tv-unit": "TV unit",
+    "sideboard": "Sideboard",
+    "bookcase": "Bookcase",
+    "tall-cabinet": "Tall cabinet",
+    "wall-cabinet": "Wall cabinet",
+    "floating-shelf": "Floating shelf",
+    "desk": "Desk",
+    "sofa": "Sofa",
+    "bed": "Bed",
+    "door": "Door",
+    "window": "Window",
+    "tv-55": "TV 55″",
+    "tv-65": "TV 65″",
+    "speaker": "Wall speaker",
+    "outlet": "Outlet",
+    "outlet-triple": "Triple outlet",
+    "switch": "Switch",
+    "wall-light": "Wall light",
+    "electrical-panel": "Electrical panel",
+    "radiator": "Radiator",
+    "column": "Column",
+    "wood-slats": "Wood slats",
+    "wall-panel": "Wall panel"
+  }
 }
