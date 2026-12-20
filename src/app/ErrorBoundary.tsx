@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
             {t('crash.reload')}
           </button>
           <a
-            href="/"
+            href={import.meta.env.BASE_URL}
             className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
           >
             {t('crash.home')}

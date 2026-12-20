@@ -46,3 +46,7 @@ Architecture and roadmap: [docs/refactor-plan.md](docs/refactor-plan.md).
 ## Deploying
 
 `npm run build` produces a static site in `dist/`. `vercel.json` (Vercel) and `public/_redirects` (Netlify) send every path to `index.html` so links like `/p/<id>` work.
+
+**GitHub Pages** (current host): `.github/workflows/deploy.yml` builds with `--base=/<repo>/` and publishes on every push to `main`, at `https://<owner>.github.io/<repo>/`. Pages has no rewrites, so the workflow also serves the app as `404.html`. In the repository settings, Pages must use **GitHub Actions** as its source.
+
+Plans are stored in each visitor's browser (IndexedDB), per site address: plans made on `localhost` do not appear on the deployed site. Use **Export → JSON** and **Import** to move them.
