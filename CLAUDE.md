@@ -16,3 +16,16 @@ Planora is a 2D wall planning editor with a front view and a top view. It is bei
   Examples: `chore/scaffold-vite-react`, `feat/domain-collisions`, `fix/undo-on-click`.
   Not allowed: `dev`, `wip`, `test`, `branch1`, `claude/...`, random or dated names.
 - One branch per piece of work (usually one phase or sub-phase of the plan). Changes reach `main` only through a pull request.
+
+## Commands
+
+- `npm run check` must pass before every commit (typecheck, oxlint, Prettier, Vitest).
+- `npm run test:e2e` runs the Playwright tests; Vite allows one dev server per project, so stop any running one first.
+
+## Code rules
+
+- `src/domain` stays pure TypeScript: no React, store or browser APIs. Put rules and calculations there, with unit tests.
+- The UI changes a project only through `src/state/commands.ts` (or `changeProject`), so every change can be undone. Drags use `beginGesture` / `endGesture` to make one undo step.
+- Lengths are always stored in centimetres; convert only for display (`src/domain/units.ts`).
+- Every user-facing text goes through i18n, in both `fr.json` and `en.json`.
+- Stored data changes need a new `schemaVersion` and an import migration in `src/domain/importProject.ts`.

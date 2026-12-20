@@ -4,6 +4,7 @@ import { setWallSize, updateSettings } from '../../../state/commands'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
 import { Toggle } from '../../../ui/Toggle'
+import { ObjectList } from './ObjectList'
 import { ProblemsList } from './ProblemsList'
 import { ShortcutsHelp } from './ShortcutsHelp'
 
@@ -32,6 +33,7 @@ export function WallInspector({ project, wall }: { project: Project; wall: Wall 
         <p className="mt-2 text-[11px] text-slate-400">{t('inspector.wallHint')}</p>
       </Section>
       <ProblemsList wall={wall} />
+      <ObjectList wall={wall} />
       <Section title={t('inspector.display')}>
         <div className="space-y-3">
           <label className="flex items-center justify-between gap-3 text-sm text-slate-700">

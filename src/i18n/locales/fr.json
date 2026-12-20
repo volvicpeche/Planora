@@ -235,5 +235,16 @@
     "subtitle": "Vue de face et vue de dessus · {{date}}",
     "footer": "Réalisé avec Planora",
     "error": "L’export a échoué. Veuillez réessayer."
+  },
+  "objects": {
+    "title": "Objets du mur",
+    "empty": "Aucun objet pour l’instant. Ajoutez-en depuis la liste de gauche."
+  },
+  "crash": {
+    "title": "Un problème est survenu",
+    "text": "Planora a rencontré une erreur inattendue. Vos plans sont enregistrés dans ce navigateur : recharger la page suffit généralement.",
+    "reload": "Recharger",
+    "home": "Retour aux plans",
+    "details": "Détails techniques"
   }
 }

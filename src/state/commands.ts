@@ -16,7 +16,7 @@ import {
   type Axis,
   type Position,
 } from '../domain/layout'
-import { LIMITS, type Item, type Project, type ProjectSettings, type Wall } from '../domain/schema'
+import { LIMITS, type Item, type ProjectSettings, type Wall } from '../domain/schema'
 import {
   changeProject,
   getActiveWall,
@@ -231,10 +231,6 @@ export function paste(): void {
   clipboard = clipboard.map((it) => ({ ...it, x: it.x + PASTE_OFFSET }))
 }
 
-export function hasClipboard(): boolean {
-  return clipboard.length > 0
-}
-
 /** Turns items a quarter turn in the wall plane (swaps width and height around the centre). */
 export function rotateSelection(): void {
   const wall = getActiveWall()
@@ -301,12 +297,5 @@ export function setSelectionLocked(locked: boolean): void {
   const ids = new Set(useEditorStore.getState().selection)
   changeWall((wall) => {
     for (const it of wall.items) if (ids.has(it.id)) it.locked = locked
-  })
-}
-
-/** Replaces the whole project (e.g. after an import into the open project). */
-export function replaceProject(next: Project): void {
-  changeProject((draft) => {
-    Object.assign(draft, { ...next, id: draft.id, createdAt: draft.createdAt })
   })
 }

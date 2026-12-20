@@ -1,6 +1,6 @@
 # Planora — Refactor Plan
 
-From a single-page prototype ([Original.html](../Original.html)) to a maintainable, multi-user-ready wall planning app.
+From a single-page prototype ([legacy/Original.html](../legacy/Original.html)) to a maintainable, multi-user-ready wall planning app.
 
 ## 1. Decisions
 
@@ -10,6 +10,33 @@ From a single-page prototype ([Original.html](../Original.html)) to a maintainab
 | Storage    | Local-first (IndexedDB + JSON export), behind a repository interface so a cloud backend (e.g. Supabase) can be added later |
 | Scope (v1) | Any wall, any size, with objects placed from a catalog. Front view and top view stay.                                      |
 | Language   | i18n from day one, French and English                                                                                      |
+
+## Status (2026-12-20)
+
+Phases 0–6 are implemented, one branch per phase, stacked in this order:
+
+| Phase | Branch                      | State                                           |
+| ----- | --------------------------- | ----------------------------------------------- |
+| 0     | `chore/scaffold-vite-react` | Done                                            |
+| 1     | `feat/domain-core`          | Done                                            |
+| 2     | `feat/state-persistence`    | Done                                            |
+| 3     | `feat/editor-canvas`        | Done                                            |
+| 4     | `feat/editor-panels`        | Done                                            |
+| 5     | `feat/pro-editing`          | Done                                            |
+| 6     | `chore/release-hardening`   | Done, except deploying (hosting not chosen yet) |
+
+**Where the build differs from this plan**
+
+- **Linter:** oxlint (the Vite template default) instead of ESLint.
+- **UI kit:** small in-house components (`src/ui`) on Tailwind instead of shadcn/ui; native `<dialog>` for modals.
+- **Undo/redo:** whole-project snapshots that Immer shares structurally, instead of patches. Simpler and still cheap; one drag is one step.
+- **IndexedDB:** `idb` instead of Dexie.
+- **No `rotation` field:** "Rotate 90°" swaps width and height around the centre.
+- **New `z` field:** distance from the wall to the item's back (e.g. TV unit in front of the slats), shown and dragged in the top view.
+- **Items have a `shape`** (box, door, tv, speaker, outlet, slats…) that controls how they are drawn, next to their `kind` (furniture, opening, device, fixture, finish).
+- **No "remaining width" badge:** replaced by the dimension chain above the wall and by "fill gap".
+- **Extra features:** "My objects" (save any item to a personal library) and an object list for keyboard access.
+- **`legacy/Original.html` is still in the repo** as a reference; delete it once you no longer need it.
 
 ## 2. Goals and non-goals
 
