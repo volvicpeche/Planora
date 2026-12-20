@@ -81,3 +81,21 @@ describe('fileIO', () => {
     expect(slugify('***')).toBe('planora-project')
   })
 })
+
+describe('IndexedDbCatalogRepository', () => {
+  it('stores custom objects and skips damaged ones', async () => {
+    const { IndexedDbCatalogRepository } = await import('./indexedDbRepository')
+    const { openPlanoraDb } = await import('./db')
+    const { customEntryFromItem } = await import('../catalog/custom')
+    const { makeItem } = await import('../domain/testUtils')
+    const name = `catalog-${Math.random()}`
+    const repo = new IndexedDbCatalogRepository(name)
+    const entry = customEntryFromItem(makeItem({ name: 'Shelf', w: 60 }))
+    await repo.save(entry)
+    const db = await openPlanoraDb(name)
+    await db.put('catalog', { id: 'broken' } as never)
+    expect(await repo.list()).toEqual([entry])
+    await repo.delete(entry.id)
+    expect(await repo.list()).toEqual([])
+  })
+})

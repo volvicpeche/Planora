@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { findCatalogEntry } from '../../../catalog/builtin'
 import { collidingIds, findCollisions, findOutOfBounds } from '../../../domain/collisions'
+import { findAnyCatalogEntry } from '../../../state/catalogStore'
 import { addFromCatalog } from '../../../state/commands'
 import { getActiveWall, useEditorStore } from '../../../state/editorStore'
 import { PALETTE } from './colors'
@@ -108,7 +108,7 @@ export function EditorCanvas() {
 
   const onDrop = (e: DragEvent) => {
     const id = e.dataTransfer.getData(CATALOG_DRAG_TYPE)
-    const entry = id ? findCatalogEntry(id) : undefined
+    const entry = id ? findAnyCatalogEntry(id) : undefined
     if (!entry || !wall) return
     e.preventDefault()
     const box = svgRef.current!.getBoundingClientRect()
