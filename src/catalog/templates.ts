@@ -6,6 +6,9 @@ import livingRoom from './templates/living-room.legacy.json'
 export const TEMPLATE_IDS = ['blank', 'living-room'] as const
 export type TemplateId = (typeof TEMPLATE_IDS)[number]
 
+/** Returns the translation of a key such as `catalog.door`. */
+export type Translate = (key: string) => string
+
 export interface NewProjectOptions {
   name: string
   template: TemplateId
@@ -13,6 +16,8 @@ export interface NewProjectOptions {
   width?: number
   height?: number
   legacyLabels?: LegacyLabels
+  /** Translates the example's object names into the user's language. */
+  translate?: Translate
 }
 
 export function createProjectFromTemplate(options: NewProjectOptions): Project {
@@ -22,10 +27,29 @@ export function createProjectFromTemplate(options: NewProjectOptions): Project {
       ...(options.legacyLabels ? { labels: options.legacyLabels } : {}),
     })
     if (!res.ok) throw new Error('Invalid built-in template')
-    return res.project
+    return options.translate ? localizeExample(res.project, options.translate) : res.project
   }
   return createProject({
     name: options.name,
     wall: { width: options.width ?? 400, height: options.height ?? 250 },
   })
+}
+
+const SPEAKER_NAMES = ['templates.speakerLeft', 'templates.speakerCentre', 'templates.speakerRight']
+
+/** Names the example's objects after the catalog, and its speakers left / centre / right. */
+function localizeExample(project: Project, translate: Translate): Project {
+  const wall = project.walls[0]!
+  const speakers = wall.items
+    .filter((it) => it.catalogId === 'speaker')
+    .sort((a, b) => a.x - b.x)
+    .map((it) => it.id)
+  const items = wall.items.map((it) => {
+    const speakerIndex = speakers.indexOf(it.id)
+    if (speakerIndex >= 0 && speakers.length === 3) {
+      return { ...it, name: translate(SPEAKER_NAMES[speakerIndex]!) }
+    }
+    return it.catalogId ? { ...it, name: translate(`catalog.${it.catalogId}`) } : it
+  })
+  return { ...project, walls: [{ ...wall, items }, ...project.walls.slice(1)] }
 }

@@ -46,11 +46,17 @@
     "loadError": "Impossible de charger vos plans depuis ce navigateur."
   },
   "templates": {
-    "blank": { "name": "Mur vide", "description": "N’importe quelle taille, ajoutez vos objets." },
+    "blank": {
+      "name": "Mur vide",
+      "description": "N’importe quelle taille, ajoutez vos objets."
+    },
     "living-room": {
       "name": "Exemple de salon",
       "description": "Mur TV en tasseaux, porte, meubles et enceintes."
-    }
+    },
+    "speakerLeft": "Enceinte gauche",
+    "speakerCentre": "Enceinte centrale",
+    "speakerRight": "Enceinte droite"
   },
   "import": {
     "success": "« {{name}} » importé",
@@ -64,7 +70,10 @@
       "fileTooLarge": "Ce fichier est trop volumineux (5 Mo max)."
     }
   },
-  "legacy": { "tv": "TV murale", "segment": "Segment" },
+  "legacy": {
+    "tv": "TV murale",
+    "segment": "Segment"
+  },
   "editor": {
     "backToProjects": "Retour aux plans",
     "undo": "Annuler",
@@ -113,5 +122,99 @@
     "column": "Poteau",
     "wood-slats": "Tasseaux bois",
     "wall-panel": "Panneau mural"
+  },
+  "library": {
+    "title": "Objets",
+    "search": "Rechercher un objet",
+    "hint": "Cliquez pour ajouter au centre du mur, ou glissez sur le plan.",
+    "noResults": "Aucun objet ne correspond.",
+    "addTitle": "Ajouter « {{name}} »"
+  },
+  "units": {
+    "cm": "Centimètres",
+    "m": "Mètres",
+    "in": "Pouces"
+  },
+  "problems": {
+    "title": "Vérifications",
+    "none": "Aucun chevauchement ni objet hors du mur.",
+    "collision": "{{a}} chevauche {{b}}",
+    "outside": "{{name}} dépasse du mur"
+  },
+  "inspector": {
+    "title": "Propriétés",
+    "selection": "Sélection",
+    "wall": "Mur",
+    "wallHint": "Sélectionnez un objet pour le modifier. Glissez dans le vide pour en sélectionner plusieurs.",
+    "display": "Affichage",
+    "unit": "Unités",
+    "grid": "Pas de la grille",
+    "snap": "Aimantation",
+    "snapHint": "Maintenez Alt pendant le déplacement pour placer librement.",
+    "name": "Nom",
+    "lock": "Verrouiller",
+    "unlock": "Déverrouiller",
+    "lockedHint": "Cet objet est verrouillé : il ne peut pas être déplacé ni modifié.",
+    "position": "Position",
+    "x": "Depuis la gauche",
+    "xHint": "Distance entre le bord gauche du mur et le bord gauche de l’objet",
+    "y": "Depuis le sol",
+    "yHint": "Hauteur du bas de l’objet au-dessus du sol",
+    "z": "Depuis le mur",
+    "zHint": "Distance entre le mur et l’arrière de l’objet",
+    "centerHeight": "Centre à {{value}} du sol",
+    "centerOnWallX": "Centrer horizontalement sur le mur",
+    "centerOnWallY": "Centrer verticalement sur le mur",
+    "fillLeft": "Étendre à gauche jusqu’au prochain obstacle",
+    "fillRight": "Étendre à droite jusqu’au prochain obstacle",
+    "centerOn": "Centrer horizontalement sur…",
+    "centerOnPlaceholder": "Choisir un objet",
+    "size": "Dimensions",
+    "width": "Largeur",
+    "height": "Hauteur",
+    "depth": "Profondeur",
+    "rotate": "Pivoter de 90°",
+    "appearance": "Apparence",
+    "color": "Couleur",
+    "collides": "Vérifier les chevauchements",
+    "collidesHint": "Désactivé pour les revêtements et équipements pouvant passer derrière un meuble.",
+    "actions": "Actions",
+    "duplicate": "Dupliquer",
+    "toFront": "Premier plan",
+    "toBack": "Arrière-plan",
+    "multiTitle": "{{count}} objets",
+    "align": "Aligner et répartir",
+    "alignLeft": "Aligner les bords gauches",
+    "alignCenterX": "Aligner les centres horizontalement",
+    "alignRight": "Aligner les bords droits",
+    "alignTop": "Aligner les bords hauts",
+    "alignCenterY": "Aligner les centres verticalement",
+    "alignBottom": "Aligner les bords bas",
+    "distributeX": "Répartir horizontalement",
+    "distributeY": "Répartir verticalement",
+    "alignHint": "Aligne sur la sélection. Avec un seul objet, le mur sert de référence."
+  },
+  "shortcuts": {
+    "title": "Raccourcis",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "copyPaste": "Copier / coller",
+    "duplicate": "Dupliquer",
+    "selectAll": "Tout sélectionner",
+    "delete": "Supprimer",
+    "nudge": "Déplacer de 1 cm (Maj : 10 cm)",
+    "rotate": "Pivoter de 90°",
+    "multiSelect": "Ajouter à la sélection",
+    "noSnap": "Déplacer sans aimantation",
+    "pan": "Maintenir et glisser pour se déplacer",
+    "zoom": "Zoomer",
+    "fit": "Ajuster à l’écran",
+    "keys": {
+      "delete": "Suppr",
+      "multiSelect": "Maj + clic",
+      "pan": "Espace",
+      "zoom": "Ctrl + molette",
+      "redo": "Ctrl Maj Z"
+    }
   }
 }

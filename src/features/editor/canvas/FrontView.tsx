@@ -225,7 +225,8 @@ function SelectedDims({
   const r = frontRect(v, wall, item)
   const gaps = horizontalGaps(wall, item)
   const below = gapBelow(wall, item)
-  const midY = r.y + r.h / 2
+  // Above the middle, so these labels do not cover the height label.
+  const gapY = r.y + Math.max(6, r.h * 0.25)
   const color = PALETTE.measure
   return (
     <g>
@@ -246,7 +247,7 @@ function SelectedDims({
         <DimH
           x1={frontX(v, gaps.left.from)}
           x2={r.x}
-          y={midY}
+          y={gapY}
           label={fmt(gaps.left.to - gaps.left.from)}
           color={PALETTE.selection}
         />
@@ -255,7 +256,7 @@ function SelectedDims({
         <DimH
           x1={r.x + r.w}
           x2={frontX(v, gaps.right.to)}
-          y={midY}
+          y={gapY}
           label={fmt(gaps.right.to - gaps.right.from)}
           color={PALETTE.selection}
         />

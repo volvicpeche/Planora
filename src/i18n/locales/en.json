@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Planora", "tagline": "Plan your walls in 2D — front and top views" },
+  "app": {
+    "name": "Planora",
+    "tagline": "Plan your walls in 2D — front and top views"
+  },
   "common": {
     "close": "Close",
     "cancel": "Cancel",
@@ -43,11 +46,17 @@
     "loadError": "Your plans could not be loaded from this browser."
   },
   "templates": {
-    "blank": { "name": "Empty wall", "description": "Any size, add objects yourself." },
+    "blank": {
+      "name": "Empty wall",
+      "description": "Any size, add objects yourself."
+    },
     "living-room": {
       "name": "Living room example",
       "description": "TV wall with slats, door, cabinets and speakers."
-    }
+    },
+    "speakerLeft": "Left speaker",
+    "speakerCentre": "Centre speaker",
+    "speakerRight": "Right speaker"
   },
   "import": {
     "success": "“{{name}}” imported",
@@ -61,7 +70,10 @@
       "fileTooLarge": "This file is too large (5 MB max)."
     }
   },
-  "legacy": { "tv": "Wall TV", "segment": "Segment" },
+  "legacy": {
+    "tv": "Wall TV",
+    "segment": "Segment"
+  },
   "editor": {
     "backToProjects": "Back to plans",
     "undo": "Undo",
@@ -110,5 +122,99 @@
     "column": "Column",
     "wood-slats": "Wood slats",
     "wall-panel": "Wall panel"
+  },
+  "library": {
+    "title": "Objects",
+    "search": "Search objects",
+    "hint": "Click to add to the centre of the wall, or drag onto the plan.",
+    "noResults": "No object matches your search.",
+    "addTitle": "Add “{{name}}”"
+  },
+  "units": {
+    "cm": "Centimetres",
+    "m": "Metres",
+    "in": "Inches"
+  },
+  "problems": {
+    "title": "Checks",
+    "none": "No overlap or item outside the wall.",
+    "collision": "{{a}} overlaps {{b}}",
+    "outside": "{{name}} goes beyond the wall"
+  },
+  "inspector": {
+    "title": "Properties",
+    "selection": "Selection",
+    "wall": "Wall",
+    "wallHint": "Select an object to edit it. Drag on empty space to select several.",
+    "display": "Display",
+    "unit": "Units",
+    "grid": "Grid step",
+    "snap": "Snapping",
+    "snapHint": "Hold Alt while dragging to place freely.",
+    "name": "Name",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "lockedHint": "This object is locked: it cannot be moved or edited.",
+    "position": "Position",
+    "x": "From left",
+    "xHint": "Distance from the wall's left edge to the object's left edge",
+    "y": "From floor",
+    "yHint": "Height of the object's bottom edge above the floor",
+    "z": "From wall",
+    "zHint": "Distance between the wall and the back of the object",
+    "centerHeight": "Centre at {{value}} from the floor",
+    "centerOnWallX": "Centre horizontally on the wall",
+    "centerOnWallY": "Centre vertically on the wall",
+    "fillLeft": "Extend to the left up to the next obstacle",
+    "fillRight": "Extend to the right up to the next obstacle",
+    "centerOn": "Centre horizontally on…",
+    "centerOnPlaceholder": "Choose an object",
+    "size": "Size",
+    "width": "Width",
+    "height": "Height",
+    "depth": "Depth",
+    "rotate": "Rotate 90°",
+    "appearance": "Appearance",
+    "color": "Colour",
+    "collides": "Check overlaps",
+    "collidesHint": "Off for finishes and devices that can sit behind furniture.",
+    "actions": "Actions",
+    "duplicate": "Duplicate",
+    "toFront": "To front",
+    "toBack": "To back",
+    "multiTitle": "{{count}} objects",
+    "align": "Align and distribute",
+    "alignLeft": "Align left edges",
+    "alignCenterX": "Align centres horizontally",
+    "alignRight": "Align right edges",
+    "alignTop": "Align top edges",
+    "alignCenterY": "Align centres vertically",
+    "alignBottom": "Align bottom edges",
+    "distributeX": "Distribute horizontally",
+    "distributeY": "Distribute vertically",
+    "alignHint": "Aligns on the selection. With one object selected, the wall is used instead."
+  },
+  "shortcuts": {
+    "title": "Shortcuts",
+    "undo": "Undo",
+    "redo": "Redo",
+    "copyPaste": "Copy / paste",
+    "duplicate": "Duplicate",
+    "selectAll": "Select all",
+    "delete": "Delete",
+    "nudge": "Move 1 cm (Shift: 10 cm)",
+    "rotate": "Rotate 90°",
+    "multiSelect": "Add to selection",
+    "noSnap": "Drag without snapping",
+    "pan": "Hold and drag to pan",
+    "zoom": "Zoom",
+    "fit": "Fit to screen",
+    "keys": {
+      "delete": "Del",
+      "multiSelect": "Shift + click",
+      "pan": "Space",
+      "zoom": "Ctrl + scroll",
+      "redo": "Ctrl Shift Z"
+    }
   }
 }
