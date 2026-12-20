@@ -121,7 +121,8 @@
     "radiator": "Radiator",
     "column": "Column",
     "wood-slats": "Wood slats",
-    "wall-panel": "Wall panel"
+    "wall-panel": "Wall panel",
+    "dresser": "Chest of drawers"
   },
   "library": {
     "title": "Objects",
@@ -159,7 +160,7 @@
     "name": "Name",
     "lock": "Lock",
     "unlock": "Unlock",
-    "lockedHint": "This object is locked: it cannot be moved or edited.",
+    "lockedHint": "Locked: it cannot be moved or resized. Its front, colour and name can still be changed.",
     "position": "Position",
     "x": "From left",
     "xHint": "Distance from the wall's left edge to the object's left edge",
@@ -250,5 +251,47 @@
     "reload": "Reload",
     "home": "Back to plans",
     "details": "Technical details"
+  },
+  "furniture": {
+    "title": "Front",
+    "intro": "Draw doors, shelves and drawers on this cabinet.",
+    "enable": "Configure the front",
+    "remove": "Plain",
+    "preset": "Start from a model",
+    "presetPlaceholder": "Choose a model…",
+    "presets": {
+      "bookcase": "Open bookcase",
+      "wardrobe": "Cabinet, 2 doors",
+      "sideboard": "Sideboard, 3 doors",
+      "tvUnit": "TV unit with open niche",
+      "dresser": "Chest of drawers",
+      "wallCabinet": "Wall cabinet",
+      "panel": "Single door"
+    },
+    "columns": "Columns",
+    "column": "Col. {{n}}",
+    "open": "Open",
+    "door1": "1 door",
+    "door2": "2 doors",
+    "shelves": "Shelves",
+    "shelfHeights": "Exact heights ({{unit}}, from the bottom of the storage space)",
+    "shelfHeightsPlaceholder": "Evenly spaced — or e.g. 30 ; 65 ; 100",
+    "drawers": "Drawers",
+    "drawersPosition": "Drawer position",
+    "bottom": "Bottom",
+    "top": "Top",
+    "drawerHeight": "Each drawer",
+    "base": "Base",
+    "bases": {
+      "none": "None",
+      "plinth": "Plinth",
+      "legs": "Legs"
+    },
+    "handles": "Handles",
+    "handleStyles": {
+      "bar": "Bar",
+      "knob": "Knob",
+      "none": "Push (none)"
+    }
   }
 }

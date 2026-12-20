@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { Item } from '../../../../domain/schema'
 import { shade, textOn } from '../colors'
+import { FurnitureFront } from './FurnitureFront'
 
 export interface ScreenRect {
   x: number
@@ -20,7 +21,7 @@ interface Props {
 /** One item in the front view, drawn according to its shape. */
 export const ItemFront = memo(function ItemFront({ item, rect, scale, showLabel }: Props) {
   const { x, y, w, h } = rect
-  const stroke = shade(item.color, -0.45)
+  const stroke = shade(item.color, -0.55)
   // Outlets and switches are too small for a label; their tooltip names them.
   const labelled = showLabel && item.shape !== 'outlet' && item.shape !== 'switch'
   const label = labelled && w > 36 && h > 14 ? fitLabel(item.name, w) : null
@@ -37,6 +38,10 @@ export const ItemFront = memo(function ItemFront({ item, rect, scale, showLabel 
           fontWeight={600}
           fill={labelColor(item)}
           pointerEvents="none"
+          stroke={labelHalo(item)}
+          strokeWidth={3}
+          strokeLinejoin="round"
+          paintOrder="stroke"
         >
           {label}
         </text>
@@ -44,6 +49,12 @@ export const ItemFront = memo(function ItemFront({ item, rect, scale, showLabel 
     </g>
   )
 })
+
+/** Halo behind labels so they stay readable over fronts and patterns. */
+function labelHalo(item: Item): string {
+  if (item.shape === 'tv') return shade(item.color, 0.05)
+  return textOn(item.color) === '#0f172a' ? 'rgba(255,255,255,0.85)' : shade(item.color, -0.15)
+}
 
 function labelColor(item: Item): string {
   if (item.shape === 'tv') return '#e2e8f0'
@@ -99,7 +110,18 @@ function Body({
       )
     }
     case 'door': {
-      const inset = Math.min(w, h) * 0.08
+      // Light frame (chambranle) around a darker leaf, lever handle on the right.
+      const frame = Math.min(Math.max(2, 6 * scale), w * 0.12)
+      const leaf = {
+        x: x + frame,
+        y: y + frame,
+        w: Math.max(0, w - frame * 2),
+        h: Math.max(0, h - frame),
+      }
+      const panel = Math.min(leaf.w, leaf.h) * 0.1
+      const lever = Math.max(5, 12 * scale)
+      const handleX = leaf.x + leaf.w - Math.max(5, 8 * scale)
+      const handleY = y + h - 105 * scale
       return (
         <g>
           <rect
@@ -107,24 +129,41 @@ function Body({
             y={y}
             width={w}
             height={h}
-            fill={item.color}
+            fill={shade(item.color, 0.75)}
             stroke={stroke}
-            strokeWidth={1.2}
+            strokeWidth={1.5}
           />
           <rect
-            x={x + inset}
-            y={y + inset}
-            width={Math.max(0, w - inset * 2)}
-            height={Math.max(0, h - inset)}
+            x={leaf.x}
+            y={leaf.y}
+            width={leaf.w}
+            height={leaf.h}
+            fill={item.color}
+            stroke={shade(item.color, -0.3)}
+            strokeWidth={1}
+          />
+          <rect
+            x={leaf.x + panel}
+            y={leaf.y + panel}
+            width={Math.max(0, leaf.w - panel * 2)}
+            height={Math.max(0, leaf.h - panel * 2)}
             fill="none"
-            stroke={shade(item.color, 0.25)}
+            stroke={shade(item.color, 0.2)}
             strokeWidth={1}
           />
           <circle
-            cx={x + w - Math.max(6, 10 * scale)}
-            cy={y + h * 0.52}
-            r={Math.max(2, 2.5 * scale)}
-            fill={shade(item.color, 0.6)}
+            cx={handleX}
+            cy={handleY}
+            r={Math.max(1.5, 1.8 * scale)}
+            fill={shade(item.color, 0.7)}
+          />
+          <rect
+            x={handleX - lever}
+            y={handleY - Math.max(1, 0.8 * scale)}
+            width={lever}
+            height={Math.max(2, 1.6 * scale)}
+            rx={1}
+            fill={shade(item.color, 0.7)}
           />
         </g>
       )
@@ -342,6 +381,18 @@ function Body({
         />
       )
     case 'box':
+      if (item.furniture) {
+        return (
+          <FurnitureFront
+            furniture={item.furniture}
+            w={item.w}
+            h={item.h}
+            color={item.color}
+            rect={rect}
+            scale={scale}
+          />
+        )
+      }
       return (
         <rect
           x={x}
@@ -351,7 +402,7 @@ function Body({
           rx={Math.min(2, w / 10)}
           fill={item.color}
           stroke={stroke}
-          strokeWidth={1.2}
+          strokeWidth={1.5}
         />
       )
   }

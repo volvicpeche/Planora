@@ -38,7 +38,7 @@ export function shade(hex: string, amount: number): string {
 export const PALETTE = {
   ink: '#0f172a',
   muted: '#64748b',
-  wall: '#f8fafc',
+  wall: '#eaeef3',
   wallStroke: '#94a3b8',
   dimension: '#475569',
   dimensionStrong: '#0f172a',

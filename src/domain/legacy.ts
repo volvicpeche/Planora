@@ -7,6 +7,7 @@ import { newId } from './ids'
 import { createProject } from './model'
 import { LIMITS, type Item, type Project } from './schema'
 import { normalizeAttachments } from './attachments'
+import { furniturePreset } from './furniture'
 import { clamp } from './geometry'
 
 export interface LegacyLabels {
@@ -119,6 +120,7 @@ export function convertLegacy(
           item({
             ...common,
             catalogId: 'tall-cabinet',
+            furniture: furniturePreset('wardrobe', height),
             kind: 'furniture',
             shape: 'box',
             h: height,
@@ -130,6 +132,7 @@ export function convertLegacy(
           item({
             ...common,
             catalogId: 'electrical-panel',
+            furniture: furniturePreset('panel', height),
             kind: 'fixture',
             shape: 'box',
             h: height,
@@ -154,6 +157,7 @@ export function convertLegacy(
   const unit = raw.tvUnit
   item({
     catalogId: 'tv-unit',
+    furniture: furniturePreset('tvUnit', size(unit.h, 42)),
     name: labels.tvUnit,
     kind: 'furniture',
     shape: 'box',
