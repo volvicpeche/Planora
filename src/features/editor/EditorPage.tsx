@@ -4,11 +4,13 @@ import { Link, useParams } from 'react-router'
 import { startAutosave } from '../../persistence/autosave'
 import { useCatalogRepository, useRepository } from '../../persistence/repositoryContext'
 import { loadCustomCatalog } from '../../state/catalogStore'
-import { closeProject, loadProject } from '../../state/editorStore'
+import { closeProject, loadProject, useEditorStore } from '../../state/editorStore'
 import { PanelLeft, PanelRight } from 'lucide-react'
 import { IconButton } from '../../ui/Button'
 import { cn } from '../../ui/cn'
 import { EditorCanvas } from './canvas/EditorCanvas'
+import { RoomCanvas } from './room/RoomCanvas'
+import { useRoomViewStore } from './room/roomViewport'
 import { InspectorPanel } from './inspector/InspectorPanel'
 import { LibraryPanel } from './library/LibraryPanel'
 import { useViewStore } from './canvas/viewStore'
@@ -25,6 +27,7 @@ export function EditorPage() {
   const state: LoadState = loaded && loaded.id === projectId ? loaded.state : 'loading'
   // On small screens the side panels open as overlays.
   const [panel, setPanel] = useState<'library' | 'inspector' | null>(null)
+  const view = useEditorStore((s) => s.view)
 
   useEditorShortcuts()
 
@@ -48,6 +51,7 @@ export function EditorPage() {
         }
         loadProject(project)
         useViewStore.setState({ autoFit: true })
+        useRoomViewStore.setState({ autoFit: true })
         stop = startAutosave(repo)
         setState('ready')
       })
@@ -92,7 +96,7 @@ export function EditorPage() {
           <LibraryPanel />
         </aside>
         <main className="relative min-w-0 flex-1 bg-slate-100">
-          <EditorCanvas />
+          {view === 'room' ? <RoomCanvas /> : <EditorCanvas />}
           <div className="absolute left-2 top-2 lg:hidden">
             <IconButton
               label={t('library.title')}

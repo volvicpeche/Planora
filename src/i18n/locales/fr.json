@@ -43,12 +43,19 @@
     "deleteConfirm": "« {{name}} » sera supprimé de ce navigateur. Exportez-le d’abord si vous voulez en garder une copie.",
     "deleted": "« {{name}} » supprimé",
     "copyOf": "{{name}} (copie)",
-    "loadError": "Impossible de charger vos plans depuis ce navigateur."
+    "loadError": "Impossible de charger vos plans depuis ce navigateur.",
+    "roomWidth": "Largeur (cm)",
+    "roomDepth": "Profondeur (cm)",
+    "roomHeight": "Hauteur (cm)"
   },
   "templates": {
     "blank": {
       "name": "Mur vide",
       "description": "N’importe quelle taille, ajoutez vos objets."
+    },
+    "room": {
+      "name": "Pièce vide",
+      "description": "Une pièce rectangulaire avec ses 4 murs, à meubler."
     },
     "living-room": {
       "name": "Exemple de salon",
@@ -122,7 +129,22 @@
     "column": "Poteau",
     "wood-slats": "Tasseaux bois",
     "wall-panel": "Panneau mural",
-    "dresser": "Commode"
+    "dresser": "Commode",
+    "floor-sofa": "Canapé 2-3 places",
+    "floor-sofa-3": "Grand canapé",
+    "floor-corner-sofa": "Canapé d’angle",
+    "floor-armchair": "Fauteuil",
+    "floor-coffee-table": "Table basse",
+    "floor-rug": "Tapis",
+    "floor-lamp": "Lampadaire",
+    "floor-plant": "Plante",
+    "floor-dining-table": "Table à manger",
+    "floor-round-table": "Table ronde",
+    "floor-chair": "Chaise",
+    "floor-bed-140": "Lit 140",
+    "floor-bed-160": "Lit 160",
+    "floor-desk": "Bureau",
+    "floor-box": "Meuble (bloc)"
   },
   "library": {
     "title": "Objets",
@@ -239,7 +261,8 @@
     "jsonHint": "Pour sauvegarder ou ouvrir sur un autre appareil",
     "subtitle": "Vue de face et vue de dessus · {{date}}",
     "footer": "Réalisé avec Planora",
-    "error": "L’export a échoué. Veuillez réessayer."
+    "error": "L’export a échoué. Veuillez réessayer.",
+    "roomSubtitle": "Plan de la pièce · {{date}}"
   },
   "objects": {
     "title": "Objets du mur",
@@ -293,5 +316,67 @@
       "knob": "Bouton",
       "none": "Sans (push)"
     }
+  },
+  "room": {
+    "title": "Pièce",
+    "canvasLabel": "Plan de la pièce vu de dessus",
+    "canvasHint": "Glissez les objets pour les placer · Clic sur un mur pour le sélectionner, double-clic pour l’ouvrir",
+    "createTitle": "Créer une pièce",
+    "createText": "Dessinez le contour de la pièce, puis posez vos meubles au sol (canapé, table…) et voyez l’ensemble vu de dessus.",
+    "createKeepsWall": "Votre mur actuel devient le mur A (en haut du plan) et garde tous ses objets.",
+    "create": "Créer la pièce",
+    "shape": "Forme",
+    "shapes": {
+      "rect": "Rectangle",
+      "l": "En L"
+    },
+    "width": "Largeur",
+    "depth": "Profondeur",
+    "height": "Hauteur sous plafond",
+    "cutCorner": "Coin retiré",
+    "cutWidth": "Largeur du retrait",
+    "cutDepth": "Profondeur du retrait",
+    "hint": "Les murs suivent la forme de la pièce : leur longueur se met à jour, leurs objets restent en place.",
+    "walls": "Murs",
+    "wallDefault": "Mur {{letter}}",
+    "wallTitle": "Mur {{letter}} {{name}}",
+    "objectsCount_one": "{{count}} objet",
+    "objectsCount_other": "{{count}} objets",
+    "openWall": "Ouvrir la vue de face",
+    "openWallNamed": "Ouvrir le mur {{letter}}",
+    "wallsHint": "Ouvrez un mur pour y placer TV, prises, meubles muraux… Ils apparaissent ensuite sur le plan.",
+    "overlap": "{{a}} chevauche {{b}}",
+    "outside": "{{name}} dépasse de la pièce",
+    "floorObjects": "Objets au sol",
+    "object": "Objet",
+    "delete": "Supprimer",
+    "itemWidth": "Largeur",
+    "itemDepth": "Profondeur",
+    "centerX": "Centre X",
+    "centerY": "Centre Y",
+    "rotation": "Rotation",
+    "rotateLeft": "Tourner de 90° à gauche",
+    "rotateRight": "Tourner de 90° à droite",
+    "positionHint": "Position du centre depuis le coin en haut à gauche du plan. Les distances aux murs s’affichent sur le plan.",
+    "collides": "Vérifier les chevauchements",
+    "libraryHint": "Cliquez pour poser au centre de la pièce, ou glissez sur le plan.",
+    "libraryNoRoom": "Créez d’abord la pièce pour y poser des meubles.",
+    "noRoomInspector": "Ce plan n’a qu’un mur. Créez une pièce autour de lui pour placer des meubles au sol.",
+    "widthFromRoom": "Défini par la forme de la pièce",
+    "wallInRoomHint": "La longueur de ce mur vient de la pièce ; changez-la dans la vue Pièce.",
+    "groups": {
+      "living": "Salon",
+      "dining": "Salle à manger",
+      "bedroom": "Chambre",
+      "other": "Divers"
+    }
+  },
+  "views": {
+    "label": "Vue",
+    "room": "Pièce",
+    "wall": "Mur",
+    "roomHint": "Plan de la pièce vu de dessus",
+    "wallHint": "Vue de face et de dessus d’un mur",
+    "pickWall": "Choisir le mur"
   }
 }

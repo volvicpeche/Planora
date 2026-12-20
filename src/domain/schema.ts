@@ -4,8 +4,9 @@ import { FurnitureSchema } from './furniture'
 /**
  * Current version of the stored project format. Bump it and add a migration when it changes.
  * v2: `parentId` and `furniture` on items.
+ * v3: optional `room` (outline generator and objects standing on the floor).
  */
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 export const LIMITS = {
   wallWidth: { min: 50, max: 5000 },
@@ -13,6 +14,7 @@ export const LIMITS = {
   itemSize: { min: 0.5, max: 5000 },
   depth: { min: 0, max: 1000 },
   grid: { min: 0.1, max: 100 },
+  room: { min: 100, max: 5000 },
   nameLength: 120,
 } as const
 
@@ -32,6 +34,24 @@ export const ITEM_SHAPES = [
   'panel',
 ] as const
 export const UNITS = ['cm', 'm', 'in'] as const
+export const FLOOR_SHAPES = [
+  'box',
+  'sofa',
+  'cornerSofa',
+  'armchair',
+  'coffeeTable',
+  'table',
+  'roundTable',
+  'chair',
+  'bed',
+  'rug',
+  'plant',
+  'floorLamp',
+  'desk',
+] as const
+export const ROOM_SHAPES = ['rect', 'l'] as const
+/** Corner removed from the rectangle in an L-shaped room. */
+export const ROOM_CORNERS = ['ne', 'nw', 'se', 'sw'] as const
 
 const id = z.string().min(1).max(100)
 const name = z.string().max(LIMITS.nameLength)
@@ -71,6 +91,47 @@ export const WallSchema = z.object({
   items: z.array(ItemSchema).max(2000),
 })
 
+/**
+ * Object standing on the floor of a room (sofa, table…), seen from above.
+ * The plan uses x to the right and y downwards, from the room's top-left corner.
+ */
+export const FloorItemSchema = z.object({
+  id,
+  catalogId: z.string().max(100).optional(),
+  name,
+  shape: z.enum(FLOOR_SHAPES).catch('box'),
+  /** Centre of the object on the floor plan (cm). */
+  x: coord,
+  y: coord,
+  /** Clockwise turn in degrees; 0 means the object's back faces the top of the plan. */
+  rotation: z.number().min(0).lt(360).default(0),
+  /** Width (left to right), depth (back to front) and height (cm). */
+  w: size,
+  d: size,
+  h: size,
+  color,
+  collides: z.boolean().default(true),
+  locked: z.boolean().default(false),
+})
+
+const roomLength = z.number().min(LIMITS.room.min).max(LIMITS.room.max)
+
+/**
+ * Room generator settings. The walls of the project follow the outline: wall i runs from
+ * corner i to corner i + 1, clockwise, and is seen from inside the room.
+ */
+export const RoomSchema = z.object({
+  shape: z.enum(ROOM_SHAPES),
+  width: roomLength,
+  depth: roomLength,
+  height: z.number().min(LIMITS.wallHeight.min).max(LIMITS.wallHeight.max),
+  /** Size of the corner removed in an L-shaped room. */
+  cutWidth: z.number().min(10).max(LIMITS.room.max).default(150),
+  cutDepth: z.number().min(10).max(LIMITS.room.max).default(150),
+  corner: z.enum(ROOM_CORNERS).default('se'),
+  items: z.array(FloorItemSchema).max(2000).default([]),
+})
+
 export const SettingsSchema = z.object({
   gridCm: z.number().min(LIMITS.grid.min).max(LIMITS.grid.max).default(1),
   snap: z.boolean().default(true),
@@ -85,13 +146,19 @@ export const ProjectSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   walls: z.array(WallSchema).min(1).max(50),
+  room: RoomSchema.optional(),
   settings: SettingsSchema.prefault({}),
 })
 
 export type ItemKind = (typeof ITEM_KINDS)[number]
 export type ItemShape = (typeof ITEM_SHAPES)[number]
 export type Unit = (typeof UNITS)[number]
+export type FloorShape = (typeof FLOOR_SHAPES)[number]
+export type RoomShape = (typeof ROOM_SHAPES)[number]
+export type RoomCorner = (typeof ROOM_CORNERS)[number]
 export type Item = z.infer<typeof ItemSchema>
+export type FloorItem = z.infer<typeof FloorItemSchema>
+export type Room = z.infer<typeof RoomSchema>
 export type Wall = z.infer<typeof WallSchema>
 export type ProjectSettings = z.infer<typeof SettingsSchema>
 export type Project = z.infer<typeof ProjectSchema>

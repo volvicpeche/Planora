@@ -4,6 +4,7 @@ import { findCollisions } from './collisions'
 import { parseProjectData, parseProjectText } from './importProject'
 import { createProject } from './model'
 import { makeItem } from './testUtils'
+import { SCHEMA_VERSION } from './schema'
 
 const options = { fallbackName: 'Imported' }
 
@@ -132,7 +133,7 @@ describe('format migration', () => {
     )
     const res = parseProjectData(v1, options)
     if (!res.ok) throw new Error('should migrate')
-    expect(res.project.schemaVersion).toBe(2)
+    expect(res.project.schemaVersion).toBe(SCHEMA_VERSION)
     expect(res.project.walls[0]!.items.find((i) => i.id === 'tv')!.parentId).toBe('slats')
   })
 

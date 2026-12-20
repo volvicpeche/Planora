@@ -12,6 +12,7 @@ import { toast } from '../../../ui/toastStore'
 import { useEditorStore } from '../../../state/editorStore'
 import { CATALOG_DRAG_TYPE } from '../canvas/dom'
 import { ItemFront } from '../canvas/shapes/ItemFront'
+import { FloorLibrary } from '../room/FloorLibrary'
 
 function normalize(text: string): string {
   return text
@@ -26,6 +27,12 @@ export function LibraryPanel() {
   const unit = useEditorStore((s) => s.project?.settings.unit ?? 'cm')
   const custom = useCatalogStore((s) => s.custom)
   const catalogRepo = useCatalogRepository()
+  const roomView = useEditorStore((s) => s.view === 'room')
+  const hasRoom = useEditorStore((s) => Boolean(s.project?.room))
+  const matchesName = useMemo(() => {
+    const q = normalize(query.trim())
+    return (name: string) => !q || normalize(name).includes(q)
+  }, [query])
 
   const nameOf = (entry: CatalogEntry | CustomCatalogEntry) =>
     'name' in entry ? entry.name : t(`catalog.${entry.id}`)
@@ -75,57 +82,64 @@ export function LibraryPanel() {
             className="w-full rounded-lg border border-slate-300 py-1.5 pl-8 pr-2 text-sm"
           />
         </div>
-        <p className="mt-2 text-[11px] leading-snug text-slate-400">{t('library.hint')}</p>
+        <p className="mt-2 text-[11px] leading-snug text-slate-400">
+          {roomView ? t('room.libraryHint') : t('library.hint')}
+        </p>
       </div>
       <div className="flex-1 overflow-y-auto px-3 pb-4">
-        {groups.length === 0 && (
+        {roomView && hasRoom && <FloorLibrary matches={matchesName} />}
+        {roomView && !hasRoom && (
+          <p className="mt-4 text-sm text-slate-500">{t('room.libraryNoRoom')}</p>
+        )}
+        {!roomView && groups.length === 0 && (
           <p className="mt-4 text-sm text-slate-500">{t('library.noResults')}</p>
         )}
-        {groups.map((group) => (
-          <section key={group.key} className="mt-3">
-            <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              {group.title}
-            </h3>
-            <ul className="grid grid-cols-2 gap-1.5">
-              {group.entries.map((entry) => {
-                const name = nameOf(entry)
-                const size = `${formatNumber(entry.w, unit, i18n.language)} × ${entry.fullHeight ? '↕' : formatNumber(entry.h, unit, i18n.language)}`
-                return (
-                  <li key={entry.id} className="relative">
-                    <button
-                      type="button"
-                      draggable
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData(CATALOG_DRAG_TYPE, entry.id)
-                        e.dataTransfer.effectAllowed = 'copy'
-                      }}
-                      onClick={() => addFromCatalog(entry, name)}
-                      title={t('library.addTitle', { name })}
-                      className="flex w-full flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2 text-center transition hover:border-slate-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-blue-600"
-                    >
-                      <Preview entry={entry} />
-                      <span className="line-clamp-2 text-xs font-medium leading-tight text-slate-800">
-                        {name}
-                      </span>
-                      <span className="text-[10px] tabular-nums text-slate-400">{size}</span>
-                    </button>
-                    {group.custom && 'name' in entry && (
+        {!roomView &&
+          groups.map((group) => (
+            <section key={group.key} className="mt-3">
+              <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                {group.title}
+              </h3>
+              <ul className="grid grid-cols-2 gap-1.5">
+                {group.entries.map((entry) => {
+                  const name = nameOf(entry)
+                  const size = `${formatNumber(entry.w, unit, i18n.language)} × ${entry.fullHeight ? '↕' : formatNumber(entry.h, unit, i18n.language)}`
+                  return (
+                    <li key={entry.id} className="relative">
                       <button
                         type="button"
-                        aria-label={t('library.remove', { name })}
-                        title={t('library.remove', { name })}
-                        onClick={() => remove(entry)}
-                        className="absolute right-1 top-1 rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData(CATALOG_DRAG_TYPE, entry.id)
+                          e.dataTransfer.effectAllowed = 'copy'
+                        }}
+                        onClick={() => addFromCatalog(entry, name)}
+                        title={t('library.addTitle', { name })}
+                        className="flex w-full flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2 text-center transition hover:border-slate-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-blue-600"
                       >
-                        <X size={12} />
+                        <Preview entry={entry} />
+                        <span className="line-clamp-2 text-xs font-medium leading-tight text-slate-800">
+                          {name}
+                        </span>
+                        <span className="text-[10px] tabular-nums text-slate-400">{size}</span>
                       </button>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        ))}
+                      {group.custom && 'name' in entry && (
+                        <button
+                          type="button"
+                          aria-label={t('library.remove', { name })}
+                          title={t('library.remove', { name })}
+                          onClick={() => remove(entry)}
+                          className="absolute right-1 top-1 rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <X size={12} />
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
       </div>
     </div>
   )

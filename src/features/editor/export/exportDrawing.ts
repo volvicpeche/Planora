@@ -1,10 +1,11 @@
 import { createElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import type { Project, Wall } from '../../../domain/schema'
+import type { Project, Room, Wall } from '../../../domain/schema'
 import { downloadBlob, slugify } from '../../../persistence/fileIO'
 import { MARGINS, VIEW_GAP_PX, planDepthFor, type Viewport } from '../canvas/viewport'
-import { Drawing, HEADER, type DrawingText } from './Drawing'
+import { ROOM_MARGIN_PX, fitRoomViewport, roomViewBounds } from '../room/roomViewport'
+import { Drawing, HEADER, RoomDrawing, type DrawingText } from './Drawing'
 
 const WIDTH = 1600
 const FOOTER = 36
@@ -22,19 +23,42 @@ export function renderDrawingSvg(
     HEADER + MARGINS.top + (wall.height + depth) * scale + VIEW_GAP_PX + MARGINS.bottom + FOOTER,
   )
 
+  const svg = renderToSvg(
+    createElement(Drawing, { wall, project, text, width: WIDTH, height, viewport, depth }),
+  )
+  return { svg, width: WIDTH, height }
+}
+
+/** Standalone SVG of the room's floor plan. */
+export function renderRoomSvg(
+  project: Project,
+  room: Room,
+  text: DrawingText,
+): { svg: string; width: number; height: number } {
+  const bounds = roomViewBounds(room)
+  const planW = WIDTH
+  const scale = (planW - ROOM_MARGIN_PX * 2) / bounds.w
+  const planH = Math.ceil(bounds.h * scale + ROOM_MARGIN_PX * 2)
+  const viewport = fitRoomViewport({ width: planW, height: planH }, bounds)
+  const height = HEADER + planH + FOOTER
+  const svg = renderToSvg(
+    createElement(RoomDrawing, { project, room, text, width: WIDTH, height, viewport }),
+  )
+  return { svg, width: WIDTH, height }
+}
+
+function renderToSvg(element: ReturnType<typeof createElement>): string {
   const host = document.createElement('div')
   const root = createRoot(host)
   flushSync(() => {
-    root.render(
-      createElement(Drawing, { wall, project, text, width: WIDTH, height, viewport, depth }),
-    )
+    root.render(element)
   })
-  // Item tooltips are useful on screen only.
+  // Item tooltips and handles are useful on screen only.
   host.querySelectorAll('title').forEach((el) => el.remove())
   host.querySelectorAll('[data-handle]').forEach((el) => el.remove())
   const svg = `<?xml version="1.0" encoding="UTF-8"?>\n${host.innerHTML}`
   root.unmount()
-  return { svg, width: WIDTH, height }
+  return svg
 }
 
 export function downloadSvg(project: Project, svg: string): void {

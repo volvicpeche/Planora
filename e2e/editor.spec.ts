@@ -74,3 +74,34 @@ test('exports a PNG image', async ({ page }) => {
   ])
   expect(download.suggestedFilename()).toBe('export-me.png')
 })
+
+test('creates a room, furnishes it and opens one of its walls', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New plan' }).first().click()
+  await page.getByLabel('Name').fill('Living room')
+  await page.getByText('Empty room').click()
+  await page.getByLabel('Depth (cm)').fill('380')
+  await page.getByRole('button', { name: 'Create' }).click()
+
+  await expect(page.getByRole('tab', { name: 'Room' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('polygon[data-wall-id]')).toHaveCount(4)
+  await expect(page.getByText('B · 380 cm')).toBeVisible()
+
+  await page.getByTitle('Add “Sofa (2-3 seats)”').click()
+  await page.getByTitle('Add “Dining table”').click()
+  await expect(page.locator('[data-floor-id]')).toHaveCount(2)
+  await expect(page.getByRole('heading', { name: 'Dining table', level: 2 })).toBeVisible()
+  await page.keyboard.press('r')
+  await expect(page.getByLabel('Rotation')).toHaveValue('90')
+
+  // An L-shaped room has six walls.
+  await page.keyboard.press('Escape')
+  await page.getByRole('radio', { name: 'L-shaped' }).click()
+  await expect(page.locator('polygon[data-wall-id]')).toHaveCount(6)
+
+  await page.locator('polygon[data-wall-id]').first().dblclick()
+  await expect(page.getByRole('tab', { name: 'Wall' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByText('FRONT VIEW')).toBeVisible()
+  await page.getByRole('tab', { name: 'Room' }).click()
+  await expect(page.locator('[data-floor-id]')).toHaveCount(2)
+})
