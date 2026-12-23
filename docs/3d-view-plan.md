@@ -4,11 +4,12 @@ A third view, next to **Room** and **Wall**, that shows the whole room in 3D: wa
 
 ## Status (2026-12-23)
 
-| Phase | Branch                | State                                                                                     |
-| ----- | --------------------- | ----------------------------------------------------------------------------------------- |
-| 3D1   | `feat/3d-scene-model` | Done: `buildScene` in `src/domain/scene3d.ts`, `wallPieces` in `src/domain/wallPieces.ts` |
-| 3D2   | `feat/3d-viewer`      | Done: 3D tab, lazy `View3D`, orbit, presets, hidden or see-through walls, shadows         |
-| 3D3   | `feat/3d-shapes`      | Next                                                                                      |
+| Phase | Branch                | State                                                                                       |
+| ----- | --------------------- | ------------------------------------------------------------------------------------------- |
+| 3D1   | `feat/3d-scene-model` | Done: `buildScene` in `src/domain/scene3d.ts`, `wallPieces` in `src/domain/wallPieces.ts`   |
+| 3D2   | `feat/3d-viewer`      | Done: 3D tab, lazy `View3D`, orbit, presets, hidden or see-through walls, shadows           |
+| 3D3   | `feat/3d-shapes`      | Done: `src/domain/parts3d.ts` splits objects into parts; tones become materials in the view |
+| 3D4   | `feat/3d-interaction` | Next                                                                                        |
 
 Defaults taken from the open questions: the camera starts outside the room (3/4 view), and 3D editing (3D5) is decided after 3D1–3D4.
 
@@ -134,6 +135,7 @@ One branch per phase, stacked, each with `npm run check` green and merged throug
 
 - **Bundle size:** the lazy 3D chunk is about 260 kB gzipped (three.js plus drei's lines and controls), more than the 150 kB first guessed; the 2D editor grew by under 1 kB. If it matters, replace drei's `Edges` (fat lines) with plain `LineSegments`.
 - **Wall-item depth:** outlets and switches have `d` near 0; they get a minimum thickness (as `wallItemFootprint` already does) so they are visible but not z-fighting with the wall.
+- **Shapes stay inside their box**, so collisions and selection keep using `w × h × d`. Exceptions, on purpose: a bed's headboard rises 40 cm above its mattress height `h`, and handles, switches and window sills stand a few cm proud of the front.
 - **Stacked/attached items** (`parentId`) are already in wall coordinates, so they need no special case.
 - **Low-end devices / phones:** shadows off by default on touch devices; an option to turn them on.
 - **Partitions carry no objects yet**, so the 3D view does not either; if partitions get items later, `buildScene` treats them like a wall segment.

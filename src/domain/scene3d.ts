@@ -18,14 +18,11 @@ import {
   type Point,
   type WallSegment,
 } from './room'
+import { floorParts, openingParts, wallItemParts, type Part, type Vec3 } from './parts3d'
 import type { Item, Project } from './schema'
 import { wallPieces } from './wallPieces'
 
-export interface Vec3 {
-  x: number
-  y: number
-  z: number
-}
+export type { Part, Vec3 } from './parts3d'
 
 /** What a solid belongs to, so that a click in 3D can select it in the editor. */
 export type SceneRef =
@@ -44,6 +41,8 @@ export interface BoxSolid {
   size: Vec3
   rotationY: number
   color: string
+  /** Detailed shape in the box's own frame (see parts3d.ts); absent: a plain box. */
+  parts?: Part[]
 }
 
 /** Vertical prism: a floor-plan polygon raised from `bottom` to `top`. */
@@ -155,15 +154,21 @@ export function buildScene(project: Project): Scene3D {
   })
 
   for (const item of room?.items ?? []) {
-    solids.push({
-      type: 'box',
-      id: item.id,
-      ref: { kind: 'floorItem', itemId: item.id },
-      center: { x: item.x, y: item.h / 2, z: item.y },
-      size: { x: item.w, y: item.h, z: item.d },
-      rotationY: yawFromPlanRotation(item.rotation),
-      color: item.color,
-    })
+    const size = { x: item.w, y: item.h, z: item.d }
+    solids.push(
+      withParts(
+        {
+          type: 'box',
+          id: item.id,
+          ref: { kind: 'floorItem', itemId: item.id },
+          center: { x: item.x, y: item.h / 2, z: item.y },
+          size,
+          rotationY: yawFromPlanRotation(item.rotation),
+          color: item.color,
+        },
+        floorParts(item.shape, size),
+      ),
+    )
   }
 
   for (const p of room?.partitions ?? []) {
@@ -182,6 +187,10 @@ export function buildScene(project: Project): Scene3D {
   }
 
   return { floor, walls, solids, openings, bounds: sceneBounds(floor, solids) }
+}
+
+function withParts(solid: BoxSolid, parts: Part[] | null): BoxSolid {
+  return parts ? { ...solid, parts } : solid
 }
 
 function rectOf(item: Pick<Item, 'x' | 'y' | 'w' | 'h'>): Rect {
@@ -253,31 +262,37 @@ function pieceFootprint(
 function wallItemBox(seg: WallSegment, wallId: string, item: Item): BoxSolid {
   const depth = Math.max(item.d, MIN_ITEM_DEPTH)
   const c = wallPoint(seg, item.x + item.w / 2, item.z + depth / 2)
-  return {
-    type: 'box',
-    id: item.id,
-    ref: { kind: 'wallItem', wallId, itemId: item.id },
-    center: { x: c.x, y: item.y + item.h / 2, z: c.y },
-    size: { x: item.w, y: item.h, z: depth },
-    rotationY: yawFromDir(seg.dir),
-    color: item.color,
-  }
+  const size = { x: item.w, y: item.h, z: depth }
+  return withParts(
+    {
+      type: 'box',
+      id: item.id,
+      ref: { kind: 'wallItem', wallId, itemId: item.id },
+      center: { x: c.x, y: item.y + item.h / 2, z: c.y },
+      size,
+      rotationY: yawFromDir(seg.dir),
+      color: item.color,
+    },
+    wallItemParts(item, size),
+  )
 }
 
 function openingFrame(seg: WallSegment, wallId: string, item: Item, top: number): BoxSolid {
   const x1 = Math.max(0, item.x)
   const x2 = Math.min(seg.length, item.x + item.w)
   const bottom = Math.max(0, item.y)
-  const depth = Math.min(Math.max(item.d, MIN_ITEM_DEPTH), WALL_THICKNESS)
+  // The frame lines the whole hole; its parts place the leaf or the glass in it.
   const c = wallPoint(seg, (x1 + x2) / 2, -WALL_THICKNESS / 2)
+  const size = { x: Math.max(0, x2 - x1), y: Math.max(0, top - bottom), z: WALL_THICKNESS }
   return {
     type: 'box',
     id: `${item.id}:frame`,
     ref: { kind: 'wallItem', wallId, itemId: item.id },
     center: { x: c.x, y: (bottom + top) / 2, z: c.y },
-    size: { x: Math.max(0, x2 - x1), y: Math.max(0, top - bottom), z: depth },
+    size,
     rotationY: yawFromDir(seg.dir),
     color: item.color,
+    parts: openingParts(item.shape === 'door' ? 'door' : 'window', size, bottom > 0),
   }
 }
 

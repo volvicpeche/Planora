@@ -12,12 +12,11 @@ import type {
   Solid,
 } from '../../../domain/scene3d'
 import { cameraPlanPoint, wallFacesAway } from './camera'
+import { EDGE_COLOR, FADED_EDGE_COLOR } from './materials'
+import { DetailedSolid, ToneMaterial } from './PartMeshes'
 import type { WallMode } from './view3dStore'
 
-const EDGE_COLOR = '#475569'
-const FADED_EDGE_COLOR = '#cbd5e1'
 const FLOOR_COLOR = '#e7e2da'
-const GLASS_COLOR = '#bae6fd'
 const FLOOR_THICKNESS = 1
 
 /** Everything in the scene, in centimetres (the parent group scales it to metres). */
@@ -90,21 +89,21 @@ function WallGroup({
         <SolidMesh key={s.id} solid={s} faded={faded && s.ref.kind === 'wall'} />
       ))}
       {openings.map((o) => (
-        <Box
-          key={o.id}
-          solid={o.frame}
-          glass={o.shape === 'window'}
-          faded={faded && o.shape === 'door'}
-        />
+        <DetailedSolid key={o.id} solid={o.frame} faded={faded} />
       ))}
     </group>
   )
 }
 
 function SolidMesh({ solid, faded = false }: { solid: Solid; faded?: boolean }) {
-  return solid.type === 'box' ? (
-    <Box solid={solid} faded={faded} />
-  ) : (
+  if (solid.type === 'box') {
+    return solid.parts ? (
+      <DetailedSolid solid={solid} faded={faded} />
+    ) : (
+      <Box solid={solid} faded={faded} />
+    )
+  }
+  return (
     <Prism
       footprint={solid.footprint}
       bottom={solid.bottom}
@@ -115,31 +114,7 @@ function SolidMesh({ solid, faded = false }: { solid: Solid; faded?: boolean }) 
   )
 }
 
-function Material({ color, faded, glass }: { color: string; faded: boolean; glass: boolean }) {
-  const see = faded || glass
-  return (
-    // A new material when transparency changes: three.js compiles it differently.
-    <meshStandardMaterial
-      key={see ? 'see-through' : 'solid'}
-      color={glass ? GLASS_COLOR : color}
-      roughness={glass ? 0.1 : 0.85}
-      metalness={0}
-      transparent={see}
-      opacity={faded ? 0.12 : glass ? 0.35 : 1}
-      depthWrite={!see}
-    />
-  )
-}
-
-function Box({
-  solid,
-  faded = false,
-  glass = false,
-}: {
-  solid: BoxSolid
-  faded?: boolean
-  glass?: boolean
-}) {
+function Box({ solid, faded = false }: { solid: BoxSolid; faded?: boolean }) {
   const { x, y, z } = solid.size
   const geometry = useMemo(() => new BoxGeometry(x, y, z), [x, y, z])
   useEffect(() => () => geometry.dispose(), [geometry])
@@ -149,10 +124,10 @@ function Box({
       geometry={geometry}
       position={[solid.center.x, solid.center.y, solid.center.z]}
       rotation={[0, solid.rotationY, 0]}
-      castShadow={!glass && !faded}
+      castShadow={!faded}
       receiveShadow
     >
-      <Material color={solid.color} faded={faded} glass={glass} />
+      <ToneMaterial tone="base" color={solid.color} faded={faded} />
       <Edges geometry={geometry} color={faded ? FADED_EDGE_COLOR : EDGE_COLOR} threshold={15} />
     </mesh>
   )
@@ -189,7 +164,7 @@ function Prism({
   if (height <= 0 || footprint.length < 3) return null
   return (
     <mesh geometry={geometry} position={[0, bottom, 0]} castShadow={!floor && !faded} receiveShadow>
-      <Material color={color} faded={faded} glass={false} />
+      <ToneMaterial tone="base" color={color} faded={faded} />
       {!floor && (
         <Edges geometry={geometry} color={faded ? FADED_EDGE_COLOR : EDGE_COLOR} threshold={15} />
       )}

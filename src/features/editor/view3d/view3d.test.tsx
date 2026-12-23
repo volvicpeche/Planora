@@ -127,3 +127,14 @@ describe('View3DToolbar', () => {
     expect(useView3DStore.getState().shadows).toBe(false)
   })
 })
+
+describe('toneLook', () => {
+  it('derives part colours from the object colour', async () => {
+    const { toneLook } = await import('./materials')
+    expect(toneLook('base', '#94a3b8').color).toBe('#94a3b8')
+    expect(toneLook('darker', '#94a3b8').color).not.toBe('#94a3b8')
+    expect(toneLook('glass', '#94a3b8').opacity).toBeLessThan(1)
+    expect(toneLook('glow', '#fde68a').emissive).toBe('#fde68a')
+    expect(toneLook('metal', '#000000').metalness).toBeGreaterThan(0)
+  })
+})
