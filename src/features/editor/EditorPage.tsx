@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { startAutosave } from '../../persistence/autosave'
@@ -16,6 +16,11 @@ import { LibraryPanel } from './library/LibraryPanel'
 import { useViewStore } from './canvas/viewStore'
 import { TopBar } from './TopBar'
 import { useEditorShortcuts } from './useEditorShortcuts'
+import { View3DBoundary, View3DMessage } from './view3d/View3DBoundary'
+import { resetCamera } from './view3d/view3dStore'
+
+// three.js is only downloaded when the 3D tab is opened.
+const View3D = lazy(() => import('./view3d/View3D'))
 
 type LoadState = 'loading' | 'ready' | 'missing' | 'error'
 
@@ -52,6 +57,7 @@ export function EditorPage() {
         loadProject(project)
         useViewStore.setState({ autoFit: true })
         useRoomViewStore.setState({ autoFit: true })
+        resetCamera()
         stop = startAutosave(repo)
         setState('ready')
       })
@@ -96,7 +102,15 @@ export function EditorPage() {
           <LibraryPanel />
         </aside>
         <main className="relative min-w-0 flex-1 bg-slate-100">
-          {view === 'room' ? <RoomCanvas /> : <EditorCanvas />}
+          {view === 'room' && <RoomCanvas />}
+          {view === 'wall' && <EditorCanvas />}
+          {view === '3d' && (
+            <View3DBoundary>
+              <Suspense fallback={<View3DMessage text={t('view3d.loading')} />}>
+                <View3D />
+              </Suspense>
+            </View3DBoundary>
+          )}
           <div className="absolute left-2 top-2 lg:hidden">
             <IconButton
               label={t('library.title')}

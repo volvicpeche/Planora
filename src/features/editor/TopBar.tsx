@@ -1,4 +1,5 @@
 import {
+  Box,
   ChevronLeft,
   CloudAlert,
   CloudCheck,
@@ -40,6 +41,7 @@ export function TopBar() {
   const redoable = useEditorStore(canRedo)
   const saveStatus = useEditorStore((s) => s.saveStatus)
   const zoom = useActiveZoom()
+  const is3d = useEditorStore((s) => s.view === '3d')
   if (!project) return null
   const { settings } = project
 
@@ -78,31 +80,37 @@ export function TopBar() {
         >
           <ZoomOut size={17} />
         </IconButton>
-        <span className="w-12 text-center text-xs tabular-nums text-slate-600" aria-live="polite">
-          {Math.round(zoom * 100)}%
-        </span>
+        {zoom !== null && (
+          <span className="w-12 text-center text-xs tabular-nums text-slate-600" aria-live="polite">
+            {Math.round(zoom * 100)}%
+          </span>
+        )}
         <IconButton label={t('editor.zoomIn')} shortcut="+" onClick={() => zoomActive(ZOOM_STEP)}>
           <ZoomIn size={17} />
         </IconButton>
         <IconButton label={t('editor.fit')} shortcut="0" onClick={fitActive}>
           <Maximize size={16} />
         </IconButton>
-        <span className="mx-1.5 h-5 w-px bg-slate-200" />
-        <IconButton
-          label={t('editor.showDimensions')}
-          active={settings.showDimensions}
-          onClick={() => updateSettings({ showDimensions: !settings.showDimensions })}
-        >
-          <Ruler size={17} />
-        </IconButton>
-        <IconButton
-          label={t('editor.snap')}
-          shortcut="Alt"
-          active={settings.snap}
-          onClick={() => updateSettings({ snap: !settings.snap })}
-        >
-          <Grid2x2Check size={17} />
-        </IconButton>
+        {!is3d && (
+          <>
+            <span className="mx-1.5 h-5 w-px bg-slate-200" />
+            <IconButton
+              label={t('editor.showDimensions')}
+              active={settings.showDimensions}
+              onClick={() => updateSettings({ showDimensions: !settings.showDimensions })}
+            >
+              <Ruler size={17} />
+            </IconButton>
+            <IconButton
+              label={t('editor.snap')}
+              shortcut="Alt"
+              active={settings.snap}
+              onClick={() => updateSettings({ snap: !settings.snap })}
+            >
+              <Grid2x2Check size={17} />
+            </IconButton>
+          </>
+        )}
       </div>
 
       <div className="flex items-center gap-2">
@@ -148,6 +156,17 @@ function ViewSwitch() {
       >
         <Square size={14} />
         <span className="hidden md:inline">{t('views.wall')}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === '3d'}
+        className={tab(view === '3d')}
+        onClick={() => setView('3d')}
+        title={t('views.view3dHint')}
+      >
+        <Box size={15} />
+        <span className="hidden md:inline">{t('views.view3d')}</span>
       </button>
       {view === 'wall' && hasRoom && walls.length > 1 && (
         <select
