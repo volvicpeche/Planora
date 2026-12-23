@@ -17,7 +17,8 @@ import type { FloorItem, Project, Room } from './schema'
 import { makeItem } from './testUtils'
 
 function roomProject(room: Room, edit?: (p: Project) => void): Project {
-  const p = syncRoomWalls({ ...createProject({ name: 'Test' }), room })
+  // A copy: tests add objects to the room and must not see each other's.
+  const p = syncRoomWalls({ ...createProject({ name: 'Test' }), room: structuredClone(room) })
   edit?.(p)
   return p
 }
@@ -201,6 +202,21 @@ describe('buildScene: room', () => {
     expect(sofa.size).toEqual({ x: 200, y: 80, z: 90 })
     // Turned 90° clockwise on the plan, its width runs downwards (+plan y).
     close({ x: Math.cos(sofa.rotationY), y: -Math.sin(sofa.rotationY) }, { x: 0, y: 1 })
+  })
+
+  it('gives detailed shapes to objects that have one', () => {
+    const p = roomProject(rect, (p) => {
+      p.room!.items.push(floorItem({ shape: 'sofa' }), floorItem({ id: 'crate', shape: 'box' }))
+      p.walls[0]!.items.push(
+        makeItem({ id: 'tv', shape: 'tv', kind: 'device', w: 123, h: 71, d: 6 }),
+        makeItem({ id: 'door', kind: 'opening', shape: 'door', x: 300, w: 90, h: 204, d: 6 }),
+      )
+    })
+    const scene = buildScene(p)
+    expect(box(scene.solids, 'sofa').parts?.length).toBeGreaterThan(3)
+    expect(box(scene.solids, 'crate').parts).toBeUndefined()
+    expect(box(scene.solids, 'tv').parts?.some((part) => part.tone === 'screen')).toBe(true)
+    expect(scene.openings[0]!.frame.parts?.some((part) => part.tone === 'metal')).toBe(true)
   })
 
   it('draws partitions as boxes between their ends', () => {
