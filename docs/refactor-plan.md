@@ -43,7 +43,7 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 - Floor objects (`FloorItem`) have a centre, a free rotation, width/depth/height. Overlaps are checked between floor objects, and against wall items when their heights overlap (a wall cabinet above a sofa is fine).
 - Editor: a **Room / Wall** switch in the top bar. The room view has its own viewport, library (floor catalog), inspector and shortcuts; double-clicking a wall opens its front view. Export in the room view produces the floor plan.
 - **Doors and partitions (`feat/room-doors-partitions`):** doors, French windows and windows are added from the room plan (on the selected wall, or dropped on the closest wall at a free spot) and any wall item slides along its wall on the plan. `room.partitions` are free-standing walls (end points, thickness, height up to the ceiling; low walls are shorter), with end handles, snapping to wall faces and to 45° steps, and the same overlap and distance checks as furniture. Partitions do not carry objects yet.
-- **Next:** a 3D view of the whole room (React Three Fiber), on its own branch.
+- **Next:** a 3D view of the whole room (React Three Fiber), planned in [3d-view-plan.md](3d-view-plan.md) as phases 3D1–3D5, one branch each.
 
 **Where the build differs from this plan**
 
@@ -70,7 +70,7 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 
 **Non-goals for v1**
 
-- Rooms with several walls, 3D, real-time collaboration, user accounts. The data model leaves room for them (§4).
+- Rooms with several walls, 3D, real-time collaboration, user accounts. The data model leaves room for them (§4). Rooms are now done and 3D is planned ([3d-view-plan.md](3d-view-plan.md)).
 
 ## 3. Tech stack
 
