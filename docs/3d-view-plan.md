@@ -2,6 +2,15 @@
 
 A third view, next to **Room** and **Wall**, that shows the whole room in 3D: walls with their doors and windows, partitions, wall objects and floor furniture. It follows the rules of the [refactor plan](refactor-plan.md): rules in `src/domain`, changes through `commands.ts`, lengths in cm, all text in i18n.
 
+## Status (2026-12-23)
+
+| Phase | Branch                | State                                                                                     |
+| ----- | --------------------- | ----------------------------------------------------------------------------------------- |
+| 3D1   | `feat/3d-scene-model` | Done: `buildScene` in `src/domain/scene3d.ts`, `wallPieces` in `src/domain/wallPieces.ts` |
+| 3D2   | `feat/3d-viewer`      | Next                                                                                      |
+
+Defaults taken from the open questions: the camera starts outside the room (3/4 view), and 3D editing (3D5) is decided after 3D1–3D4.
+
 ## 1. Decisions
 
 | Topic        | Choice                                                                                                                                                                 |
