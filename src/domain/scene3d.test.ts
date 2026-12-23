@@ -88,6 +88,16 @@ describe('buildScene: room', () => {
     ])
   })
 
+  it('lists the inner face of each wall with its normal into the room', () => {
+    const p = roomProject(rect)
+    const { walls } = buildScene(p)
+    expect(walls.map((w) => w.wallId)).toEqual(p.walls.map((w) => w.id))
+    expect(walls[0]!.a).toEqual({ x: 0, y: 0 })
+    close(walls[0]!.normal, { x: 0, y: 1 })
+    expect(walls[1]!.a).toEqual({ x: 500, y: 0 })
+    close(walls[1]!.normal, { x: -1, y: 0 })
+  })
+
   it('draws each wall as one solid from the floor to the room height', () => {
     const p = roomProject(rect)
     const scene = buildScene(p)

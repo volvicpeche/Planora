@@ -398,6 +398,34 @@
     "wall": "Mur",
     "roomHint": "Plan de la pièce vu de dessus",
     "wallHint": "Vue de face et de dessus d’un mur",
-    "pickWall": "Choisir le mur"
+    "pickWall": "Choisir le mur",
+    "view3d": "3D",
+    "view3dHint": "Toute la pièce en 3D"
+  },
+  "view3d": {
+    "label": "Vue 3D",
+    "roleDescription": "Vue 3D : glisser pour tourner, clic droit pour déplacer, molette pour zoomer",
+    "loading": "Chargement de la vue 3D…",
+    "noWebgl": "Ce navigateur ne peut pas afficher la 3D (WebGL n'est pas disponible). Le plan et les vues de mur fonctionnent toujours.",
+    "error": "La vue 3D n'a pas pu s'afficher. Le plan et les vues de mur fonctionnent toujours.",
+    "camera": "Caméra",
+    "iso": "3/4",
+    "isoHint": "Voir toute la pièce de haut, en biais",
+    "top": "Dessus",
+    "topHint": "Voir de haut, à la verticale",
+    "front": "Face",
+    "frontHint": "Se placer face au mur",
+    "facing": "Face au mur {{letter}}",
+    "display": "Affichage",
+    "walls": "Murs",
+    "wallMode": {
+      "hide": "Masquer",
+      "hideHint": "Masquer les murs entre vous et la pièce",
+      "fade": "Transparents",
+      "fadeHint": "Afficher en transparence les murs entre vous et la pièce",
+      "show": "Afficher",
+      "showHint": "Afficher tous les murs"
+    },
+    "shadows": "Ombres"
   }
 }

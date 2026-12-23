@@ -398,6 +398,34 @@
     "wall": "Wall",
     "roomHint": "Room floor plan seen from above",
     "wallHint": "Front and top views of one wall",
-    "pickWall": "Pick the wall"
+    "pickWall": "Pick the wall",
+    "view3d": "3D",
+    "view3dHint": "The whole room in 3D"
+  },
+  "view3d": {
+    "label": "3D view",
+    "roleDescription": "3D view: drag to turn, right-drag to move, scroll to zoom",
+    "loading": "Loading the 3D view…",
+    "noWebgl": "This browser cannot show 3D (WebGL is not available). The plan and wall views still work.",
+    "error": "The 3D view could not be shown. The plan and wall views still work.",
+    "camera": "Camera",
+    "iso": "3/4",
+    "isoHint": "View the whole room from above at an angle",
+    "top": "Top",
+    "topHint": "View from straight above",
+    "front": "Front",
+    "frontHint": "Face the wall",
+    "facing": "Face wall {{letter}}",
+    "display": "Display",
+    "walls": "Walls",
+    "wallMode": {
+      "hide": "Hide",
+      "hideHint": "Hide the walls between you and the room",
+      "fade": "See through",
+      "fadeHint": "Show the walls between you and the room as glass",
+      "show": "Show",
+      "showHint": "Show every wall"
+    },
+    "shadows": "Shadows"
   }
 }

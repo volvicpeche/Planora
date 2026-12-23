@@ -15,7 +15,8 @@ export function ExportMenu() {
     if (!project || !wall) return null
     const mod = await import('./export/exportDrawing')
     const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(new Date())
-    const roomPlan = view === 'room' && Boolean(project.room)
+    // The 3D view exports the floor plan for now; a 3D image comes later.
+    const roomPlan = view !== 'wall' && Boolean(project.room)
     const text = {
       title: project.name,
       subtitle: t(roomPlan ? 'export.roomSubtitle' : 'export.subtitle', { date }),

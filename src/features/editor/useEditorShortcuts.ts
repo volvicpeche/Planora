@@ -7,7 +7,14 @@ import {
   paste,
   rotateSelection,
 } from '../../state/commands'
-import { clearSelection, redo, selectAll, undo, useEditorStore } from '../../state/editorStore'
+import {
+  clearSelection,
+  redo,
+  selectAll,
+  selectionScope,
+  undo,
+  useEditorStore,
+} from '../../state/editorStore'
 import {
   copyFloorSelection,
   deleteFloorSelection,
@@ -17,12 +24,17 @@ import {
   rotateFloorSelection,
 } from '../../state/roomCommands'
 import { isTyping } from './canvas/dom'
+import { requestCamera } from './view3d/view3dStore'
 import { fitActive, zoomActive, ZOOM_STEP } from './viewControls'
+
+/** Turn of the 3D camera per arrow key press, in radians. */
+const ORBIT_STEP = Math.PI / 24
+/** Shift + arrow in 3D: move by this fraction of the distance to the target. */
+const PAN_STEP = 0.05
 
 /** Selection actions of the open view: wall items or floor objects. */
 function actions() {
-  const room = useEditorStore.getState().view === 'room'
-  return room
+  return selectionScope() === 'room'
     ? {
         copy: copyFloorSelection,
         paste: pasteFloor,
@@ -73,6 +85,17 @@ export function useEditorShortcuts(): void {
         const dx = key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0
         const dy = key === 'arrowdown' ? -step : key === 'arrowup' ? step : 0
         act.nudge(dx, dy)
+      } else if (key.startsWith('arrow') && useEditorStore.getState().view === '3d') {
+        const x = key === 'arrowleft' ? -1 : key === 'arrowright' ? 1 : 0
+        const y = key === 'arrowdown' ? -1 : key === 'arrowup' ? 1 : 0
+        if (e.shiftKey) requestCamera({ type: 'pan', x: x * PAN_STEP, y: y * PAN_STEP })
+        // Left turns the room to the left; up looks from higher.
+        else
+          requestCamera({
+            type: 'orbit',
+            azimuth: x * -ORBIT_STEP || 0,
+            polar: y * -ORBIT_STEP || 0,
+          })
       } else handled = false
 
       if (handled) e.preventDefault()

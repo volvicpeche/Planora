@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { getActiveWall, useEditorStore } from '../../../state/editorStore'
+import { getActiveWall, selectionScope, useEditorStore } from '../../../state/editorStore'
 import { ItemInspector } from './ItemInspector'
 import { MultiInspector } from './MultiInspector'
 import { WallInspector } from './WallInspector'
@@ -12,9 +12,9 @@ export function InspectorPanel() {
   const project = useEditorStore((s) => s.project)
   const wall = useEditorStore((s) => getActiveWall(s))
   const selection = useEditorStore((s) => s.selection)
-  const view = useEditorStore((s) => s.view)
+  const scope = useEditorStore((s) => selectionScope(s))
   if (!project || !wall) return null
-  if (view === 'room') {
+  if (scope === 'room') {
     const { room } = project
     const floor = room ? room.items.filter((it) => selection.includes(it.id)) : []
     const parts = room ? room.partitions.filter((pt) => selection.includes(pt.id)) : []
