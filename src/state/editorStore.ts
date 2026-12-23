@@ -7,8 +7,8 @@ import type { Project, Wall } from '../domain/schema'
 export const HISTORY_LIMIT = 100
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
-/** Floor plan of the whole room, or front and top views of one wall. */
-export type EditorView = 'room' | 'wall'
+/** Floor plan of the whole room, front and top views of one wall, or the 3D view. */
+export type EditorView = 'room' | 'wall' | '3d'
 
 export interface EditorState {
   project: Project | null
@@ -71,6 +71,15 @@ export function openWall(wallId: string): void {
 
 export function closeProject(): void {
   set({ ...initialState })
+}
+
+/**
+ * What the selection and the library work on: the room's floor objects or the open wall's
+ * items. The 3D view works on the room when there is one, else on the single wall.
+ */
+export function selectionScope(state: EditorState = get()): 'room' | 'wall' {
+  if (state.view === '3d') return state.project?.room ? 'room' : 'wall'
+  return state.view
 }
 
 export function getActiveWall(state: EditorState = get()): Wall | null {
@@ -219,8 +228,8 @@ export function clearSelection(): void {
 }
 
 export function selectAll(): void {
-  const { view, project } = get()
-  if (view === 'room') {
+  const { project } = get()
+  if (selectionScope() === 'room') {
     const room = project?.room
     set({ selection: room ? [...room.items, ...room.partitions].map((it) => it.id) : [] })
     return

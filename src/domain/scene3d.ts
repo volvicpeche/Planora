@@ -69,9 +69,19 @@ export interface SceneOpening {
   frame: BoxSolid
 }
 
+/** Inner face of a wall: a point on it and the plan direction pointing into the room. */
+export interface SceneWall {
+  wallId: string
+  /** Left and right ends of the inner face, seen from inside. */
+  a: Point
+  b: Point
+  normal: Point
+}
+
 export interface Scene3D {
   /** Floor outline on the plan. */
   floor: Point[]
+  walls: SceneWall[]
   solids: Solid[]
   openings: SceneOpening[]
   bounds: { min: Vec3; max: Vec3 }
@@ -104,10 +114,12 @@ export function buildScene(project: Project): Scene3D {
 
   const solids: Solid[] = []
   const openings: SceneOpening[] = []
+  const walls: SceneWall[] = []
 
   project.walls.forEach((wall, i) => {
     const seg = segments[i]
     if (!seg) return
+    walls.push({ wallId: wall.id, a: seg.a, b: seg.b, normal: seg.normal })
     const outerA = outer ? outer[i]! : wallPoint(seg, 0, -WALL_THICKNESS)
     const outerB = outer
       ? outer[(i + 1) % outer.length]!
@@ -169,7 +181,7 @@ export function buildScene(project: Project): Scene3D {
     })
   }
 
-  return { floor, solids, openings, bounds: sceneBounds(floor, solids) }
+  return { floor, walls, solids, openings, bounds: sceneBounds(floor, solids) }
 }
 
 function rectOf(item: Pick<Item, 'x' | 'y' | 'w' | 'h'>): Rect {

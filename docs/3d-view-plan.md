@@ -7,7 +7,8 @@ A third view, next to **Room** and **Wall**, that shows the whole room in 3D: wa
 | Phase | Branch                | State                                                                                     |
 | ----- | --------------------- | ----------------------------------------------------------------------------------------- |
 | 3D1   | `feat/3d-scene-model` | Done: `buildScene` in `src/domain/scene3d.ts`, `wallPieces` in `src/domain/wallPieces.ts` |
-| 3D2   | `feat/3d-viewer`      | Next                                                                                      |
+| 3D2   | `feat/3d-viewer`      | Done: 3D tab, lazy `View3D`, orbit, presets, hidden or see-through walls, shadows         |
+| 3D3   | `feat/3d-shapes`      | Next                                                                                      |
 
 Defaults taken from the open questions: the camera starts outside the room (3/4 view), and 3D editing (3D5) is decided after 3D1–3D4.
 
@@ -97,7 +98,7 @@ Shape details (phase 3) are added as extra fields (`shape`, `furniture`) on the 
 
 **Rules**
 
-- `buildScene` is called with `useMemo` on the project; Immer's structural sharing keeps unchanged solids equal, so React only redraws what changed.
+- `buildScene` runs again (with `useMemo`) whenever the project changes; it is cheap. Meshes keep their geometry until their own sizes or corners change, so editing one object does not rebuild the others.
 - The canvas uses `frameloop="demand"`: it renders only when the scene or the camera changes, so an idle 3D tab costs nothing.
 - If WebGL is not available, the tab shows a short message instead of crashing (inside the existing error boundary).
 
@@ -131,7 +132,7 @@ One branch per phase, stacked, each with `npm run check` green and merged throug
 
 ## 7. Risks and open questions
 
-- **Bundle size:** three.js is about 150 kB gzipped. The lazy chunk keeps it out of the 2D editor; check it with `vite build` in 3D2.
+- **Bundle size:** the lazy 3D chunk is about 260 kB gzipped (three.js plus drei's lines and controls), more than the 150 kB first guessed; the 2D editor grew by under 1 kB. If it matters, replace drei's `Edges` (fat lines) with plain `LineSegments`.
 - **Wall-item depth:** outlets and switches have `d` near 0; they get a minimum thickness (as `wallItemFootprint` already does) so they are visible but not z-fighting with the wall.
 - **Stacked/attached items** (`parentId`) are already in wall coordinates, so they need no special case.
 - **Low-end devices / phones:** shadows off by default on touch devices; an option to turn them on.

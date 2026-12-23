@@ -9,7 +9,7 @@ import { useCatalogRepository } from '../../../persistence/repositoryContext'
 import { deleteCustomEntry, useCatalogStore } from '../../../state/catalogStore'
 import { addFromCatalog } from '../../../state/commands'
 import { toast } from '../../../ui/toastStore'
-import { useEditorStore } from '../../../state/editorStore'
+import { selectionScope, useEditorStore } from '../../../state/editorStore'
 import { CATALOG_DRAG_TYPE } from '../canvas/dom'
 import { ItemFront } from '../canvas/shapes/ItemFront'
 import { FloorLibrary } from '../room/FloorLibrary'
@@ -27,7 +27,7 @@ export function LibraryPanel() {
   const unit = useEditorStore((s) => s.project?.settings.unit ?? 'cm')
   const custom = useCatalogStore((s) => s.custom)
   const catalogRepo = useCatalogRepository()
-  const roomView = useEditorStore((s) => s.view === 'room')
+  const roomView = useEditorStore((s) => selectionScope(s) === 'room')
   const hasRoom = useEditorStore((s) => Boolean(s.project?.room))
   const matchesName = useMemo(() => {
     const q = normalize(query.trim())
