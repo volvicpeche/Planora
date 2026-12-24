@@ -48,7 +48,8 @@
     "roomDepth": "Depth (cm)",
     "roomHeight": "Height (cm)",
     "actionError": "This did not work: your browser refused to read or save the plan. Its storage may be full or blocked.",
-    "unreadable": "This plan cannot be opened. Export it to keep its data."
+    "unreadable": "This plan cannot be opened. Export it to keep its data.",
+    "importHint": "A plan exported as JSON, or a Planora backup"
   },
   "templates": {
     "blank": {
@@ -438,5 +439,32 @@
     "text": "This plan was changed in another tab, so your latest changes here are not saved.",
     "loadOther": "Use the other version",
     "keepAsCopy": "Save mine as a copy"
+  },
+  "backup": {
+    "action": "Back up",
+    "hint": "Save all your plans and objects in one file",
+    "done_one": "{{count}} plan saved in the backup file",
+    "done_other": "{{count}} plans saved in the backup file",
+    "reminderTitle": "Backup reminder",
+    "reminder": "Your plans exist only in this browser, and recent changes are not backed up. Keep a copy in a file.",
+    "later": "Later",
+    "restored": "Backup restored",
+    "restoredName": "{{name}} (restored)",
+    "report": {
+      "added_one": "{{count}} plan added",
+      "added_other": "{{count}} plans added",
+      "copies_one": "{{count}} plan added as a copy, because yours is different",
+      "copies_other": "{{count}} plans added as copies, because yours are different",
+      "objects_one": "{{count}} personal object added",
+      "objects_other": "{{count}} personal objects added",
+      "skipped_one": "{{count}} item already there",
+      "skipped_other": "{{count}} items already there",
+      "failed_one": "{{count}} item could not be restored",
+      "failed_other": "{{count}} items could not be restored"
+    },
+    "errors": {
+      "newerVersion": "This backup was made with a newer version of Planora.",
+      "damaged": "This backup file is damaged."
+    }
   }
 }

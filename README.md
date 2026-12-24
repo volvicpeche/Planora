@@ -13,6 +13,7 @@ Everything runs in the browser. Plans are saved locally (IndexedDB) and can be e
 - Dimension chain, distances around the selected object, centre height
 - Overlap and out-of-bounds checks
 - Units: cm, m or inches
+- Backup of all plans and "My objects" in one file; restoring it never overwrites a plan
 - Import of files saved by the original prototype (`legacy/Original.html`)
 
 ## Development
@@ -49,4 +50,4 @@ Architecture and roadmap: [docs/refactor-plan.md](docs/refactor-plan.md).
 
 **GitHub Pages** (current host): `.github/workflows/deploy.yml` runs the CI checks on every push to `main`, then builds with `--base=/<repo>/` and publishes if they pass, at `https://<owner>.github.io/<repo>/`. Pages has no rewrites, so the workflow also serves the app as `404.html`. In the repository settings, Pages must use **GitHub Actions** as its source.
 
-Plans are stored in each visitor's browser (IndexedDB), per site address: plans made on `localhost` do not appear on the deployed site. Use **Export → JSON** and **Import** to move them.
+Plans are stored in each visitor's browser (IndexedDB), per site address: plans made on `localhost` do not appear on the deployed site. Use **Back up** and **Import** to move them all, or **Export → JSON** for a single plan.

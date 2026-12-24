@@ -51,6 +51,12 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 - Several tabs: a save says which stored version it is based on (`updatedAt`) and is refused when another tab saved meanwhile. The editor then offers to load the other version or to keep its own as a copy. A tab without unsaved changes loads the latest version when it gets the focus.
 - Stored plans that cannot be read stay in the project list, where they can be exported or deleted.
 
+**Backup (`feat/backup-restore`)**
+
+- The home page saves every plan and "My objects" in one JSON file (`format: planora-backup`, with its own `version`). Plans are stored in it as they are and migrated when restored, so a change of `schemaVersion` needs nothing more.
+- **Import** accepts a plan or a backup. Restoring only adds: a plan already there is skipped, and one that differs is added as a "(restored)" copy.
+- A note suggests a backup when plans changed and the last one is two weeks old. The app also asks the browser for persistent storage.
+
 **Where the build differs from this plan**
 
 - **Linter:** oxlint (the Vite template default) instead of ESLint.

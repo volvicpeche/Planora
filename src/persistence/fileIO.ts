@@ -31,8 +31,13 @@ export function downloadProjectJson(project: Project): void {
   downloadBlob(`${slugify(project.name)}.planora.json`, blob)
 }
 
-/** Reads a text file chosen by the user (max 5 MB). */
-export async function readTextFile(file: File, maxBytes = 5 * 1024 * 1024): Promise<string> {
+/** Largest file accepted for a single plan. */
+export const MAX_PLAN_BYTES = 5 * 1024 * 1024
+/** A backup holds many plans. */
+export const MAX_BACKUP_BYTES = 100 * 1024 * 1024
+
+/** Reads a text file chosen by the user. */
+export async function readTextFile(file: File, maxBytes = MAX_PLAN_BYTES): Promise<string> {
   if (file.size > maxBytes) throw new Error('file-too-large')
   return file.text()
 }

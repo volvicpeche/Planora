@@ -1,4 +1,5 @@
 import {
+  Archive,
   Copy,
   Download,
   FileUp,
@@ -12,24 +13,40 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { createProjectFromTemplate } from '../../catalog/templates'
+import { isBackupDue } from '../../domain/backup'
 import { copyName, duplicateProject } from '../../domain/model'
 import { formatLength } from '../../domain/units'
+import {
+  collectBackup,
+  downloadBackup,
+  restoreBackup,
+  type RestoreReport,
+} from '../../persistence/backup'
+import {
+  keepStorage,
+  readBackupDates,
+  recordBackup,
+  snoozeBackup,
+} from '../../persistence/browserStorage'
 import { downloadProjectJson, downloadRawJson } from '../../persistence/fileIO'
 import type { ProjectSummary } from '../../persistence/ProjectRepository'
-import { useRepository } from '../../persistence/repositoryContext'
+import { useCatalogRepository, useRepository } from '../../persistence/repositoryContext'
 import { Button, IconButton } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
 import { LanguageSwitch } from '../../ui/LanguageSwitch'
 import { toast } from '../../ui/toastStore'
-import { importProjectFile, legacyLabels } from './importProjectFile'
+import { BackupReminder } from './BackupReminder'
+import { importFile, legacyLabels } from './importProjectFile'
 import { NewProjectDialog, type NewProjectValues } from './NewProjectDialog'
 
 export function ProjectsPage() {
   const { t, i18n } = useTranslation()
   const repo = useRepository()
+  const catalog = useCatalogRepository()
   const navigate = useNavigate()
   const fileInput = useRef<HTMLInputElement>(null)
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null)
+  const [backupDates, setBackupDates] = useState(readBackupDates)
   const [creating, setCreating] = useState(false)
   const [renaming, setRenaming] = useState<ProjectSummary | null>(null)
   const [deleting, setDeleting] = useState<ProjectSummary | null>(null)
@@ -75,18 +92,32 @@ export function ProjectsPage() {
       translate: (key) => t(key),
     })
     await repo.save(project)
+    void keepStorage()
     setCreating(false)
     void navigate(`/p/${project.id}`)
   }
 
   const onImport = async (file: File | undefined) => {
     if (!file) return
-    const res = await importProjectFile(file, t)
+    const res = await importFile(file, t)
     if (!res.ok) {
       toast(res.message, 'error')
       return
     }
+    if (res.kind === 'backup') {
+      try {
+        const report = await restoreBackup({ projects: repo, catalog }, res, (name) =>
+          t('backup.restoredName', { name }),
+        )
+        void keepStorage()
+        toast(restoreMessage(report), report.failed > 0 ? 'error' : 'success')
+      } finally {
+        await refresh()
+      }
+      return
+    }
     await repo.save(res.project)
+    void keepStorage()
     toast(
       t(res.source === 'legacy' ? 'import.successLegacy' : 'import.success', {
         name: res.project.name,
@@ -94,6 +125,23 @@ export function ProjectsPage() {
       'success',
     )
     void navigate(`/p/${res.project.id}`)
+  }
+
+  const restoreMessage = (report: RestoreReport) =>
+    [
+      t('backup.restored'),
+      ...(['added', 'copies', 'objects', 'skipped', 'failed'] as const)
+        .filter((key) => report[key] > 0)
+        .map((key) => `• ${t(`backup.report.${key}`, { count: report[key] })}`),
+    ].join('\n')
+
+  const backup = async () => {
+    const data = await collectBackup({ projects: repo, catalog })
+    downloadBackup(data)
+    recordBackup(data.createdAt)
+    setBackupDates(readBackupDates())
+    void keepStorage()
+    toast(t('backup.done', { count: data.projects.length }), 'success')
   }
 
   const duplicate = async (summary: ProjectSummary) => {
@@ -155,8 +203,21 @@ export function ProjectsPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold text-slate-900">{t('projects.title')}</h2>
-          <div className="flex gap-2">
-            <Button icon={<FileUp size={16} />} onClick={() => fileInput.current?.click()}>
+          <div className="flex flex-wrap gap-2">
+            {projects !== null && projects.length > 0 && (
+              <Button
+                icon={<Archive size={16} />}
+                title={t('backup.hint')}
+                onClick={() => run(backup())}
+              >
+                {t('backup.action')}
+              </Button>
+            )}
+            <Button
+              icon={<FileUp size={16} />}
+              title={t('projects.importHint')}
+              onClick={() => fileInput.current?.click()}
+            >
               {t('projects.import')}
             </Button>
             <Button variant="primary" icon={<Plus size={16} />} onClick={() => setCreating(true)}>
@@ -175,6 +236,16 @@ export function ProjectsPage() {
             }}
           />
         </div>
+
+        {projects !== null && isBackupDue(projects, backupDates) && (
+          <BackupReminder
+            onBackup={() => run(backup())}
+            onLater={() => {
+              snoozeBackup()
+              setBackupDates(readBackupDates())
+            }}
+          />
+        )}
 
         {projects === null ? (
           <p className="text-sm text-slate-500">{t('common.loading')}</p>
