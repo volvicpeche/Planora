@@ -10,7 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { findCatalogEntry } from '../../../catalog/builtin'
 import { STRUCTURE_DRAG_TYPE, findFloorEntry, findStructureEntry } from '../../../catalog/floor'
-import { snapRect, type SnapGuide } from '../../../domain/layout'
+import { snapRectOrGrid, type SnapGuide } from '../../../domain/layout'
 import {
   boundsOfPoints,
   findRoomProblems,
@@ -41,7 +41,8 @@ import {
   updatePartition,
 } from '../../../state/roomCommands'
 import { PALETTE } from '../canvas/colors'
-import { CATALOG_DRAG_TYPE, isTyping } from '../canvas/dom'
+import { CATALOG_DRAG_TYPE } from '../canvas/dom'
+import { useSpacePan } from '../canvas/useSpacePan'
 import { CreateRoomPanel } from './CreateRoomPanel'
 import { RoomPlan } from './RoomPlan'
 import {
@@ -112,7 +113,7 @@ export function RoomCanvas() {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const mode = useRef<Mode>({ type: 'idle' })
-  const space = useRef(false)
+  const space = useSpacePan()
   const lastWallClick = useRef<{ id: string; time: number } | null>(null)
   const [guides, setGuides] = useState<SnapGuide[]>([])
   const [panning, setPanning] = useState(false)
@@ -180,21 +181,10 @@ export function RoomCanvas() {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !isTyping(e.target)) {
-        space.current = true
-        e.preventDefault()
-      }
       if (e.key === 'Escape') cancel()
     }
-    const up = (e: KeyboardEvent) => {
-      if (e.code === 'Space') space.current = false
-    }
     window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-    }
+    return () => window.removeEventListener('keydown', down)
   }, [cancel])
 
   const local = (e: { clientX: number; clientY: number }): Point => {
@@ -429,12 +419,10 @@ export function RoomCanvas() {
         ...room.items.filter((it) => !m.items.has(it.id)).map(floorItemBounds),
         ...room.partitions.filter((pt) => !m.parts.has(pt.id)).map(partBox),
       ]
-      const snap = snapRect(moving, targets, threshold)
+      const snap = snapRectOrGrid(moving, targets, threshold, grid)
       dx += snap.dx
       dy += snap.dy
       nextGuides.push(...snap.guides)
-      if (snap.dx === 0) dx = roundGrid(moving.x + dx, grid) - moving.x
-      if (snap.dy === 0) dy = roundGrid(moving.y + dy, grid) - moving.y
     }
     setGuides(nextGuides)
     moveFloorItems(new Map([...m.items].map(([id, s]) => [id, { x: s.x + dx, y: s.y + dy }])), {

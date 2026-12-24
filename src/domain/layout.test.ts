@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { alignItems, alignReference, centerOn, distributeItems, fillGap, snapRect } from './layout'
+import {
+  alignItems,
+  alignReference,
+  centerOn,
+  distributeItems,
+  fillGap,
+  snapRect,
+  snapRectOrGrid,
+} from './layout'
 import { createWall } from './model'
 import { makeItem } from './testUtils'
 
@@ -66,5 +74,19 @@ describe('layout', () => {
   it('does not snap beyond the threshold', () => {
     const res = snapRect({ x: 40, y: 40, w: 10, h: 10 }, [{ x: 0, y: 0, w: 10, h: 10 }], 5)
     expect(res).toEqual({ dx: 0, dy: 0, guides: [] })
+  })
+
+  it('puts the edges on the grid when nothing is close enough to snap to', () => {
+    const moving = { x: 263 + 37.4, y: 377 + 51.2, w: 100, h: 60 }
+    const free = snapRectOrGrid(moving, [], 5, 10)
+    expect(moving.x + free.dx).toBeCloseTo(300)
+    expect(moving.y + free.dy).toBeCloseTo(430)
+
+    const target = { x: 302, y: 0, w: 1000, h: 1 }
+    const near = snapRectOrGrid(moving, [target], 5, 10)
+    expect(moving.x + near.dx).toBeCloseTo(302)
+    expect(moving.y + near.dy).toBeCloseTo(430)
+    // Already lined up with an object: stays there instead of moving to the grid.
+    expect(snapRectOrGrid({ ...moving, x: 302 }, [target], 5, 10).dx).toBe(0)
   })
 })

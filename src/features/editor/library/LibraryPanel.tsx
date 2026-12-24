@@ -6,7 +6,7 @@ import type { Item } from '../../../domain/schema'
 import { formatNumber } from '../../../domain/units'
 import type { CustomCatalogEntry } from '../../../catalog/custom'
 import { useCatalogRepository } from '../../../persistence/repositoryContext'
-import { deleteCustomEntry, useCatalogStore } from '../../../state/catalogStore'
+import { catalogEntryName, deleteCustomEntry, useCatalogStore } from '../../../state/catalogStore'
 import { addFromCatalog } from '../../../state/commands'
 import { toast } from '../../../ui/toastStore'
 import { selectionScope, useEditorStore } from '../../../state/editorStore'
@@ -34,13 +34,12 @@ export function LibraryPanel() {
     return (name: string) => !q || normalize(name).includes(q)
   }, [query])
 
-  const nameOf = (entry: CatalogEntry | CustomCatalogEntry) =>
-    'name' in entry ? entry.name : t(`catalog.${entry.id}`)
+  const nameOf = (entry: CatalogEntry | CustomCatalogEntry) => catalogEntryName(entry, t)
 
   const groups = useMemo(() => {
     const q = normalize(query.trim())
     const matches = (e: CatalogEntry | CustomCatalogEntry) =>
-      !q || normalize('name' in e ? e.name : t(`catalog.${e.id}`)).includes(q)
+      !q || normalize(catalogEntryName(e, t)).includes(q)
     const builtin = CATALOG_KINDS.map((kind) => ({
       key: kind as string,
       title: t(`kinds.${kind}`),

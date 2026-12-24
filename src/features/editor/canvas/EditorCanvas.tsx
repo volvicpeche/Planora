@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { collidingIds, findCollisions, findOutOfBounds } from '../../../domain/collisions'
-import { findAnyCatalogEntry } from '../../../state/catalogStore'
+import { catalogEntryName, findAnyCatalogEntry } from '../../../state/catalogStore'
 import { addFromCatalog } from '../../../state/commands'
 import { getActiveWall, useEditorStore } from '../../../state/editorStore'
 import { PALETTE } from './colors'
-import { CATALOG_DRAG_TYPE, isTyping } from './dom'
+import { CATALOG_DRAG_TYPE } from './dom'
+import { useSpacePan } from './useSpacePan'
 import { FrontView } from './FrontView'
 import { PlanView } from './PlanView'
 import { useCanvasPointer } from './useCanvasPointer'
@@ -16,7 +17,7 @@ export function EditorCanvas() {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
-  const space = useRef(false)
+  const space = useSpacePan()
 
   const wall = useEditorStore((s) => getActiveWall(s))
   const settings = useEditorStore((s) => s.project?.settings)
@@ -78,25 +79,14 @@ export function EditorCanvas() {
     return () => el.removeEventListener('wheel', onWheel)
   }, [])
 
-  // Space bar: hold to pan. Escape: cancel the current drag.
+  // Escape: cancel the current drag.
   const { cancel } = pointer
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !isTyping(e.target)) {
-        space.current = true
-        e.preventDefault()
-      }
       if (e.key === 'Escape') cancel()
     }
-    const up = (e: KeyboardEvent) => {
-      if (e.code === 'Space') space.current = false
-    }
     window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-    }
+    return () => window.removeEventListener('keydown', down)
   }, [cancel])
 
   const onDragOver = (e: DragEvent) => {
@@ -117,7 +107,7 @@ export function EditorCanvas() {
     const at = screenToFront(viewport, wall, px, py)
     addFromCatalog(
       entry,
-      t(`catalog.${entry.id}`),
+      catalogEntryName(entry, t),
       viewAt(viewport, wall, py) === 'front' ? at : { x: at.x },
     )
   }
