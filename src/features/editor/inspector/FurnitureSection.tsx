@@ -10,7 +10,7 @@ import {
   type Furniture,
 } from '../../../domain/furniture'
 import type { Item, Unit } from '../../../domain/schema'
-import { formatNumber, parseLength } from '../../../domain/units'
+import { formatInput, parseLength } from '../../../domain/units'
 import { updateItem } from '../../../state/commands'
 import { Button } from '../../../ui/Button'
 import { NumberField } from '../../../ui/NumberField'
@@ -229,14 +229,16 @@ function ShelfHeights({
   onChange: (heights: number[]) => void
 }) {
   const { t, i18n } = useTranslation()
-  const initial = (heights ?? []).map((h) => formatNumber(h, unit, i18n.language)).join(' ; ')
+  const initial = (heights ?? []).map((h) => formatInput(h, unit, i18n.language)).join(' ; ')
   const [text, setText] = useState(initial)
   const commit = () => {
+    // The text shows rounded heights: leaving the field unedited must not apply them.
+    if (text === initial) return
     const parts = text.split(/[;\s]+/).filter(Boolean)
     const values = parts
       .map((p) => parseLength(p, unit))
-      .filter((v): v is number => v !== null && v > 0)
-    if (values.length !== parts.length) {
+      .filter((v): v is number => v !== null && v > 0 && v <= FURNITURE_LIMITS.shelfHeight)
+    if (values.length !== parts.length || values.length > FURNITURE_LIMITS.shelves) {
       setText(initial)
       return
     }

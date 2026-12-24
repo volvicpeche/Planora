@@ -14,6 +14,7 @@ import { useRoomViewStore } from './room/roomViewport'
 import { InspectorPanel } from './inspector/InspectorPanel'
 import { LibraryPanel } from './library/LibraryPanel'
 import { useViewStore } from './canvas/viewStore'
+import { ConflictBanner } from './ConflictBanner'
 import { TopBar } from './TopBar'
 import { useEditorShortcuts } from './useEditorShortcuts'
 import { View3DBoundary, View3DMessage } from './view3d/View3DBoundary'
@@ -67,7 +68,7 @@ export function EditorPage() {
       })
     return () => {
       cancelled = true
-      void stop?.().finally(closeProject)
+      void stop?.().finally(() => closeProject(projectId))
     }
   }, [projectId, repo])
 
@@ -91,6 +92,7 @@ export function EditorPage() {
   return (
     <div className="flex h-full flex-col">
       <TopBar />
+      <ConflictBanner />
       <div className="relative flex min-h-0 flex-1">
         <aside
           aria-label={t('library.title')}

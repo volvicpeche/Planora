@@ -32,6 +32,17 @@ export function formatNumber(cm: number, unit: Unit, locale?: string): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: DECIMALS[unit] }).format(value)
 }
 
+/**
+ * Text shown in an input field: like formatNumber but without thousands separators, which
+ * parseLength would read as a decimal comma ("1,234" → 1.234).
+ */
+export function formatInput(cm: number, unit: Unit, locale?: string): string {
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: DECIMALS[unit],
+    useGrouping: false,
+  }).format(fromCm(cm, unit))
+}
+
 export function formatLength(cm: number, unit: Unit, locale?: string): string {
   const suffix = unit === 'in' ? '″' : ` ${unit}`
   return `${formatNumber(cm, unit, locale)}${suffix}`

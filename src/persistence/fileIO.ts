@@ -36,3 +36,9 @@ export async function readTextFile(file: File, maxBytes = 5 * 1024 * 1024): Prom
   if (file.size > maxBytes) throw new Error('file-too-large')
   return file.text()
 }
+
+/** Exports stored data that cannot be opened, exactly as it is. */
+export function downloadRawJson(name: string, data: unknown): void {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  downloadBlob(`${slugify(name)}.planora.json`, blob)
+}

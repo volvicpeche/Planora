@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { formatLength, parseLength, toCm } from './units'
+import { formatInput, formatLength, parseLength, toCm } from './units'
 
 describe('units', () => {
   it('formats lengths', () => {
     expect(formatLength(73.5, 'cm', 'en')).toBe('73.5 cm')
     expect(formatLength(758, 'm', 'en')).toBe('7.58 m')
     expect(formatLength(2.54, 'in', 'en')).toBe('1″')
+  })
+
+  it('writes input text that parses back to the same length', () => {
+    for (const locale of ['en', 'fr']) {
+      expect(parseLength(formatInput(1234.5, 'cm', locale), 'cm')).toBe(1234.5)
+    }
   })
 
   it('parses user input with comma or dot', () => {

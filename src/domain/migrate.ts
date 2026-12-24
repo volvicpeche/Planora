@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { normalizeAttachments } from './attachments'
-import { ProjectSchema, SCHEMA_VERSION, type Project } from './schema'
+import { LIMITS, ProjectSchema, SCHEMA_VERSION, type Project } from './schema'
 
 export type MigrateError =
   { code: 'unsupported-version'; version: unknown } | { code: 'invalid-project'; details: string }
@@ -24,7 +24,9 @@ export function migrateProjectData(
   ) {
     return { ok: false, error: { code: 'unsupported-version', version } }
   }
-  const upgraded = version < SCHEMA_VERSION ? { ...raw, schemaVersion: SCHEMA_VERSION } : raw
+  const upgraded: Record<string, unknown> = { ...raw, schemaVersion: SCHEMA_VERSION }
+  // Copies and imports could once be saved with a name too long to be opened again.
+  if (typeof raw.name === 'string') upgraded.name = raw.name.slice(0, LIMITS.nameLength)
   const parsed = ProjectSchema.safeParse(upgraded)
   if (!parsed.success) {
     return { ok: false, error: { code: 'invalid-project', details: z.prettifyError(parsed.error) } }

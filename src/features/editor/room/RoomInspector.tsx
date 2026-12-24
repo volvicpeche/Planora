@@ -1,12 +1,20 @@
 import { AlertTriangle, ArrowRight } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { effectiveCut, findRoomProblems, wallLetter } from '../../../domain/room'
-import { LIMITS, type Project, type Room, type RoomCorner } from '../../../domain/schema'
+import { effectiveCut, findRoomProblems, itemsLostByShape, wallLetter } from '../../../domain/room'
+import {
+  LIMITS,
+  type Project,
+  type Room,
+  type RoomCorner,
+  type RoomShape,
+} from '../../../domain/schema'
 import { formatLength } from '../../../domain/units'
 import { openWall, select, setActiveWall, useEditorStore } from '../../../state/editorStore'
 import { updateRoom } from '../../../state/roomCommands'
+import { Button } from '../../../ui/Button'
 import { cn } from '../../../ui/cn'
+import { Dialog } from '../../../ui/Dialog'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
 import { Segmented } from '../../../ui/Segmented'
@@ -25,6 +33,9 @@ export function RoomInspector({ project, room }: { project: Project; room: Room 
   const activeWallId = useEditorStore((s) => s.activeWallId)
   const problems = useMemo(() => findRoomProblems(project), [project])
   const cut = effectiveCut(room)
+  /** Shape waiting for a confirmation, because it removes walls that carry objects. */
+  const [pendingShape, setPendingShape] = useState<RoomShape | null>(null)
+  const lost = pendingShape ? itemsLostByShape(project, pendingShape) : []
   const names = useMemo(() => {
     const map = new Map<string, string>()
     for (const it of room.items) map.set(it.id, it.name)
@@ -35,12 +46,46 @@ export function RoomInspector({ project, room }: { project: Project; room: Room 
 
   return (
     <>
+      {pendingShape && (
+        <Dialog
+          open
+          title={t('room.shapeLossTitle')}
+          onClose={() => setPendingShape(null)}
+          footer={
+            <>
+              <Button onClick={() => setPendingShape(null)}>{t('common.cancel')}</Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  updateRoom({ shape: pendingShape })
+                  setPendingShape(null)
+                }}
+              >
+                {t('room.shapeLossConfirm')}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm text-slate-600">
+            {t('room.shapeLossText', { count: lost.length })}
+          </p>
+          <ul className="mt-2 max-h-40 list-disc overflow-y-auto pl-5 text-sm text-slate-600">
+            {lost.map((it) => (
+              <li key={it.id}>{it.name}</li>
+            ))}
+          </ul>
+        </Dialog>
+      )}
       <Section title={t('room.title')}>
         <div className="space-y-3">
           <Segmented
             label={t('room.shape')}
             value={room.shape}
-            onChange={(shape) => updateRoom({ shape })}
+            onChange={(shape) =>
+              itemsLostByShape(project, shape).length > 0
+                ? setPendingShape(shape)
+                : updateRoom({ shape })
+            }
             options={[
               { value: 'rect', label: t('room.shapes.rect') },
               { value: 'l', label: t('room.shapes.l') },

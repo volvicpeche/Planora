@@ -48,7 +48,7 @@ export function parseProjectData(raw: unknown, options: ImportOptions): ImportRe
   return { ok: true, project: ensureUniqueIds(res.project), source: 'project' }
 }
 
-/** Replaces duplicated wall or item ids, which would break selection. */
+/** Replaces duplicated ids of walls and objects, which would break selection. */
 export function ensureUniqueIds(project: Project): Project {
   const seen = new Set<string>()
   const unique = (id: string, prefix: string) => {
@@ -63,5 +63,14 @@ export function ensureUniqueIds(project: Project): Project {
       id: unique(wall.id, 'wall'),
       items: wall.items.map((it) => ({ ...it, id: unique(it.id, 'item') })),
     })),
+    ...(project.room
+      ? {
+          room: {
+            ...project.room,
+            items: project.room.items.map((it) => ({ ...it, id: unique(it.id, 'floor') })),
+            partitions: project.room.partitions.map((p) => ({ ...p, id: unique(p.id, 'part') })),
+          },
+        }
+      : {}),
   }
 }

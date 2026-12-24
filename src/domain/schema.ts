@@ -17,6 +17,9 @@ export const LIMITS = {
   grid: { min: 0.1, max: 100 },
   room: { min: 100, max: 5000 },
   nameLength: 120,
+  /** Positions on a wall or on the floor plan stay within ± this distance. */
+  coord: 10000,
+  itemsPerWall: 2000,
 } as const
 
 export const ITEM_KINDS = ['furniture', 'opening', 'device', 'finish', 'fixture'] as const
@@ -56,7 +59,7 @@ export const ROOM_CORNERS = ['ne', 'nw', 'se', 'sw'] as const
 
 const id = z.string().min(1).max(100)
 const name = z.string().max(LIMITS.nameLength)
-const coord = z.number().min(-10000).max(10000)
+const coord = z.number().min(-LIMITS.coord).max(LIMITS.coord)
 const size = z.number().min(LIMITS.itemSize.min).max(LIMITS.itemSize.max)
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 
@@ -89,7 +92,7 @@ export const WallSchema = z.object({
   name,
   width: z.number().min(LIMITS.wallWidth.min).max(LIMITS.wallWidth.max),
   height: z.number().min(LIMITS.wallHeight.min).max(LIMITS.wallHeight.max),
-  items: z.array(ItemSchema).max(2000),
+  items: z.array(ItemSchema).max(LIMITS.itemsPerWall),
 })
 
 /**

@@ -550,3 +550,10 @@ export function normalizeAngle(deg: number): number {
   const r = ((deg % 360) + 360) % 360
   return Math.round(r * 100) / 100 === 360 ? 0 : Math.round(r * 100) / 100
 }
+
+/** Objects on the walls that disappear when the room takes the given shape. */
+export function itemsLostByShape(project: Project, shape: RoomShape): Item[] {
+  if (!project.room) return []
+  const kept = roomOutline({ ...project.room, shape }).length
+  return project.walls.slice(kept).flatMap((w) => w.items)
+}

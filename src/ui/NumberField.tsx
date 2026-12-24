@@ -1,7 +1,7 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Unit } from '../domain/schema'
-import { formatNumber, inputStep, parseLength, toCm } from '../domain/units'
+import { formatInput, inputStep, parseLength, toCm } from '../domain/units'
 import { cn } from './cn'
 
 interface NumberFieldProps {
@@ -20,6 +20,7 @@ interface NumberFieldProps {
  * Length input shown in the user's unit and stored in centimetres.
  * The value is applied on Enter or when leaving the field, so typing does not
  * create one undo step per keystroke. Arrow keys step the value (Shift: ×10).
+ * The field shows a rounded value, so leaving it without editing must not apply anything.
  */
 export function NumberField({
   label,
@@ -34,12 +35,18 @@ export function NumberField({
   const id = useId()
   const { i18n } = useTranslation()
   const [draft, setDraft] = useState<string | null>(null)
-  const shown = draft ?? formatNumber(value, unit, i18n.language).replace(/\u202f|\u00a0/g, '')
+  /** Set by Escape: the blur that follows must drop the text instead of applying it. */
+  const cancelled = useRef(false)
+  const formatted = formatInput(value, unit, i18n.language)
+  const shown = draft ?? formatted
   const invalid = draft !== null && parseLength(draft, unit) === null
 
   const commit = (text: string) => {
-    const cm = parseLength(text, unit)
+    const drop = cancelled.current || draft === null || text === formatted
+    cancelled.current = false
     setDraft(null)
+    if (drop) return
+    const cm = parseLength(text, unit)
     if (cm === null) return
     const bounded = min !== undefined ? Math.max(min, cm) : cm
     if (Math.abs(bounded - value) > 0.0001) onCommit(bounded)
@@ -48,7 +55,7 @@ export function NumberField({
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') e.currentTarget.blur()
     else if (e.key === 'Escape') {
-      setDraft(null)
+      cancelled.current = true
       e.currentTarget.blur()
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault()
@@ -74,10 +81,7 @@ export function NumberField({
           value={shown}
           aria-invalid={invalid || undefined}
           title={hint}
-          onFocus={(e) => {
-            setDraft(shown)
-            e.currentTarget.select()
-          }}
+          onFocus={(e) => e.currentTarget.select()}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={(e) => commit(e.target.value)}
           onKeyDown={onKeyDown}

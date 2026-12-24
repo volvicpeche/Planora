@@ -12,7 +12,13 @@ const GAP = 0.3
 
 export const HANDLES = ['bar', 'knob', 'none'] as const
 export const BASES = ['none', 'plinth', 'legs'] as const
-export const FURNITURE_LIMITS = { columns: 8, doors: 2, shelves: 20, drawers: 8 } as const
+export const FURNITURE_LIMITS = {
+  columns: 8,
+  doors: 2,
+  shelves: 20,
+  shelfHeight: 1000,
+  drawers: 8,
+} as const
 
 export const FurnitureSchema = z.object({
   /** One entry per column: 0 = open, 1 or 2 doors. */
@@ -23,7 +29,10 @@ export const FurnitureSchema = z.object({
   shelves: z.object({
     count: z.number().int().min(0).max(FURNITURE_LIMITS.shelves),
     /** Heights above the bottom of the storage space (cm). Empty: evenly spaced. */
-    heights: z.array(z.number().min(0).max(1000)).max(FURNITURE_LIMITS.shelves).optional(),
+    heights: z
+      .array(z.number().min(0).max(FURNITURE_LIMITS.shelfHeight))
+      .max(FURNITURE_LIMITS.shelves)
+      .optional(),
   }),
   drawers: z.object({
     count: z.number().int().min(0).max(FURNITURE_LIMITS.drawers),
@@ -155,13 +164,17 @@ export type FurniturePreset = (typeof FURNITURE_PRESETS)[number]
 
 const cols = (...doors: number[]) => doors.map((d) => ({ doors: d }))
 
+/** One shelf about every `spacing` cm, within the number of shelves allowed. */
+const presetShelves = (h: number, spacing: number) =>
+  Math.min(FURNITURE_LIMITS.shelves, Math.max(1, Math.round(h / spacing) - 1))
+
 /** Ready-made fronts. Drawer heights adapt to the object's height. */
 export function furniturePreset(preset: FurniturePreset, h: number): Furniture {
   switch (preset) {
     case 'bookcase':
       return {
         columns: cols(0),
-        shelves: { count: Math.max(1, Math.round(h / 38) - 1) },
+        shelves: { count: presetShelves(h, 38) },
         drawers: { count: 0, position: 'bottom', height: 18 },
         base: { type: 'plinth', height: 6 },
         handle: 'none',
@@ -169,7 +182,7 @@ export function furniturePreset(preset: FurniturePreset, h: number): Furniture {
     case 'wardrobe':
       return {
         columns: cols(1, 1),
-        shelves: { count: Math.max(1, Math.round(h / 40) - 1) },
+        shelves: { count: presetShelves(h, 40) },
         drawers: { count: 0, position: 'bottom', height: 18 },
         base: { type: 'plinth', height: 8 },
         handle: 'bar',
@@ -194,7 +207,11 @@ export function furniturePreset(preset: FurniturePreset, h: number): Furniture {
       return {
         columns: cols(0),
         shelves: { count: 0 },
-        drawers: { count: 4, position: 'bottom', height: Math.max(5, (h - 12 - 2 * BOARD) / 4) },
+        drawers: {
+          count: 4,
+          position: 'bottom',
+          height: Math.min(100, Math.max(5, (h - 12 - 2 * BOARD) / 4)),
+        },
         base: { type: 'legs', height: 12 },
         handle: 'bar',
       }
