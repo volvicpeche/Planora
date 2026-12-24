@@ -1,4 +1,14 @@
-import { boundsOf, centerX, centerY, EPSILON, itemRect, right, top, type Rect } from './geometry'
+import {
+  boundsOf,
+  centerX,
+  centerY,
+  EPSILON,
+  itemRect,
+  right,
+  roundTo,
+  top,
+  type Rect,
+} from './geometry'
 import type { Item, Wall } from './schema'
 
 export type AlignMode = 'left' | 'centerX' | 'right' | 'bottom' | 'centerY' | 'top'
@@ -150,4 +160,20 @@ export function snapRect(moving: Rect, targets: readonly Rect[], threshold: numb
   if (bx.found !== null) guides.push({ axis: 'x', value: bx.found })
   if (by.found !== null) guides.push({ axis: 'y', value: by.found })
   return { dx: bx.delta, dy: by.delta, guides }
+}
+
+/** Like snapRect, but an axis with nothing nearby puts the rectangle's edge on the grid. */
+export function snapRectOrGrid(
+  moving: Rect,
+  targets: readonly Rect[],
+  threshold: number,
+  grid: number,
+): SnapResult {
+  const res = snapRect(moving, targets, threshold)
+  const snapped = (axis: Axis) => res.guides.some((g) => g.axis === axis)
+  return {
+    dx: snapped('x') ? res.dx : roundTo(moving.x, grid) - moving.x,
+    dy: snapped('y') ? res.dy : roundTo(moving.y, grid) - moving.y,
+    guides: res.guides,
+  }
 }

@@ -27,3 +27,11 @@ export async function deleteCustomEntry(repo: CatalogRepository, id: string): Pr
 export function findAnyCatalogEntry(id: string): CatalogEntry | CustomCatalogEntry | undefined {
   return findCatalogEntry(id) ?? useCatalogStore.getState().custom.find((e) => e.id === id)
 }
+
+/** Name to show for an entry: the user's own for a custom one, else the translated one. */
+export function catalogEntryName(
+  entry: CatalogEntry | CustomCatalogEntry,
+  translate: (key: string) => string,
+): string {
+  return 'name' in entry ? entry.name : translate(`catalog.${entry.id}`)
+}

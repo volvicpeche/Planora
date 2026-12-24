@@ -9,6 +9,9 @@ import { Drawing, HEADER, RoomDrawing, type DrawingText } from './Drawing'
 
 const WIDTH = 1600
 const FOOTER = 36
+/** Control characters that XML does not allow, e.g. pasted in a name. */
+// oxlint-disable-next-line no-control-regex
+const INVALID_XML_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g
 
 /** Standalone SVG of both views, sized for printing or sharing. */
 export function renderDrawingSvg(
@@ -56,7 +59,9 @@ function renderToSvg(element: ReturnType<typeof createElement>): string {
   // Item tooltips and handles are useful on screen only.
   host.querySelectorAll('title').forEach((el) => el.remove())
   host.querySelectorAll('[data-handle]').forEach((el) => el.remove())
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>\n${host.innerHTML}`
+  // Written as XML: innerHTML would write HTML entities such as &nbsp;, invalid in an SVG file.
+  const xml = new XMLSerializer().serializeToString(host.querySelector('svg')!)
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>\n${xml.replace(INVALID_XML_CHARS, '')}`
   root.unmount()
   return svg
 }
