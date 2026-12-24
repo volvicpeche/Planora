@@ -46,7 +46,9 @@
     "loadError": "Impossible de charger vos plans depuis ce navigateur.",
     "roomWidth": "Largeur (cm)",
     "roomDepth": "Profondeur (cm)",
-    "roomHeight": "Hauteur (cm)"
+    "roomHeight": "Hauteur (cm)",
+    "actionError": "L’opération a échoué : le navigateur n’a pas pu lire ou enregistrer le plan. Son stockage est peut-être plein ou bloqué.",
+    "unreadable": "Ce plan ne peut pas être ouvert. Exportez-le pour garder ses données."
   },
   "templates": {
     "blank": {
@@ -390,7 +392,11 @@
     "lowWallHeight": "Muret (110 cm)",
     "startX": "Début X",
     "startY": "Début Y",
-    "partitionHint": "Glissez la cloison pour la déplacer, ou ses extrémités pour l’allonger et l’orienter. Elles s’aimantent aux murs."
+    "partitionHint": "Glissez la cloison pour la déplacer, ou ses extrémités pour l’allonger et l’orienter. Elles s’aimantent aux murs.",
+    "shapeLossTitle": "Supprimer ces objets ?",
+    "shapeLossText_one": "Cette forme a moins de murs. {{count}} objet posé sur un mur retiré sera supprimé :",
+    "shapeLossText_other": "Cette forme a moins de murs. {{count}} objets posés sur les murs retirés seront supprimés :",
+    "shapeLossConfirm": "Changer la forme"
   },
   "views": {
     "label": "Vue",
@@ -427,5 +433,10 @@
       "showHint": "Afficher tous les murs"
     },
     "shadows": "Ombres"
+  },
+  "conflict": {
+    "text": "Ce plan a été modifié dans un autre onglet : vos derniers changements ici ne sont pas enregistrés.",
+    "loadOther": "Prendre l’autre version",
+    "keepAsCopy": "Enregistrer la mienne en copie"
   }
 }

@@ -1,11 +1,20 @@
-import { Copy, Download, FileUp, LayoutPanelTop, Pencil, Plus, Trash2 } from 'lucide-react'
+import {
+  Copy,
+  Download,
+  FileUp,
+  LayoutPanelTop,
+  Pencil,
+  Plus,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { createProjectFromTemplate } from '../../catalog/templates'
-import { duplicateProject } from '../../domain/model'
+import { copyName, duplicateProject } from '../../domain/model'
 import { formatLength } from '../../domain/units'
-import { downloadProjectJson } from '../../persistence/fileIO'
+import { downloadProjectJson, downloadRawJson } from '../../persistence/fileIO'
 import type { ProjectSummary } from '../../persistence/ProjectRepository'
 import { useRepository } from '../../persistence/repositoryContext'
 import { Button, IconButton } from '../../ui/Button'
@@ -51,6 +60,14 @@ export function ProjectsPage() {
     }
   }, [repo, t])
 
+  /** Runs an action on the stored plans and says so when it fails (storage full or blocked). */
+  const run = (action: Promise<void>) => {
+    action.catch((err: unknown) => {
+      console.error(err)
+      toast(t('projects.actionError'), 'error')
+    })
+  }
+
   const create = async (values: NewProjectValues) => {
     const project = createProjectFromTemplate({
       ...values,
@@ -82,11 +99,20 @@ export function ProjectsPage() {
   const duplicate = async (summary: ProjectSummary) => {
     const project = await repo.get(summary.id)
     if (!project) return
-    await repo.save(duplicateProject(project, t('projects.copyOf', { name: project.name })))
+    await repo.save(
+      duplicateProject(
+        project,
+        copyName(project.name, (name) => t('projects.copyOf', { name })),
+      ),
+    )
     await refresh()
   }
 
   const exportJson = async (summary: ProjectSummary) => {
+    if (summary.unreadable) {
+      downloadRawJson(summary.name, await repo.getRaw(summary.id))
+      return
+    }
     const project = await repo.get(summary.id)
     if (project) downloadProjectJson(project)
   }
@@ -144,7 +170,7 @@ export function ProjectsPage() {
             className="hidden"
             data-testid="import-input"
             onChange={(e) => {
-              void onImport(e.target.files?.[0])
+              run(onImport(e.target.files?.[0]))
               e.target.value = ''
             }}
           />
@@ -162,13 +188,15 @@ export function ProjectsPage() {
             <div className="mt-6 flex gap-2">
               <Button
                 onClick={() =>
-                  void create({
-                    name: t('templates.living-room.name'),
-                    template: 'living-room',
-                    width: 0,
-                    height: 0,
-                    depth: 0,
-                  })
+                  run(
+                    create({
+                      name: t('templates.living-room.name'),
+                      template: 'living-room',
+                      width: 0,
+                      height: 0,
+                      depth: 0,
+                    }),
+                  )
                 }
               >
                 {t('projects.tryExample')}
@@ -185,36 +213,48 @@ export function ProjectsPage() {
                 key={p.id}
                 className="group relative rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300 hover:shadow"
               >
-                <Link
-                  to={`/p/${p.id}`}
-                  className="block rounded-xl p-4 focus-visible:outline-2 focus-visible:outline-blue-600"
-                >
-                  <WallThumbnail width={p.wallWidth} height={p.wallHeight} />
-                  <h3 className="mt-3 truncate pr-24 font-semibold text-slate-900">{p.name}</h3>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {formatLength(p.wallWidth, 'cm', i18n.language)} ×{' '}
-                    {formatLength(p.wallHeight, 'cm', i18n.language)} ·{' '}
-                    {t('projects.itemCount', { count: p.itemCount })}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {t('projects.updated', { date: dateFormat.format(new Date(p.updatedAt)) })}
-                  </p>
-                </Link>
-                <div className="absolute bottom-3 right-3 flex gap-0.5 opacity-100 transition sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-                  <IconButton size="sm" label={t('projects.rename')} onClick={() => setRenaming(p)}>
-                    <Pencil size={14} />
-                  </IconButton>
-                  <IconButton
-                    size="sm"
-                    label={t('projects.duplicate')}
-                    onClick={() => void duplicate(p)}
+                {p.unreadable ? (
+                  <UnreadablePlan name={p.name} />
+                ) : (
+                  <Link
+                    to={`/p/${p.id}`}
+                    className="block rounded-xl p-4 focus-visible:outline-2 focus-visible:outline-blue-600"
                   >
-                    <Copy size={14} />
-                  </IconButton>
+                    <WallThumbnail width={p.wallWidth} height={p.wallHeight} />
+                    <h3 className="mt-3 truncate pr-24 font-semibold text-slate-900">{p.name}</h3>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {formatLength(p.wallWidth, 'cm', i18n.language)} ×{' '}
+                      {formatLength(p.wallHeight, 'cm', i18n.language)} ·{' '}
+                      {t('projects.itemCount', { count: p.itemCount })}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      {t('projects.updated', { date: dateFormat.format(new Date(p.updatedAt)) })}
+                    </p>
+                  </Link>
+                )}
+                <div className="absolute bottom-3 right-3 flex gap-0.5 opacity-100 transition sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+                  {!p.unreadable && (
+                    <>
+                      <IconButton
+                        size="sm"
+                        label={t('projects.rename')}
+                        onClick={() => setRenaming(p)}
+                      >
+                        <Pencil size={14} />
+                      </IconButton>
+                      <IconButton
+                        size="sm"
+                        label={t('projects.duplicate')}
+                        onClick={() => run(duplicate(p))}
+                      >
+                        <Copy size={14} />
+                      </IconButton>
+                    </>
+                  )}
                   <IconButton
                     size="sm"
                     label={t('projects.exportJson')}
-                    onClick={() => void exportJson(p)}
+                    onClick={() => run(exportJson(p))}
                   >
                     <Download size={14} />
                   </IconButton>
@@ -237,14 +277,14 @@ export function ProjectsPage() {
         <NewProjectDialog
           open
           onClose={() => setCreating(false)}
-          onCreate={(v) => void create(v)}
+          onCreate={(v) => run(create(v))}
         />
       )}
       {renaming && (
         <RenameDialog
           project={renaming}
           onClose={() => setRenaming(null)}
-          onRename={(name) => void rename(renaming, name)}
+          onRename={(name) => run(rename(renaming, name))}
         />
       )}
       {deleting && (
@@ -255,7 +295,7 @@ export function ProjectsPage() {
           footer={
             <>
               <Button onClick={() => setDeleting(null)}>{t('common.cancel')}</Button>
-              <Button variant="danger" onClick={() => void remove(deleting)}>
+              <Button variant="danger" onClick={() => run(remove(deleting))}>
                 {t('projects.delete')}
               </Button>
             </>
@@ -314,6 +354,22 @@ function RenameDialog({
         </label>
       </form>
     </Dialog>
+  )
+}
+
+/** A stored plan this version cannot open: it can only be exported or deleted. */
+function UnreadablePlan({ name }: { name: string }) {
+  const { t } = useTranslation()
+  return (
+    <div className="p-4">
+      <div className="flex h-24 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+        <TriangleAlert size={28} />
+      </div>
+      <h3 className="mt-3 truncate pr-24 font-semibold text-slate-900">
+        {name || t('projects.untitled')}
+      </h3>
+      <p className="mt-0.5 pr-16 text-xs text-slate-500">{t('projects.unreadable')}</p>
+    </div>
   )
 }
 

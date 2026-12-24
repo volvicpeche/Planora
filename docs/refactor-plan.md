@@ -45,6 +45,12 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 - **Doors and partitions (`feat/room-doors-partitions`):** doors, French windows and windows are added from the room plan (on the selected wall, or dropped on the closest wall at a free spot) and any wall item slides along its wall on the plan. `room.partitions` are free-standing walls (end points, thickness, height up to the ceiling; low walls are shorter), with end handles, snapping to wall faces and to 45° steps, and the same overlap and distance checks as furniture. Partitions do not carry objects yet.
 - **Next:** a 3D view of the whole room (React Three Fiber), planned in [3d-view-plan.md](3d-view-plan.md) as phases 3D1–3D5, one branch each.
 
+**Saving safely (`fix/data-integrity`)**
+
+- `ProjectRepository.save` refuses a project that does not fit the stored format, since it could never be opened again; `keepInRange` (in `applyRules`) keeps positions within its limits.
+- Several tabs: a save says which stored version it is based on (`updatedAt`) and is refused when another tab saved meanwhile. The editor then offers to load the other version or to keep its own as a copy. A tab without unsaved changes loads the latest version when it gets the focus.
+- Stored plans that cannot be read stay in the project list, where they can be exported or deleted.
+
 **Where the build differs from this plan**
 
 - **Linter:** oxlint (the Vite template default) instead of ESLint.

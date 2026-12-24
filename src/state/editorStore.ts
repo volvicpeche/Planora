@@ -1,17 +1,21 @@
 import { produce, type Draft } from 'immer'
 import { create } from 'zustand'
 import { normalizeAttachments } from '../domain/attachments'
+import { keepInRange } from '../domain/range'
 import { syncRoomWalls } from '../domain/room'
 import type { Project, Wall } from '../domain/schema'
 
 export const HISTORY_LIMIT = 100
 
-export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
+/** `conflict`: another tab saved the same plan, so this one stopped saving. */
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'conflict'
 /** Floor plan of the whole room, front and top views of one wall, or the 3D view. */
 export type EditorView = 'room' | 'wall' | '3d'
 
 export interface EditorState {
   project: Project | null
+  /** The version last read from or written to storage. */
+  savedProject: Project | null
   activeWallId: string | null
   view: EditorView
   /** Older versions of the project, most recent last. */
@@ -26,6 +30,7 @@ export interface EditorState {
 
 const initialState: EditorState = {
   project: null,
+  savedProject: null,
   activeWallId: null,
   view: 'wall',
   past: [],
@@ -44,8 +49,26 @@ export function loadProject(project: Project): void {
   set({
     ...initialState,
     project,
+    savedProject: project,
     activeWallId: project.walls[0]?.id ?? null,
     view: project.room ? 'room' : 'wall',
+  })
+}
+
+/**
+ * Shows the version another tab saved, staying on the same view. The undo history belongs to
+ * the older version, so it is cleared.
+ */
+export function replaceProject(project: Project): void {
+  set({
+    project,
+    savedProject: project,
+    past: [],
+    future: [],
+    gestureBase: null,
+    saveStatus: 'saved',
+    selection: keepExisting(get().selection, project),
+    ...keepActiveWall(project),
   })
 }
 
@@ -69,7 +92,9 @@ export function openWall(wallId: string): void {
   setView('wall')
 }
 
-export function closeProject(): void {
+/** Closes the open project, unless another one than `id` has been opened meanwhile. */
+export function closeProject(id?: string): void {
+  if (id !== undefined && get().project && get().project?.id !== id) return
   set({ ...initialState })
 }
 
@@ -117,8 +142,8 @@ export function changeProject(
 }
 
 /**
- * Rules applied after every change: the walls follow the room outline, and attached objects
- * follow their support.
+ * Rules applied after every change: the walls follow the room outline, attached objects
+ * follow their support, and positions stay within the limits of the stored format.
  */
 function applyRules(before: Project, edited: Project): Project {
   const after = syncRoomWalls(edited)
@@ -129,7 +154,7 @@ function applyRules(before: Project, edited: Project): Project {
     if (next !== wall) touched = true
     return next
   })
-  return touched ? { ...after, walls } : after
+  return keepInRange(touched ? { ...after, walls } : after)
 }
 
 /** Falls back to the first wall when the active one no longer exists (room made smaller). */

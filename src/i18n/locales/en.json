@@ -46,7 +46,9 @@
     "loadError": "Your plans could not be loaded from this browser.",
     "roomWidth": "Width (cm)",
     "roomDepth": "Depth (cm)",
-    "roomHeight": "Height (cm)"
+    "roomHeight": "Height (cm)",
+    "actionError": "This did not work: your browser refused to read or save the plan. Its storage may be full or blocked.",
+    "unreadable": "This plan cannot be opened. Export it to keep its data."
   },
   "templates": {
     "blank": {
@@ -390,7 +392,11 @@
     "lowWallHeight": "Low wall (110 cm)",
     "startX": "Start X",
     "startY": "Start Y",
-    "partitionHint": "Drag the partition to move it, or its ends to stretch and turn it. They snap to the walls."
+    "partitionHint": "Drag the partition to move it, or its ends to stretch and turn it. They snap to the walls.",
+    "shapeLossTitle": "Remove these objects?",
+    "shapeLossText_one": "This shape has fewer walls. {{count}} object on a removed wall will be deleted:",
+    "shapeLossText_other": "This shape has fewer walls. {{count}} objects on the removed walls will be deleted:",
+    "shapeLossConfirm": "Change the shape"
   },
   "views": {
     "label": "View",
@@ -427,5 +433,10 @@
       "showHint": "Show every wall"
     },
     "shadows": "Shadows"
+  },
+  "conflict": {
+    "text": "This plan was changed in another tab, so your latest changes here are not saved.",
+    "loadOther": "Use the other version",
+    "keepAsCopy": "Save mine as a copy"
   }
 }

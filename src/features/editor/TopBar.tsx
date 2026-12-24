@@ -13,7 +13,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { renameProject, updateSettings } from '../../state/commands'
@@ -190,6 +190,8 @@ function ViewSwitch() {
 function ProjectName({ name }: { name: string }) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState<string | null>(null)
+  /** Set by Escape: the blur that follows must drop the text instead of applying it. */
+  const cancelled = useRef(false)
   return (
     <input
       aria-label={t('projects.name')}
@@ -197,13 +199,14 @@ function ProjectName({ name }: { name: string }) {
       onFocus={() => setDraft(name)}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => {
-        if (draft !== null && draft.trim() && draft !== name) renameProject(draft)
+        if (!cancelled.current && draft?.trim() && draft !== name) renameProject(draft)
+        cancelled.current = false
         setDraft(null)
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur()
         if (e.key === 'Escape') {
-          setDraft(null)
+          cancelled.current = true
           e.currentTarget.blur()
         }
       }}
@@ -214,7 +217,7 @@ function ProjectName({ name }: { name: string }) {
 
 function SaveIndicator({ status }: { status: string }) {
   const { t } = useTranslation()
-  if (status === 'error') {
+  if (status === 'error' || status === 'conflict') {
     return (
       <span className="flex items-center gap-1 text-xs text-rose-700" role="status">
         <CloudAlert size={15} /> {t('editor.saveError')}

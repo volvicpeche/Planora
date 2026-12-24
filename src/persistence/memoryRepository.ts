@@ -2,8 +2,10 @@ import type { CustomCatalogEntry } from '../catalog/custom'
 import type { CatalogRepository } from './CatalogRepository'
 import type { Project } from '../domain/schema'
 import {
+  assertNoConflict,
+  assertStorable,
   sortByRecent,
-  summarize,
+  summarizeStored,
   type ProjectRepository,
   type ProjectSummary,
 } from './ProjectRepository'
@@ -17,7 +19,7 @@ export class MemoryProjectRepository implements ProjectRepository {
   }
 
   async list(): Promise<ProjectSummary[]> {
-    return sortByRecent([...this.projects.values()].map(summarize))
+    return sortByRecent([...this.projects.values()].map(summarizeStored))
   }
 
   async get(id: string): Promise<Project | null> {
@@ -25,7 +27,13 @@ export class MemoryProjectRepository implements ProjectRepository {
     return p ? structuredClone(p) : null
   }
 
-  async save(project: Project): Promise<void> {
+  async getRaw(id: string): Promise<unknown> {
+    return this.get(id)
+  }
+
+  async save(project: Project, basedOn?: string): Promise<void> {
+    assertStorable(project)
+    assertNoConflict(this.projects.get(project.id), project, basedOn)
     this.projects.set(project.id, structuredClone(project))
   }
 

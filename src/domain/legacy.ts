@@ -57,6 +57,10 @@ function hex(v: unknown, fallback: string): string {
 const size = (v: unknown, fallback: number) =>
   clamp(num(v, fallback), LIMITS.itemSize.min, LIMITS.itemSize.max)
 
+/** Position kept within the format's limits, so that the imported plan can be opened again. */
+const position = (v: unknown, fallback: number, offset = 0) =>
+  clamp(num(v, fallback) - offset, 0, LIMITS.coord)
+
 /** True when the data looks like a prototype save file. */
 export function isLegacyData(raw: unknown): raw is Obj {
   return isObj(raw) && 'wallW' in raw && Array.isArray(raw.segments)
@@ -89,7 +93,15 @@ export function convertLegacy(
     const d = clamp(num(s.d, 0), LIMITS.depth.min, LIMITS.depth.max)
     const name = str(s.name, `${labels.segment} ${index + 1}`)
     if (w >= LIMITS.itemSize.min && type !== 'empty') {
-      const common = { name, x: cursor, y: 0, z: 0, w: size(w, w), d, locked: true }
+      const common = {
+        name,
+        x: Math.min(cursor, LIMITS.coord),
+        y: 0,
+        z: 0,
+        w: size(w, w),
+        d,
+        locked: true,
+      }
       switch (type) {
         case 'door':
           item({
@@ -161,8 +173,8 @@ export function convertLegacy(
     name: labels.tvUnit,
     kind: 'furniture',
     shape: 'box',
-    x: Math.max(0, num(unit.x, 0)),
-    y: Math.max(0, num(unit.y, 0)),
+    x: position(unit.x, 0),
+    y: position(unit.y, 0),
     z: slatDepth,
     w: size(unit.w, 240),
     h: size(unit.h, 42),
@@ -178,8 +190,8 @@ export function convertLegacy(
     name: labels.tv,
     kind: 'device',
     shape: 'tv',
-    x: Math.max(0, num(tv.x, 0)),
-    y: Math.max(0, num(tv.y, 90)),
+    x: position(tv.x, 0),
+    y: position(tv.y, 90),
     z: slatDepth,
     w: size(tv.w, 145),
     h: size(tv.h, 83),
@@ -198,8 +210,8 @@ export function convertLegacy(
       name: str(s.name, `${labels.speaker} ${index + 1}`),
       kind: 'device',
       shape: 'speaker',
-      x: Math.max(0, num(s.x, 0)),
-      y: Math.max(0, num(s.y, 100)),
+      x: position(s.x, 0),
+      y: position(s.y, 100),
       z: slatDepth,
       w: horizontal ? SPEAKER.long : SPEAKER.short,
       h: horizontal ? SPEAKER.short : SPEAKER.long,
@@ -224,8 +236,8 @@ export function convertLegacy(
       name: `${label}${suffix}`.slice(0, LIMITS.nameLength),
       kind: 'device',
       shape: isSwitch ? 'switch' : 'outlet',
-      x: Math.max(0, num(a.x, 0) - dims.w / 2),
-      y: Math.max(0, num(a.y, 32) - dims.h / 2),
+      x: position(a.x, 0, dims.w / 2),
+      y: position(a.y, 32, dims.h / 2),
       z: 0,
       w: dims.w,
       h: dims.h,
@@ -236,7 +248,10 @@ export function convertLegacy(
     })
   }
 
-  const project = createProject({ name: options.name, wall: { width, height, items } }, options.now)
+  const project = createProject(
+    { name: options.name, wall: { width, height, items: items.slice(0, LIMITS.itemsPerWall) } },
+    options.now,
+  )
   project.walls = project.walls.map((w) => normalizeAttachments(undefined, w))
   project.settings.showDimensions = raw.showDimensions !== false
   return { ok: true, project }

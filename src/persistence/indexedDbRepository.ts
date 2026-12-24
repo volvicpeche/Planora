@@ -4,8 +4,10 @@ import type { Project } from '../domain/schema'
 import type { CatalogRepository } from './CatalogRepository'
 import { openPlanoraDb } from './db'
 import {
+  assertNoConflict,
+  assertStorable,
   sortByRecent,
-  summarize,
+  summarizeStored,
   type ProjectRepository,
   type ProjectSummary,
 } from './ProjectRepository'
@@ -20,7 +22,7 @@ export class IndexedDbProjectRepository implements ProjectRepository {
   async list(): Promise<ProjectSummary[]> {
     const db = await openPlanoraDb(this.dbName)
     const all = await db.getAll('projects')
-    return sortByRecent(all.map(summarize))
+    return sortByRecent(all.map(summarizeStored))
   }
 
   async get(id: string): Promise<Project | null> {
@@ -32,9 +34,20 @@ export class IndexedDbProjectRepository implements ProjectRepository {
     return res.project
   }
 
-  async save(project: Project): Promise<void> {
+  async getRaw(id: string): Promise<unknown> {
     const db = await openPlanoraDb(this.dbName)
-    await db.put('projects', project)
+    return (await db.get('projects', id)) ?? null
+  }
+
+  async save(project: Project, basedOn?: string): Promise<void> {
+    assertStorable(project)
+    const db = await openPlanoraDb(this.dbName)
+    // Checked and written in one transaction, so that no other tab can save in between.
+    const tx = db.transaction('projects', 'readwrite')
+    const stored = await tx.store.get(project.id)
+    assertNoConflict(stored, project, basedOn)
+    await tx.store.put(project)
+    await tx.done
   }
 
   async delete(id: string): Promise<void> {
