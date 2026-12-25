@@ -48,7 +48,8 @@
     "roomDepth": "Profondeur (cm)",
     "roomHeight": "Hauteur (cm)",
     "actionError": "L’opération a échoué : le navigateur n’a pas pu lire ou enregistrer le plan. Son stockage est peut-être plein ou bloqué.",
-    "unreadable": "Ce plan ne peut pas être ouvert. Exportez-le pour garder ses données."
+    "unreadable": "Ce plan ne peut pas être ouvert. Exportez-le pour garder ses données.",
+    "importHint": "Un plan exporté en JSON ou une sauvegarde Planora"
   },
   "templates": {
     "blank": {
@@ -438,5 +439,32 @@
     "text": "Ce plan a été modifié dans un autre onglet : vos derniers changements ici ne sont pas enregistrés.",
     "loadOther": "Prendre l’autre version",
     "keepAsCopy": "Enregistrer la mienne en copie"
+  },
+  "backup": {
+    "action": "Sauvegarder",
+    "hint": "Enregistrer tous vos plans et objets dans un seul fichier",
+    "done_one": "{{count}} plan enregistré dans le fichier de sauvegarde",
+    "done_other": "{{count}} plans enregistrés dans le fichier de sauvegarde",
+    "reminderTitle": "Rappel de sauvegarde",
+    "reminder": "Vos plans n’existent que dans ce navigateur et vos derniers changements ne sont pas sauvegardés. Gardez-en une copie dans un fichier.",
+    "later": "Plus tard",
+    "restored": "Sauvegarde restaurée",
+    "restoredName": "{{name}} (restauré)",
+    "report": {
+      "added_one": "{{count}} plan ajouté",
+      "added_other": "{{count}} plans ajoutés",
+      "copies_one": "{{count}} plan ajouté en copie, car le vôtre est différent",
+      "copies_other": "{{count}} plans ajoutés en copie, car les vôtres sont différents",
+      "objects_one": "{{count}} objet personnel ajouté",
+      "objects_other": "{{count}} objets personnels ajoutés",
+      "skipped_one": "{{count}} élément déjà présent",
+      "skipped_other": "{{count}} éléments déjà présents",
+      "failed_one": "{{count}} élément n’a pas pu être restauré",
+      "failed_other": "{{count}} éléments n’ont pas pu être restaurés"
+    },
+    "errors": {
+      "newerVersion": "Cette sauvegarde a été créée avec une version plus récente de Planora.",
+      "damaged": "Ce fichier de sauvegarde est endommagé."
+    }
   }
 }

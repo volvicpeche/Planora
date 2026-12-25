@@ -1,10 +1,11 @@
 import type { TFunction } from 'i18next'
+import { parseBackup } from '../../domain/backup'
 import type { ImportError } from '../../domain/importProject'
-import { parseProjectText } from '../../domain/importProject'
+import { parseProjectData } from '../../domain/importProject'
 import { newId } from '../../domain/ids'
 import type { LegacyLabels } from '../../domain/legacy'
 import type { Project } from '../../domain/schema'
-import { readTextFile } from '../../persistence/fileIO'
+import { MAX_BACKUP_BYTES, MAX_PLAN_BYTES, readTextFile } from '../../persistence/fileIO'
 
 export function legacyLabels(t: TFunction): LegacyLabels {
   return {
@@ -37,25 +38,45 @@ export function importErrorMessage(
   }
 }
 
-/** Reads a JSON file and returns a new project (fresh id) ready to be saved. */
-export async function importProjectFile(
-  file: File,
-  t: TFunction,
-): Promise<
-  { ok: true; project: Project; source: 'project' | 'legacy' } | { ok: false; message: string }
-> {
+export type ImportedFile =
+  | { ok: true; kind: 'plan'; project: Project; source: 'project' | 'legacy' }
+  | { ok: true; kind: 'backup'; projects: unknown[]; objects: unknown[] }
+  | { ok: false; message: string }
+
+/**
+ * Reads a JSON file: either a plan, returned as a new project (fresh id) ready to be saved,
+ * or a backup of several plans.
+ */
+export async function importFile(file: File, t: TFunction): Promise<ImportedFile> {
   let text: string
   try {
-    text = await readTextFile(file)
+    text = await readTextFile(file, MAX_BACKUP_BYTES)
   } catch {
     return { ok: false, message: importErrorMessage(t, { code: 'file-too-large' }) }
   }
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch (err) {
+    const details = (err as Error).message
+    return { ok: false, message: importErrorMessage(t, { code: 'invalid-json', details }) }
+  }
+  const backup = parseBackup(raw)
+  if (backup) {
+    if (backup.ok) return { ...backup, kind: 'backup' }
+    const key = backup.error === 'newer-version' ? 'newerVersion' : 'damaged'
+    return { ok: false, message: t(`backup.errors.${key}`) }
+  }
+  if (file.size > MAX_PLAN_BYTES) {
+    return { ok: false, message: importErrorMessage(t, { code: 'file-too-large' }) }
+  }
   const fallbackName = file.name.replace(/(\.planora)?\.json$/i, '') || t('projects.untitled')
-  const res = parseProjectText(text, { fallbackName, legacyLabels: legacyLabels(t) })
+  const res = parseProjectData(raw, { fallbackName, legacyLabels: legacyLabels(t) })
   if (!res.ok) return { ok: false, message: importErrorMessage(t, res.error) }
   const now = new Date().toISOString()
   return {
     ok: true,
+    kind: 'plan',
     source: res.source,
     project: { ...res.project, id: newId('prj'), createdAt: now, updatedAt: now },
   }
