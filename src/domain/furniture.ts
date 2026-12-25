@@ -70,7 +70,13 @@ export interface FurnitureLayout {
   shelves: number[]
 }
 
-export function furnitureLayout(f: Furniture, w: number, h: number): FurnitureLayout {
+export function furnitureLayout(
+  f: Furniture,
+  w: number,
+  h: number,
+  /** Thickness of the boards (cm). */
+  board = BOARD,
+): FurnitureLayout {
   const baseH = f.base.type === 'none' ? 0 : Math.min(f.base.height, h * 0.4)
   const body = { x: 0, y: baseH, w, h: h - baseH }
   const plinth =
@@ -85,10 +91,10 @@ export function furnitureLayout(f: Furniture, w: number, h: number): FurnitureLa
       : []
 
   const inner = {
-    x: BOARD,
-    y: body.y + BOARD,
-    w: Math.max(0, w - 2 * BOARD),
-    h: Math.max(0, body.h - 2 * BOARD),
+    x: board,
+    y: body.y + board,
+    w: Math.max(0, w - 2 * board),
+    h: Math.max(0, body.h - 2 * board),
   }
 
   // Drawers take a band at the bottom or the top; storage gets the rest.
@@ -102,14 +108,14 @@ export function furnitureLayout(f: Furniture, w: number, h: number): FurnitureLa
     h: Math.max(0, drawerH - GAP),
   }))
 
-  const storageH = inner.h - drawerBand - (drawerBand > 0 && drawerBand < inner.h ? BOARD : 0)
+  const storageH = inner.h - drawerBand - (drawerBand > 0 && drawerBand < inner.h ? board : 0)
   const storage =
     storageH > 1
       ? {
           x: inner.x,
           y:
             f.drawers.position === 'bottom' && drawerBand > 0
-              ? inner.y + drawerBand + BOARD
+              ? inner.y + drawerBand + board
               : inner.y,
           w: inner.w,
           h: storageH,
@@ -120,9 +126,9 @@ export function furnitureLayout(f: Furniture, w: number, h: number): FurnitureLa
   let shelves: number[] = []
   if (storage) {
     const n = f.columns.length
-    const colW = (storage.w - (n - 1) * BOARD) / n
+    const colW = (storage.w - (n - 1) * board) / n
     f.columns.forEach((col, i) => {
-      const rect = { x: storage.x + i * (colW + BOARD), y: storage.y, w: colW, h: storage.h }
+      const rect = { x: storage.x + i * (colW + board), y: storage.y, w: colW, h: storage.h }
       const doors: DoorLayout[] = []
       if (col.doors === 1) {
         doors.push({ rect: inset(rect, GAP), hinge: n > 1 && i === n - 1 ? 'right' : 'left' })

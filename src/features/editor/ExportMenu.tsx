@@ -1,4 +1,5 @@
-import { Braces, ChevronDown, Download, FileImage, Image, Printer } from 'lucide-react'
+import { Braces, ChevronDown, Download, FileImage, Hammer, Image, Printer } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { downloadProjectJson } from '../../persistence/fileIO'
 import { getActiveWall, useEditorStore } from '../../state/editorStore'
@@ -6,8 +7,14 @@ import { Button } from '../../ui/Button'
 import { Menu } from '../../ui/Menu'
 import { toast } from '../../ui/toastStore'
 
+const CutListDialog = lazy(() =>
+  import('./CutListDialog').then((m) => ({ default: m.CutListDialog })),
+)
+
 export function ExportMenu() {
   const { t, i18n } = useTranslation()
+  const project = useEditorStore((s) => s.project)
+  const [listsOpen, setListsOpen] = useState(false)
 
   const drawing = async () => {
     const { project, view } = useEditorStore.getState()
@@ -38,57 +45,70 @@ export function ExportMenu() {
   }
 
   return (
-    <Menu
-      trigger={({ open, toggle }) => (
-        <Button
-          size="sm"
-          icon={<Download size={16} />}
-          aria-expanded={open}
-          aria-haspopup="menu"
-          onClick={toggle}
-        >
-          <span className="hidden sm:inline">{t('editor.export')}</span>
-          <ChevronDown size={14} />
-        </Button>
-      )}
-      items={[
-        {
-          label: t('export.png'),
-          description: t('export.pngHint'),
-          icon: <Image size={16} />,
-          onSelect: run(async () => {
-            const d = await drawing()
-            if (d) await d.mod.downloadPng(d.project, d.result)
-          }),
-        },
-        {
-          label: t('export.svg'),
-          description: t('export.svgHint'),
-          icon: <FileImage size={16} />,
-          onSelect: run(async () => {
-            const d = await drawing()
-            if (d) d.mod.downloadSvg(d.project, d.result.svg)
-          }),
-        },
-        {
-          label: t('export.print'),
-          description: t('export.printHint'),
-          icon: <Printer size={16} />,
-          onSelect: run(async () => {
-            const d = await drawing()
-            if (d) d.mod.printDrawing(d.project.name, d.result.svg)
-          }),
-        },
-        {
-          label: t('export.json'),
-          description: t('export.jsonHint'),
-          icon: <Braces size={16} />,
-          onSelect: () => {
-            const { project } = useEditorStore.getState()
-            if (project) downloadProjectJson(project)
+    <>
+      <Menu
+        trigger={({ open, toggle }) => (
+          <Button
+            size="sm"
+            icon={<Download size={16} />}
+            aria-expanded={open}
+            aria-haspopup="menu"
+            onClick={toggle}
+          >
+            <span className="hidden sm:inline">{t('editor.export')}</span>
+            <ChevronDown size={14} />
+          </Button>
+        )}
+        items={[
+          {
+            label: t('export.png'),
+            description: t('export.pngHint'),
+            icon: <Image size={16} />,
+            onSelect: run(async () => {
+              const d = await drawing()
+              if (d) await d.mod.downloadPng(d.project, d.result)
+            }),
           },
-        },
-      ]}
-    />
+          {
+            label: t('export.svg'),
+            description: t('export.svgHint'),
+            icon: <FileImage size={16} />,
+            onSelect: run(async () => {
+              const d = await drawing()
+              if (d) d.mod.downloadSvg(d.project, d.result.svg)
+            }),
+          },
+          {
+            label: t('export.print'),
+            description: t('export.printHint'),
+            icon: <Printer size={16} />,
+            onSelect: run(async () => {
+              const d = await drawing()
+              if (d) d.mod.printDrawing(d.project.name, d.result.svg)
+            }),
+          },
+          {
+            label: t('export.lists'),
+            description: t('export.listsHint'),
+            icon: <Hammer size={16} />,
+            onSelect: () => setListsOpen(true),
+          },
+          {
+            label: t('export.json'),
+            description: t('export.jsonHint'),
+            icon: <Braces size={16} />,
+            onSelect: () => {
+              const { project } = useEditorStore.getState()
+              if (project) downloadProjectJson(project)
+            },
+          },
+        ]}
+      />
+      {listsOpen && project && (
+        <Suspense fallback={null}>
+          <CutListDialog project={project} onClose={() => setListsOpen(false)} />
+        </Suspense>
+      )}
+    </>
   )
 }

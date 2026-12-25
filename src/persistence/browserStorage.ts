@@ -1,11 +1,14 @@
+import { BACK_THICKNESSES, BOARD_THICKNESSES, DEFAULT_BOARDS, type Boards } from '../domain/cutList'
+
 const LAST_BACKUP_KEY = 'planora.lastBackup'
+const BOARDS_KEY = 'planora.boards'
 const SNOOZED_KEY = 'planora.backupSnoozed'
 
 function read(key: string): string | null {
   try {
     return globalThis.localStorage?.getItem(key) ?? null
   } catch {
-    return null // Storage blocked by the browser: only the reminder depends on it.
+    return null // Storage blocked by the browser: only reminders and preferences depend on it.
   }
 }
 
@@ -32,6 +35,19 @@ export function recordBackup(date: string): void {
 
 export function snoozeBackup(now = new Date()): void {
   write(SNOOZED_KEY, now.toISOString())
+}
+
+/** Board thicknesses last chosen for the cut list. */
+export function readBoards(): Boards {
+  const [board, back] = (read(BOARDS_KEY) ?? '').split('/').map(Number)
+  return {
+    board: BOARD_THICKNESSES.find((mm) => mm === board) ?? DEFAULT_BOARDS.board,
+    back: BACK_THICKNESSES.find((mm) => mm === back) ?? DEFAULT_BOARDS.back,
+  }
+}
+
+export function saveBoards(boards: Boards): void {
+  write(BOARDS_KEY, `${boards.board}/${boards.back}`)
 }
 
 let asked = false
