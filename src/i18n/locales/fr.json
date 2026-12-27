@@ -266,7 +266,9 @@
     "subtitle": "Vue de face et vue de dessus · {{date}}",
     "footer": "Réalisé avec Planora",
     "error": "L’export a échoué. Veuillez réessayer.",
-    "roomSubtitle": "Plan de la pièce · {{date}}"
+    "roomSubtitle": "Plan de la pièce · {{date}}",
+    "lists": "Listes de découpe et d’achats",
+    "listsHint": "Planches de vos meubles et objets à acheter"
   },
   "objects": {
     "title": "Objets du mur",
@@ -466,5 +468,56 @@
       "newerVersion": "Cette sauvegarde a été créée avec une version plus récente de Planora.",
       "damaged": "Ce fichier de sauvegarde est endommagé."
     }
+  },
+  "cutList": {
+    "title": "Listes de découpe et d’achats",
+    "boards": "Planches à découper",
+    "shopping": "Liste d’achats",
+    "pick": "Décochez un meuble que vous achèterez tout fait : il passe dans la liste d’achats.",
+    "noCabinets": "Ce plan n’a aucun meuble à fabriquer. Ajoutez-en un, ou donnez une façade détaillée à un meuble.",
+    "nothingToBuy": "Rien à acheter.",
+    "unnamed": "Sans nom",
+    "boardThickness": "Planches",
+    "backThickness": "Fond",
+    "noBack": "Sans fond",
+    "quantity": "Qté",
+    "length": "Longueur ({{unit}})",
+    "width": "Largeur ({{unit}})",
+    "height": "Hauteur ({{unit}})",
+    "depth": "Profondeur ({{unit}})",
+    "thickness": "Épaisseur ({{unit}})",
+    "colour": "Couleur",
+    "usedFor": "Utilisation",
+    "object": "Objet",
+    "area": "{{area}} m² en {{thickness}}",
+    "method": "Surfaces hors chutes. La longueur suit le fil du bois. Les côtés font toute la hauteur, le dessus et le dessous sont placés entre eux ; les portes et façades de tiroirs affleurent entre les côtés. Les caissons de tiroirs dépendent des coulisses et ne sont pas listés. Vérifiez les dimensions avant de découper.",
+    "tooSmall": "Trop petit pour être fabriqué avec ces planches : {{names}}.",
+    "oversized": "Certaines pièces dépassent un panneau courant ({{sheet}}). Divisez le meuble ou demandez à votre fournisseur.",
+    "oversizedRow": "Plus grand qu’un panneau courant",
+    "parts": {
+      "side": "côté",
+      "topBottom": "dessus / dessous",
+      "divider": "séparation verticale",
+      "separator": "planche entre tiroirs et rangement",
+      "shelf": "tablette",
+      "door": "porte",
+      "drawerFront": "façade de tiroir",
+      "plinth": "plinthe, avant / arrière",
+      "plinthEnd": "plinthe, côtés",
+      "back": "fond"
+    },
+    "hardware": {
+      "hinge": "Charnières de porte (estimation)",
+      "handle": "Poignées ou boutons",
+      "runner": "Paires de coulisses de tiroir",
+      "leg": "Pieds de meuble"
+    },
+    "cutCsv": "Découpe (CSV)",
+    "shoppingCsv": "Achats (CSV)",
+    "print": "Imprimer",
+    "cutFile": "decoupe",
+    "shoppingFile": "achats",
+    "use": "{{cabinet}} : {{n}} × {{part}}",
+    "shoppingHint": "Décochez ce que vous avez déjà. Dimensions : largeur × hauteur × profondeur."
   }
 }

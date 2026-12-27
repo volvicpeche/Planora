@@ -5,6 +5,7 @@ import type { Project, Room, Wall } from '../../../domain/schema'
 import { downloadBlob, slugify } from '../../../persistence/fileIO'
 import { MARGINS, VIEW_GAP_PX, planDepthFor, type Viewport } from '../canvas/viewport'
 import { ROOM_MARGIN_PX, fitRoomViewport, roomViewBounds } from '../room/roomViewport'
+import { printHtml } from './printHtml'
 import { Drawing, HEADER, RoomDrawing, type DrawingText } from './Drawing'
 
 const WIDTH = 1600
@@ -95,29 +96,7 @@ export async function downloadPng(
   }
 }
 
-/** Prints the drawing through a hidden frame, so no popup is needed. */
 export function printDrawing(title: string, svg: string): void {
-  const frame = document.createElement('iframe')
-  frame.style.position = 'fixed'
-  frame.style.width = '0'
-  frame.style.height = '0'
-  frame.style.border = '0'
-  document.body.appendChild(frame)
-  const doc = frame.contentDocument
-  if (!doc) return
-  doc.open()
-  doc.write(
-    `<!doctype html><html><head><title>${escapeHtml(title)}</title><style>@page{size:landscape;margin:10mm}html,body{margin:0}svg{width:100%;height:auto}</style></head><body>${svg.replace(/^<\?xml[^>]*>\s*/, '')}</body></html>`,
-  )
-  doc.close()
-  frame.contentWindow?.focus()
-  frame.contentWindow?.print()
-  setTimeout(() => frame.remove(), 1000)
-}
-
-function escapeHtml(text: string): string {
-  return text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  )
+  const css = '@page{size:landscape;margin:10mm}html,body{margin:0}svg{width:100%;height:auto}'
+  printHtml(title, css, svg.replace(/^<\?xml[^>]*>\s*/, ''))
 }

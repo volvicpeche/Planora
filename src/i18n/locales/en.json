@@ -266,7 +266,9 @@
     "subtitle": "Front and top views · {{date}}",
     "footer": "Made with Planora",
     "error": "The export failed. Please try again.",
-    "roomSubtitle": "Room plan · {{date}}"
+    "roomSubtitle": "Room plan · {{date}}",
+    "lists": "Cut and shopping lists",
+    "listsHint": "Boards for your cabinets, and objects to buy"
   },
   "objects": {
     "title": "Objects on this wall",
@@ -466,5 +468,56 @@
       "newerVersion": "This backup was made with a newer version of Planora.",
       "damaged": "This backup file is damaged."
     }
+  },
+  "cutList": {
+    "title": "Cut and shopping lists",
+    "boards": "Boards to cut",
+    "shopping": "Shopping list",
+    "pick": "Untick a cabinet you will buy ready-made: it moves to the shopping list.",
+    "noCabinets": "This plan has no cabinet to build. Add one, or give a furniture object a detailed front.",
+    "nothingToBuy": "Nothing to buy.",
+    "unnamed": "Unnamed",
+    "boardThickness": "Boards",
+    "backThickness": "Back panel",
+    "noBack": "No back",
+    "quantity": "Qty",
+    "length": "Length ({{unit}})",
+    "width": "Width ({{unit}})",
+    "height": "Height ({{unit}})",
+    "depth": "Depth ({{unit}})",
+    "thickness": "Thickness ({{unit}})",
+    "colour": "Colour",
+    "usedFor": "Used for",
+    "object": "Object",
+    "area": "{{area}} m² in {{thickness}}",
+    "method": "Surfaces are before cutting waste. The length follows the grain. Sides are full height, with the top and bottom between them; doors and drawer fronts sit flush between the sides. Drawer boxes depend on the runners and are not listed. Check the sizes before cutting.",
+    "tooSmall": "Too small to be built with these boards: {{names}}.",
+    "oversized": "Some parts are larger than a usual sheet ({{sheet}}). Split the cabinet, or ask your supplier.",
+    "oversizedRow": "Larger than a usual sheet",
+    "parts": {
+      "side": "side",
+      "topBottom": "top / bottom",
+      "divider": "upright divider",
+      "separator": "board between drawers and storage",
+      "shelf": "shelf",
+      "door": "door",
+      "drawerFront": "drawer front",
+      "plinth": "plinth, front / back",
+      "plinthEnd": "plinth, ends",
+      "back": "back"
+    },
+    "hardware": {
+      "hinge": "Door hinges (estimate)",
+      "handle": "Handles or knobs",
+      "runner": "Pairs of drawer runners",
+      "leg": "Cabinet legs"
+    },
+    "cutCsv": "Cut list (CSV)",
+    "shoppingCsv": "Shopping list (CSV)",
+    "print": "Print",
+    "cutFile": "cut-list",
+    "shoppingFile": "shopping-list",
+    "use": "{{cabinet}}: {{n}} × {{part}}",
+    "shoppingHint": "Untick what you already have. Sizes are width × height × depth."
   }
 }

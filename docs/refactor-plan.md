@@ -57,6 +57,12 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 - **Import** accepts a plan or a backup. Restoring only adds: a plan already there is skipped, and one that differs is added as a "(restored)" copy.
 - A note suggests a backup when plans changed and the last one is two weeks old. The app also asks the browser for persistent storage.
 
+**Cut and shopping lists (`feat/cut-list`)**
+
+- `src/domain/cutList.ts` turns cabinets into boards from the same `furnitureLayout` as the drawings, in whole millimetres. Doors and drawer fronts sit flush between the sides; drawer boxes are not listed, since they depend on the runners.
+- Board and back thickness are a preference of the browser, not of the plan, so the stored format is unchanged. The drawings always use 18 mm.
+- Cabinets that are unticked count as bought. Openings and fixtures start unticked.
+
 **Where the build differs from this plan**
 
 - **Linter:** oxlint (the Vite template default) instead of ESLint.
