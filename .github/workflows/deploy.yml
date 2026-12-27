@@ -39,6 +39,8 @@ jobs:
       # GitHub Pages has no rewrites: serving the app as 404.html lets links such as
       # /Planora/p/<id> open the editor instead of a "not found" page.
       - run: cp dist/index.html dist/404.html
+      # Shared plans open /view/: a real page, since some apps refuse links that answer 404.
+      - run: mkdir dist/view && cp dist/index.html dist/view/index.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:

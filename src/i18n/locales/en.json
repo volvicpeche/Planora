@@ -519,5 +519,23 @@
     "shoppingFile": "shopping-list",
     "use": "{{cabinet}}: {{n}} × {{part}}",
     "shoppingHint": "Untick what you already have. Sizes are width × height × depth."
+  },
+  "share": {
+    "action": "Share",
+    "title": "Share this plan",
+    "intro": "Anyone who opens this link sees the plan in 3D and can save their own copy. No account is needed.",
+    "link": "Link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyError": "The link could not be copied. Select it and copy it yourself.",
+    "send": "Send…",
+    "qr": "QR code of the link",
+    "qrHint": "Scan it with your phone to open the plan there.",
+    "qrTooLong": "This plan is too detailed for a QR code. Send yourself the link instead.",
+    "privacy": "The link holds the plan as it is now: later changes are not included, and a link already sent cannot be cancelled. The plan is not stored on any server.",
+    "error": "The link could not be created in this browser.",
+    "shared": "Shared plan",
+    "save": "Save a copy",
+    "invalid": "This link is incomplete or damaged. Ask for it to be sent again."
   }
 }

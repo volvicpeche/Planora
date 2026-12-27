@@ -519,5 +519,23 @@
     "shoppingFile": "achats",
     "use": "{{cabinet}} : {{n}} × {{part}}",
     "shoppingHint": "Décochez ce que vous avez déjà. Dimensions : largeur × hauteur × profondeur."
+  },
+  "share": {
+    "action": "Partager",
+    "title": "Partager ce plan",
+    "intro": "Toute personne qui ouvre ce lien voit le plan en 3D et peut en enregistrer une copie. Aucun compte n’est nécessaire.",
+    "link": "Lien",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "copyError": "Le lien n’a pas pu être copié. Sélectionnez-le et copiez-le vous-même.",
+    "send": "Envoyer…",
+    "qr": "QR code du lien",
+    "qrHint": "Scannez-le avec votre téléphone pour y ouvrir le plan.",
+    "qrTooLong": "Ce plan est trop détaillé pour un QR code. Envoyez-vous plutôt le lien.",
+    "privacy": "Le lien contient le plan tel qu’il est maintenant : les changements suivants n’y seront pas, et un lien déjà envoyé ne peut pas être annulé. Le plan n’est enregistré sur aucun serveur.",
+    "error": "Le lien n’a pas pu être créé dans ce navigateur.",
+    "shared": "Plan partagé",
+    "save": "Enregistrer une copie",
+    "invalid": "Ce lien est incomplet ou endommagé. Demandez qu’on vous le renvoie."
   }
 }
