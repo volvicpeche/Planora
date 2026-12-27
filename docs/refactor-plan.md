@@ -74,8 +74,8 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 - The 3D view has a "See it in my room" button. On a computer it shows the QR code of the shared plan, since AR needs the phone.
 - `arModel.ts` builds one model for both routes, from the same `Scene3D` as the 3D view: objects only (the real walls and doors are there), in the frame of the wall the user is facing.
 - iPhone and iPad: a USDZ file made on the device opens in Apple's viewer (Quick Look). It has a guide line to slide against the foot of the wall.
-- Android: WebXR in Chrome. The user marks two points on the floor along the wall (`src/domain/arPlacement.ts`), because phones find floors far better than plain walls.
-- Real objects do not hide virtual ones, and shadows are not drawn yet.
+- Android: WebXR in Chrome. The user marks one point on the wall when the phone recognises it, or two along its foot (`src/domain/arPlacement.ts`), because phones often miss plain walls. A finger then slides the plan along the wall or up and down: furniture may hide the ends of the wall, and phones misjudge the floor by a few centimetres.
+- Soft contact shadows on the floor and the wall keep objects from seeming to float. Real objects do not hide virtual ones.
 
 **Where the build differs from this plan**
 

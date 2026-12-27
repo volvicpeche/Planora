@@ -552,22 +552,29 @@
       "turn": "Turn it with two fingers to line it up. Sizes are real, so it cannot be resized."
     },
     "android": {
-      "left": "Aim at the floor, at the left end of the wall, and tap “Set the point”.",
-      "right": "Aim at the foot of the wall further right, as far as you can, and set the second point.",
-      "adjust": "Your furniture appears at real size. Adjust it with the arrows if needed."
+      "floor": "Move the phone slowly over the floor, then along the wall.",
+      "mark": "If the phone recognises the wall, aim at its middle and set one point. If not, set two points along the foot of the wall, wherever you can see it.",
+      "slide": "Your furniture appears at real size. Slide it with one finger: sideways along the wall, or up and down if it floats."
     },
     "searching": "Point at the floor and move the phone slowly",
-    "markLeft": "Aim at the left end of the wall, on the floor",
-    "markRight": "Now aim further right, along the foot of the wall",
     "mark": "Set the point",
     "distance": "{{distance}} from the first point (wall in the plan: {{width}})",
-    "placed": "There it is! Walk around, and adjust if needed.",
+    "placed": "There it is! Slide it with one finger: sideways, or up and down.",
     "restart": "Place again",
-    "moveLeft": "Move left",
-    "moveRight": "Move right",
-    "moveBack": "Towards the wall",
-    "moveForward": "Away from the wall",
+    "moveLeft": "Left",
+    "moveRight": "Right",
+    "moveBack": "Closer",
+    "moveForward": "Away",
     "turnLeft": "Turn left",
-    "turnRight": "Turn right"
+    "turnRight": "Turn right",
+    "markFirst": "Aim at the foot of the wall, as far left as you can see it",
+    "markSecond": "Now aim further along the foot of the same wall",
+    "raised": "This is higher than the floor. Aim lower if you can",
+    "wallFound": "Wall found! Aim at its middle",
+    "wallFoundSecond": "Wall found! Set the point here",
+    "adjust": "Fine-tune",
+    "adjustDone": "Hide the buttons",
+    "moveUp": "Up",
+    "moveDown": "Down"
   }
 }
