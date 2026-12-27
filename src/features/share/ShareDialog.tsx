@@ -9,7 +9,17 @@ import { QrCode, QR_MAX_LENGTH } from './QrCode'
 import { shareUrl } from './shareLink'
 
 /** Link and QR code that open a copy of the plan on any device. */
-export function ShareDialog({ project, onClose }: { project: Project; onClose: () => void }) {
+export function ShareDialog({
+  project,
+  title,
+  intro,
+  onClose,
+}: {
+  project: Project
+  title?: string
+  intro?: string
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const [url, setUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -51,7 +61,7 @@ export function ShareDialog({ project, onClose }: { project: Project; onClose: (
   return (
     <Dialog
       open
-      title={t('share.title')}
+      title={title ?? t('share.title')}
       onClose={onClose}
       footer={
         <>
@@ -72,7 +82,7 @@ export function ShareDialog({ project, onClose }: { project: Project; onClose: (
       }
     >
       <div className="space-y-4 text-sm text-slate-700">
-        <p>{t('share.intro')}</p>
+        <p>{intro ?? t('share.intro')}</p>
         {failed && <p className="text-rose-700">{t('share.error')}</p>}
         {url && (
           <>

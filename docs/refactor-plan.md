@@ -69,6 +69,14 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 - `/view/` shows the plan in 3D and stores nothing until the visitor saves a copy. Data from a link is limited in size and validated.
 - A QR code is shown while the link is short enough to be read by a phone. This is how a plan reaches the phone for augmented reality, the next step.
 
+**Augmented reality (`feat/augmented-reality`)**
+
+- The 3D view has a "See it in my room" button. On a computer it shows the QR code of the shared plan, since AR needs the phone.
+- `arModel.ts` builds one model for both routes, from the same `Scene3D` as the 3D view: objects only (the real walls and doors are there), in the frame of the wall the user is facing.
+- iPhone and iPad: a USDZ file made on the device opens in Apple's viewer (Quick Look). It has a guide line to slide against the foot of the wall.
+- Android: WebXR in Chrome. The user marks two points on the floor along the wall (`src/domain/arPlacement.ts`), because phones find floors far better than plain walls.
+- Real objects do not hide virtual ones, and shadows are not drawn yet.
+
 **Where the build differs from this plan**
 
 - **Linter:** oxlint (the Vite template default) instead of ESLint.

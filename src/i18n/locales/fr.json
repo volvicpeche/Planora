@@ -537,5 +537,37 @@
     "shared": "Plan partagé",
     "save": "Enregistrer une copie",
     "invalid": "Ce lien est incomplet ou endommagé. Demandez qu’on vous le renvoie."
+  },
+  "ar": {
+    "action": "Voir chez moi",
+    "title": "Voir chez moi",
+    "start": "Commencer",
+    "wall": "Je suis face au",
+    "onPhone": "Scannez ce code avec votre téléphone, puis touchez « Voir chez moi ». Sur iPhone ou iPad, utilisez Safari. Sur Android, utilisez Chrome avec un téléphone compatible avec les services RA de Google.",
+    "note": "Fonctionne mieux avec une bonne lumière. Vos vrais meubles ne cachent pas les objets du plan.",
+    "error": "La réalité augmentée n’a pas pu démarrer. Autorisez la caméra et réessayez.",
+    "ios": {
+      "floor": "Visez le sol près de votre mur et bougez lentement le téléphone.",
+      "slide": "Faites glisser le plan jusqu’à ce que la ligne orange touche le pied du mur.",
+      "turn": "Tournez-le avec deux doigts pour l’aligner. Les dimensions sont réelles : il ne peut pas être agrandi."
+    },
+    "android": {
+      "left": "Visez le sol, à l’extrémité gauche du mur, et touchez « Placer le point ».",
+      "right": "Visez le pied du mur plus à droite, le plus loin possible, et placez le second point.",
+      "adjust": "Vos meubles apparaissent en taille réelle. Ajustez-les avec les flèches si besoin."
+    },
+    "searching": "Visez le sol et bougez lentement le téléphone",
+    "markLeft": "Visez l’extrémité gauche du mur, au sol",
+    "markRight": "Visez maintenant plus à droite, le long du pied du mur",
+    "mark": "Placer le point",
+    "distance": "{{distance}} depuis le premier point (mur du plan : {{width}})",
+    "placed": "Et voilà ! Déplacez-vous autour, et ajustez si besoin.",
+    "restart": "Recommencer",
+    "moveLeft": "Vers la gauche",
+    "moveRight": "Vers la droite",
+    "moveBack": "Vers le mur",
+    "moveForward": "Éloigner du mur",
+    "turnLeft": "Tourner à gauche",
+    "turnRight": "Tourner à droite"
   }
 }

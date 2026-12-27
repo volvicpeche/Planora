@@ -537,5 +537,37 @@
     "shared": "Shared plan",
     "save": "Save a copy",
     "invalid": "This link is incomplete or damaged. Ask for it to be sent again."
+  },
+  "ar": {
+    "action": "See it in my room",
+    "title": "See it in my room",
+    "start": "Start",
+    "wall": "I am facing",
+    "onPhone": "Scan this code with your phone, then tap “See it in my room” there. On an iPhone or iPad, use Safari. On Android, use Chrome on a phone that supports Google’s AR services.",
+    "note": "Works best in good light. Furniture that is really there does not hide the plan’s objects.",
+    "error": "Augmented reality could not start. Allow the camera and try again.",
+    "ios": {
+      "floor": "Point the phone at the floor near your wall and move it slowly.",
+      "slide": "Drag the plan until the orange line touches the foot of the wall.",
+      "turn": "Turn it with two fingers to line it up. Sizes are real, so it cannot be resized."
+    },
+    "android": {
+      "left": "Aim at the floor, at the left end of the wall, and tap “Set the point”.",
+      "right": "Aim at the foot of the wall further right, as far as you can, and set the second point.",
+      "adjust": "Your furniture appears at real size. Adjust it with the arrows if needed."
+    },
+    "searching": "Point at the floor and move the phone slowly",
+    "markLeft": "Aim at the left end of the wall, on the floor",
+    "markRight": "Now aim further right, along the foot of the wall",
+    "mark": "Set the point",
+    "distance": "{{distance}} from the first point (wall in the plan: {{width}})",
+    "placed": "There it is! Walk around, and adjust if needed.",
+    "restart": "Place again",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "moveBack": "Towards the wall",
+    "moveForward": "Away from the wall",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right"
   }
 }

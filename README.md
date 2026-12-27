@@ -15,6 +15,7 @@ Everything runs in the browser. Plans are saved locally (IndexedDB) and can be e
 - Units: cm, m or inches
 - Cut list for the plan's cabinets (boards, hardware) and shopping list for the rest, as CSV or printed
 - Share a plan by link or QR code: it opens in 3D on any device, without account or server
+- Augmented reality: see the plan's furniture at real size against your own wall (iPhone, iPad, and Android with Chrome)
 - Backup of all plans and "My objects" in one file; restoring it never overwrites a plan
 - Import of files saved by the original prototype (`legacy/Original.html`)
 

@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Object3D } from 'three'
 import { buildScene, type Scene3D } from '../../../domain/scene3d'
+import { ArButton } from '../../ar/ArButton'
 import { useEditorStore } from '../../../state/editorStore'
 import { CAMERA_FOV, SCENE_SCALE } from './camera'
 import { CameraRig } from './CameraRig'
@@ -60,6 +61,7 @@ export default function View3D() {
         </group>
         <CameraRig scene={scene} />
       </Canvas>
+      <ArButton project={project} scene={scene} />
       <View3DToolbar
         walls={project.room ? project.walls.length : 0}
         wallMode={wallMode}
