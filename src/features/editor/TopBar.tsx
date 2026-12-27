@@ -52,10 +52,12 @@ export function TopBar() {
   const { settings } = project
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-2 sm:px-3">
+    // Two rows when one is too short: a page wider than the screen would also push dialogs
+    // out of sight on phones.
+    <header className="flex shrink-0 flex-wrap items-center gap-x-2 border-b border-slate-200 bg-white px-2 sm:px-3 xl:h-12 xl:flex-nowrap">
       <Link
         to="/"
-        className="flex items-center gap-1 rounded-lg p-1 text-slate-600 hover:bg-slate-100"
+        className="flex shrink-0 items-center gap-1 rounded-lg p-1 text-slate-600 hover:bg-slate-100"
         title={t('editor.backToProjects')}
       >
         <ChevronLeft size={18} />
@@ -64,62 +66,72 @@ export function TopBar() {
       <ProjectName name={project.name} />
       <SaveIndicator status={saveStatus} />
 
-      <div className="mx-auto flex items-center gap-0.5">
-        <ViewSwitch />
-        <span className="mx-1.5 h-5 w-px bg-slate-200" />
-        <IconButton label={t('editor.undo')} shortcut="Ctrl+Z" disabled={!undoable} onClick={undo}>
-          <Undo2 size={17} />
-        </IconButton>
-        <IconButton
-          label={t('editor.redo')}
-          shortcut="Ctrl+Shift+Z"
-          disabled={!redoable}
-          onClick={redo}
-        >
-          <Redo2 size={17} />
-        </IconButton>
-        <span className="mx-1.5 h-5 w-px bg-slate-200" />
-        <IconButton
-          label={t('editor.zoomOut')}
-          shortcut="−"
-          onClick={() => zoomActive(1 / ZOOM_STEP)}
-        >
-          <ZoomOut size={17} />
-        </IconButton>
-        {zoom !== null && (
-          <span className="w-12 text-center text-xs tabular-nums text-slate-600" aria-live="polite">
-            {Math.round(zoom * 100)}%
-          </span>
-        )}
-        <IconButton label={t('editor.zoomIn')} shortcut="+" onClick={() => zoomActive(ZOOM_STEP)}>
-          <ZoomIn size={17} />
-        </IconButton>
-        <IconButton label={t('editor.fit')} shortcut="0" onClick={fitActive}>
-          <Maximize size={16} />
-        </IconButton>
-        {!is3d && (
-          <>
-            <span className="mx-1.5 h-5 w-px bg-slate-200" />
-            <IconButton
-              label={t('editor.showDimensions')}
-              active={settings.showDimensions}
-              onClick={() => updateSettings({ showDimensions: !settings.showDimensions })}
+      <div className="order-last flex h-11 min-w-0 basis-full items-center overflow-x-auto xl:order-none xl:mx-auto xl:h-auto xl:shrink-0 xl:basis-auto xl:overflow-visible">
+        <div className="mx-auto flex shrink-0 items-center gap-0.5">
+          <ViewSwitch />
+          <span className="mx-1 h-5 w-px bg-slate-200 sm:mx-1.5" />
+          <IconButton
+            label={t('editor.undo')}
+            shortcut="Ctrl+Z"
+            disabled={!undoable}
+            onClick={undo}
+          >
+            <Undo2 size={17} />
+          </IconButton>
+          <IconButton
+            label={t('editor.redo')}
+            shortcut="Ctrl+Shift+Z"
+            disabled={!redoable}
+            onClick={redo}
+          >
+            <Redo2 size={17} />
+          </IconButton>
+          <span className="mx-1 h-5 w-px bg-slate-200 sm:mx-1.5" />
+          <IconButton
+            label={t('editor.zoomOut')}
+            shortcut="−"
+            onClick={() => zoomActive(1 / ZOOM_STEP)}
+          >
+            <ZoomOut size={17} />
+          </IconButton>
+          {zoom !== null && (
+            <span
+              className="hidden w-12 text-center text-xs tabular-nums text-slate-600 sm:inline"
+              aria-live="polite"
             >
-              <Ruler size={17} />
-            </IconButton>
-            <IconButton
-              label={t('editor.snap')}
-              shortcut="Alt"
-              active={settings.snap}
-              onClick={() => updateSettings({ snap: !settings.snap })}
-            >
-              <Grid2x2Check size={17} />
-            </IconButton>
-          </>
-        )}
+              {Math.round(zoom * 100)}%
+            </span>
+          )}
+          <IconButton label={t('editor.zoomIn')} shortcut="+" onClick={() => zoomActive(ZOOM_STEP)}>
+            <ZoomIn size={17} />
+          </IconButton>
+          <IconButton label={t('editor.fit')} shortcut="0" onClick={fitActive}>
+            <Maximize size={16} />
+          </IconButton>
+          {!is3d && (
+            <>
+              <span className="mx-1 h-5 w-px bg-slate-200 sm:mx-1.5" />
+              <IconButton
+                label={t('editor.showDimensions')}
+                active={settings.showDimensions}
+                onClick={() => updateSettings({ showDimensions: !settings.showDimensions })}
+              >
+                <Ruler size={17} />
+              </IconButton>
+              <IconButton
+                label={t('editor.snap')}
+                shortcut="Alt"
+                active={settings.snap}
+                onClick={() => updateSettings({ snap: !settings.snap })}
+              >
+                <Grid2x2Check size={17} />
+              </IconButton>
+            </>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex h-12 shrink-0 items-center gap-2">
         <Button
           size="sm"
           icon={<Share2 size={15} />}
@@ -230,7 +242,7 @@ function ProjectName({ name }: { name: string }) {
           e.currentTarget.blur()
         }
       }}
-      className="w-40 truncate rounded-md border border-transparent px-2 py-1 text-sm font-semibold text-slate-900 hover:border-slate-200 focus:border-slate-300 sm:w-56"
+      className="w-0 min-w-0 flex-1 truncate rounded-md border border-transparent px-2 py-1 text-sm font-semibold text-slate-900 hover:border-slate-200 focus:border-slate-300 xl:w-56 xl:flex-initial"
     />
   )
 }
@@ -240,7 +252,8 @@ function SaveIndicator({ status }: { status: string }) {
   if (status === 'error' || status === 'conflict') {
     return (
       <span className="flex items-center gap-1 text-xs text-rose-700" role="status">
-        <CloudAlert size={15} /> {t('editor.saveError')}
+        <CloudAlert size={15} className="shrink-0" />
+        <span className="sr-only sm:not-sr-only">{t('editor.saveError')}</span>
       </span>
     )
   }
@@ -253,7 +266,7 @@ function SaveIndicator({ status }: { status: string }) {
     >
       <CloudCheck size={15} className="shrink-0" />
       {/* Only the icon when the bar is short of space. */}
-      <span className="sr-only whitespace-nowrap xl:not-sr-only">{text}</span>
+      <span className="sr-only whitespace-nowrap 2xl:not-sr-only">{text}</span>
     </span>
   )
 }
