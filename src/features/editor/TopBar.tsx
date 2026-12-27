@@ -9,11 +9,12 @@ import {
   Square,
   Redo2,
   Ruler,
+  Share2,
   Undo2,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { renameProject, updateSettings } from '../../state/commands'
@@ -28,11 +29,15 @@ import {
 } from '../../state/editorStore'
 import { wallLetter } from '../../domain/room'
 import { cn } from '../../ui/cn'
-import { IconButton } from '../../ui/Button'
+import { Button, IconButton } from '../../ui/Button'
 import { LanguageSwitch } from '../../ui/LanguageSwitch'
 import { Logo } from '../projects/ProjectsPage'
 import { ExportMenu } from './ExportMenu'
 import { fitActive, useActiveZoom, zoomActive, ZOOM_STEP } from './viewControls'
+
+const ShareDialog = lazy(() =>
+  import('../share/ShareDialog').then((m) => ({ default: m.ShareDialog })),
+)
 
 export function TopBar() {
   const { t } = useTranslation()
@@ -41,6 +46,7 @@ export function TopBar() {
   const redoable = useEditorStore(canRedo)
   const saveStatus = useEditorStore((s) => s.saveStatus)
   const zoom = useActiveZoom()
+  const [sharing, setSharing] = useState(false)
   const is3d = useEditorStore((s) => s.view === '3d')
   if (!project) return null
   const { settings } = project
@@ -114,9 +120,23 @@ export function TopBar() {
       </div>
 
       <div className="flex items-center gap-2">
+        <Button
+          size="sm"
+          icon={<Share2 size={15} />}
+          aria-label={t('share.action')}
+          title={t('share.title')}
+          onClick={() => setSharing(true)}
+        >
+          <span className="hidden sm:inline">{t('share.action')}</span>
+        </Button>
         <ExportMenu />
         <LanguageSwitch />
       </div>
+      {sharing && (
+        <Suspense fallback={null}>
+          <ShareDialog project={project} onClose={() => setSharing(false)} />
+        </Suspense>
+      )}
     </header>
   )
 }
@@ -224,9 +244,16 @@ function SaveIndicator({ status }: { status: string }) {
       </span>
     )
   }
+  const text = status === 'saving' ? t('editor.saving') : t('editor.saved')
   return (
-    <span className="hidden items-center gap-1 text-xs text-slate-400 md:flex" role="status">
-      <CloudCheck size={15} /> {status === 'saving' ? t('editor.saving') : t('editor.saved')}
+    <span
+      className="hidden shrink-0 items-center gap-1 text-xs text-slate-400 md:flex"
+      role="status"
+      title={text}
+    >
+      <CloudCheck size={15} className="shrink-0" />
+      {/* Only the icon when the bar is short of space. */}
+      <span className="sr-only whitespace-nowrap xl:not-sr-only">{text}</span>
     </span>
   )
 }

@@ -16,6 +16,9 @@ const EditorPage = lazy(() =>
 const ProjectsPage = lazy(() =>
   import('../features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
 )
+const SharedPlanPage = lazy(() =>
+  import('../features/share/SharedPlanPage').then((m) => ({ default: m.SharedPlanPage })),
+)
 
 /** The app may be served from a sub-folder, e.g. /Planora/ on GitHub Pages. */
 const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
@@ -37,6 +40,7 @@ export function App({ repositories }: { repositories?: Repositories }) {
           <Routes>
             <Route path="/" element={<ProjectsPage />} />
             <Route path="/p/:projectId" element={<EditorPage />} />
+            <Route path="/view" element={<SharedPlanPage />} />
             <Route path="*" element={<ProjectsPage />} />
           </Routes>
         </Suspense>

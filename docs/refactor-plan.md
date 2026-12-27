@@ -63,6 +63,12 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 - Board and back thickness are a preference of the browser, not of the plan, so the stored format is unchanged. The drawings always use 18 mm.
 - Cabinets that are unticked count as bought. Openings and fixtures start unticked.
 
+**Share by link (`feat/share-link`)**
+
+- The whole plan is compressed into the part of the address after `#`, which is never sent to a server. `src/domain/share.ts` drops ids, dates and defaults to keep it short; the version of the stored format is kept, so old links are migrated like files.
+- `/view/` shows the plan in 3D and stores nothing until the visitor saves a copy. Data from a link is limited in size and validated.
+- A QR code is shown while the link is short enough to be read by a phone. This is how a plan reaches the phone for augmented reality, the next step.
+
 **Where the build differs from this plan**
 
 - **Linter:** oxlint (the Vite template default) instead of ESLint.
