@@ -1,7 +1,7 @@
 import type { Furniture } from '../../../../domain/furniture'
 import { BOARD, furnitureLayout } from '../../../../domain/furniture'
 import type { Rect } from '../../../../domain/geometry'
-import { shade } from '../colors'
+import { luminance, shade } from '../colors'
 import type { ScreenRect } from './ItemFront'
 
 interface Props {
@@ -10,12 +10,14 @@ interface Props {
   w: number
   h: number
   color: string
+  /** Colour of the doors and drawers. */
+  frontColor: string
   rect: ScreenRect
   scale: number
 }
 
 /** Cabinet front: body, base, open or closed columns, shelves, drawers and handles. */
-export function FurnitureFront({ furniture, w, h, color, rect, scale }: Props) {
+export function FurnitureFront({ furniture, w, h, color, frontColor, rect, scale }: Props) {
   const layout = furnitureLayout(furniture, w, h)
   // Local cm (y up from the item's bottom) to screen.
   const toScreen = (r: Rect) => ({
@@ -27,10 +29,12 @@ export function FurnitureFront({ furniture, w, h, color, rect, scale }: Props) {
   const screenY = (y: number) => rect.y + rect.h - y * scale
 
   const edge = shade(color, -0.55)
-  const front = shade(color, 0.08)
+  const front = shade(frontColor, 0.08)
+  const frontLine = shade(frontColor, -0.35)
   const recess = shade(color, -0.14)
   const line = shade(color, -0.35)
-  const handleColor = shade(color, -0.65)
+  // Handles stand out on dark fronts too.
+  const handleColor = shade(frontColor, luminance(frontColor) < 0.08 ? 0.55 : -0.65)
   const detailed = rect.w > 24 && rect.h > 16
   const boardPx = Math.max(1, BOARD * scale)
 
@@ -74,7 +78,7 @@ export function FurnitureFront({ furniture, w, h, color, rect, scale }: Props) {
                 const d = toScreen(door.rect)
                 return (
                   <g key={di}>
-                    <rect {...d} rx={0.8} fill={front} stroke={line} strokeWidth={1} />
+                    <rect {...d} rx={0.8} fill={front} stroke={frontLine} strokeWidth={1} />
                     {layout.shelves.map((y) => (
                       <line
                         key={y}
@@ -82,7 +86,7 @@ export function FurnitureFront({ furniture, w, h, color, rect, scale }: Props) {
                         x2={d.x + d.width - 2}
                         y1={screenY(y)}
                         y2={screenY(y)}
-                        stroke={line}
+                        stroke={frontLine}
                         strokeWidth={1}
                         strokeDasharray="3 3"
                         strokeOpacity={0.45}
@@ -113,7 +117,7 @@ export function FurnitureFront({ furniture, w, h, color, rect, scale }: Props) {
           const d = toScreen(dr)
           return (
             <g key={`dr-${i}`}>
-              <rect {...d} rx={0.8} fill={front} stroke={line} strokeWidth={1} />
+              <rect {...d} rx={0.8} fill={front} stroke={frontLine} strokeWidth={1} />
               <Handle
                 style={furniture.handle}
                 x={d.x + d.width / 2}

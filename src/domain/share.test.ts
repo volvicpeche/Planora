@@ -25,6 +25,7 @@ function room(): Project {
   project.walls[0]!.finish = { color: '#b06a4e', material: 'brick' }
   project.walls[1]!.finish = { color: '#112233' }
   slats.material = 'wood'
+  project.walls[1]!.items[1]!.front = { color: '#c9935d', material: 'wood' }
   project.room!.items[0]!.material = 'fabric'
   project.room!.partitions[0]!.material = 'concrete'
   return project

@@ -128,6 +128,7 @@ describe('wall objects', () => {
       (p) => p.type === 'box' && p.tone === 'base' && extent(p).max.z === size.z / 2,
     )
     expect(fronts).toHaveLength(doors + furniture.drawers.count)
+    expect(parts.filter((p) => p.type === 'box' && p.front)).toEqual(fronts)
     const handles = count(parts, (p) => p.tone === 'metal' && extent(p).min.z >= size.z / 2 - 0.01)
     expect(handles).toBe(furniture.handle === 'none' ? 0 : doors + furniture.drawers.count)
 

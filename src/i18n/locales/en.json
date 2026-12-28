@@ -635,5 +635,11 @@
     "terracottaTiles": "Terracotta tiles",
     "beigeCarpet": "Beige carpet",
     "greyCarpet": "Grey carpet"
+  },
+  "fronts": {
+    "label": "Part to change",
+    "body": "Body",
+    "front": "Doors and drawers",
+    "same": "Same as the body"
   }
 }

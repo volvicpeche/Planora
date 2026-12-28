@@ -107,6 +107,17 @@ describe('boardRows', () => {
     expect(rows.filter((r) => r.color === null)).toHaveLength(1)
   })
 
+  it('cuts doors and drawer fronts in their own finish', () => {
+    const cabinet = { ...bookcase, furniture: furniturePreset('sideboard', bookcase.h) }
+    const rows = boardRows([{ ...cabinet, front: { color: '#C9935D', material: 'wood' } }], boards)
+    const oak = rows.filter((r) => r.material === 'wood' && r.color === '#c9935d')
+    const roles = new Set(oak.flatMap((r) => r.uses.map((u) => u.role)))
+    expect([...roles].every((role) => role === 'door' || role === 'drawerFront')).toBe(true)
+    expect(roles.size).toBeGreaterThan(0)
+    const others = rows.filter((r) => !oak.includes(r)).flatMap((r) => r.uses.map((u) => u.role))
+    expect(others).not.toContain('door')
+  })
+
   it('adds up the surface and spots boards larger than a sheet', () => {
     const areas = boardAreas(boardRows([bookcase], boards))
     expect(areas.map((a) => a.thickness)).toEqual([18, 5])

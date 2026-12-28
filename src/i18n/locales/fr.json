@@ -635,5 +635,11 @@
     "terracottaTiles": "Tomettes terracotta",
     "beigeCarpet": "Moquette beige",
     "greyCarpet": "Moquette grise"
+  },
+  "fronts": {
+    "label": "Partie à modifier",
+    "body": "Caisson",
+    "front": "Portes et tiroirs",
+    "same": "Comme le caisson"
   }
 }

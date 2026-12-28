@@ -240,6 +240,15 @@ export function furniturePreset(preset: FurniturePreset, h: number): Furniture {
   }
 }
 
+/** Whether a cabinet has doors or drawers, which can have their own finish. */
+export function hasFronts(item: { furniture?: Furniture | undefined }): boolean {
+  const { furniture } = item
+  return (
+    furniture !== undefined &&
+    (furniture.drawers.count > 0 || furniture.columns.some((c) => c.doors > 0))
+  )
+}
+
 /** Only box-shaped furniture and fixtures (cabinets, electrical panel) get a configurable front. */
 export function canConfigureFront(item: { shape: ItemShape; kind: ItemKind }): boolean {
   return item.shape === 'box' && (item.kind === 'furniture' || item.kind === 'fixture')

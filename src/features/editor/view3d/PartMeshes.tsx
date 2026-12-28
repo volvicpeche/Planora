@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Matrix4, type BufferGeometry, type InstancedMesh } from 'three'
 import type { Material } from '../../../domain/materials'
-import type { BoxSolid, Part } from '../../../domain/scene3d'
+import { partFinish, type BoxSolid, type Part } from '../../../domain/scene3d'
 import type { Tone } from '../../../domain/parts3d'
 import { EDGE_COLOR, FADED_EDGE_COLOR, toneLook } from './materials'
 import { partGeometry } from './partGeometry'
@@ -74,7 +74,7 @@ function hasEdges(part: Part): boolean {
 }
 
 function PartMesh({ part, solid, faded }: { part: Part; solid: BoxSolid; faded: boolean }) {
-  const { color, material: pattern } = solid
+  const { color, material: pattern } = partFinish(part, solid)
   const geometry = usePartGeometry(part, pattern)
   const glass = part.tone === 'glass'
   const material = (

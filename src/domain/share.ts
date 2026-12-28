@@ -52,6 +52,7 @@ const SHORT_KEYS: Readonly<Record<string, string>> = {
   material: 'm',
   finish: 'i',
   floor: 'f',
+  front: 'j',
 }
 const LONG_KEYS = Object.fromEntries(Object.entries(SHORT_KEYS).map(([k, v]) => [v, k]))
 

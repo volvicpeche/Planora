@@ -11,6 +11,7 @@
  */
 import { cornerSofaLayout } from './floorShape'
 import { BOARD, furnitureLayout, type Furniture } from './furniture'
+import type { Rect } from './geometry'
 import type { FloorShape, ItemShape } from './schema'
 
 export interface Vec3 {
@@ -40,7 +41,15 @@ export interface Repeat {
 }
 
 export type Part =
-  | { type: 'box'; center: Vec3; size: Vec3; tone: Tone; repeat?: Repeat }
+  | {
+      type: 'box'
+      center: Vec3
+      size: Vec3
+      tone: Tone
+      repeat?: Repeat
+      /** Door or drawer front, which can have its own finish. */
+      front?: boolean
+    }
   | {
       type: 'cylinder'
       center: Vec3
@@ -60,9 +69,15 @@ export type Part =
 
 type Bounds = [number, number]
 
-function box(x: Bounds, y: Bounds, z: Bounds, tone: Tone, repeat?: Repeat): Part {
-  const part: Part = {
-    type: 'box',
+function box(
+  x: Bounds,
+  y: Bounds,
+  z: Bounds,
+  tone: Tone,
+  repeat?: Repeat,
+): Extract<Part, { type: 'box' }> {
+  const part = {
+    type: 'box' as const,
     center: { x: (x[0] + x[1]) / 2, y: (y[0] + y[1]) / 2, z: (z[0] + z[1]) / 2 },
     size: { x: x[1] - x[0], y: y[1] - y[0], z: z[1] - z[0] },
     tone,
@@ -391,6 +406,10 @@ function cabinet(f: Furniture, w: number, h: number, d: number): Part[] {
   const front = Math.min(BOARD, d / 4)
   const back = d - front
   const { body } = L
+  const frontPanel = (r: Rect): Part => ({
+    ...box([r.x, r.x + r.w], [r.y, r.y + r.h], [back, d], 'base'),
+    front: true,
+  })
   const parts: Part[] = [
     // Sides, top, bottom and back panel.
     box([0, BOARD], [body.y, body.y + body.h], [0, back], 'base'),
@@ -428,7 +447,7 @@ function cabinet(f: Furniture, w: number, h: number, d: number): Part[] {
     }
     for (const door of col.doors) {
       const dr = door.rect
-      parts.push(box([dr.x, dr.x + dr.w], [dr.y, dr.y + dr.h], [back, d], 'base'))
+      parts.push(frontPanel(dr))
       // Handle on the side opposite the hinges, at mid-height.
       const hx = door.hinge === 'left' ? dr.x + dr.w - 3 : dr.x + 3
       parts.push(...handle(f.handle, hx, dr.y + dr.h / 2, d, 'vertical', dr.h))
@@ -436,7 +455,7 @@ function cabinet(f: Furniture, w: number, h: number, d: number): Part[] {
   })
 
   for (const dr of L.drawers) {
-    parts.push(box([dr.x, dr.x + dr.w], [dr.y, dr.y + dr.h], [back, d], 'base'))
+    parts.push(frontPanel(dr))
     parts.push(...handle(f.handle, dr.x + dr.w / 2, dr.y + dr.h / 2, d, 'horizontal', dr.w))
   }
   return parts

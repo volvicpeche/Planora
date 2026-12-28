@@ -8,8 +8,9 @@ import { FinishSchema, MaterialSchema } from './materials'
  * v3: optional `room` (outline generator and objects standing on the floor).
  * v4: `room.partitions` (free-standing partition walls and low walls).
  * v5: optional `material` on objects and partitions, `finish` on walls and `floor` on projects.
+ * v6: optional `front` finish on cabinets.
  */
-export const SCHEMA_VERSION = 5
+export const SCHEMA_VERSION = 6
 
 export const LIMITS = {
   wallWidth: { min: 50, max: 5000 },
@@ -89,6 +90,8 @@ export const ItemSchema = z.object({
   parentId: z.string().max(100).optional(),
   /** Detailed front for cabinets (added in format 2). */
   furniture: FurnitureSchema.optional(),
+  /** Finish of a cabinet's doors and drawers; absent: same as its body (added in format 6). */
+  front: FinishSchema.optional(),
 })
 
 export const WallSchema = z.object({

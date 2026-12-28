@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { FurnitureSchema } from '../domain/furniture'
 import { newId } from '../domain/ids'
-import { MaterialSchema } from '../domain/materials'
+import { FinishSchema, MaterialSchema } from '../domain/materials'
 import { ITEM_KINDS, ITEM_SHAPES, LIMITS, type Item } from '../domain/schema'
 import type { CatalogEntry } from './builtin'
 
@@ -27,6 +27,7 @@ export const CustomCatalogEntrySchema = z.object({
   collides: z.boolean(),
   fullHeight: z.boolean().optional(),
   furniture: FurnitureSchema.optional(),
+  front: FinishSchema.optional(),
   createdAt: z.string(),
 })
 
@@ -44,6 +45,7 @@ export function customEntryFromItem(item: Item, now = new Date()): CustomCatalog
     ...(item.material ? { material: item.material } : {}),
     collides: item.collides,
     ...(item.furniture ? { furniture: structuredClone(item.furniture) } : {}),
+    ...(item.front ? { front: { ...item.front } } : {}),
     createdAt: now.toISOString(),
   }
 }

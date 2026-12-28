@@ -12,6 +12,7 @@ export type MigrateError =
  * v2 → v3: projects can describe a whole room (`room`, optional); older ones are single walls.
  * v3 → v4: rooms can have partition walls (`room.partitions`, empty by default).
  * v4 → v5: materials on objects, walls and the floor (all optional).
+ * v5 → v6: another finish for the doors and drawers of cabinets (`front`, optional).
  */
 export function migrateProjectData(
   raw: Record<string, unknown>,

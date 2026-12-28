@@ -1,7 +1,8 @@
 import { beforeEach, expect, it } from 'vitest'
 import { createProjectFromTemplate } from '../catalog/templates'
+import { furniturePreset } from '../domain/furniture'
 import { makeItem } from '../domain/testUtils'
-import { setFloorFinish, setSelectionFinish, setWallFinish } from './commands'
+import { setFloorFinish, setFrontFinish, setSelectionFinish, setWallFinish } from './commands'
 import { loadProject, select, undo, useEditorStore } from './editorStore'
 
 const project = () => useEditorStore.getState().project!
@@ -41,4 +42,18 @@ it('covers one wall, every wall and the floor', () => {
   expect(project().walls.some((w) => 'finish' in w)).toBe(false)
   setFloorFinish(oak)
   expect(project().floor).toEqual(oak)
+})
+
+it('gives the doors of the selected cabinets their own finish', () => {
+  const plan = structuredClone(project())
+  const furniture = furniturePreset('wardrobe', 200)
+  plan.walls[0]!.items = [makeItem({ id: 'c', furniture }), makeItem({ id: 'plain' })]
+  loadProject(plan)
+  select(['c', 'plain'])
+  setFrontFinish(oak)
+  const [cabinet, plain] = project().walls[0]!.items
+  expect(cabinet).toMatchObject({ color: '#cccccc', front: oak })
+  expect(plain).not.toHaveProperty('front')
+  setFrontFinish(null)
+  expect(project().walls[0]!.items[0]).not.toHaveProperty('front')
 })
