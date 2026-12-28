@@ -93,7 +93,7 @@ export function RoomPlan({
   return (
     <g>
       {/* Floor and walls */}
-      <polygon points={pts(inner)} fill={FLOOR} />
+      <polygon points={pts(inner)} fill={project.floor?.color ?? FLOOR} />
       <path
         d={`M${pts(outer)}Z M${pts(inner)}Z`}
         fillRule="evenodd"

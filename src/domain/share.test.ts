@@ -21,6 +21,12 @@ function room(): Project {
   )
   const line = { x1: 0, y1: 0, x2: 100, y2: 0, thickness: 10, height: 250, color: '#ffffff' }
   project.room!.partitions.push({ id: 'p', name: 'Low wall', ...line, locked: false })
+  project.floor = { color: '#dcbf95', material: 'parquet' }
+  project.walls[0]!.finish = { color: '#b06a4e', material: 'brick' }
+  project.walls[1]!.finish = { color: '#112233' }
+  slats.material = 'wood'
+  project.room!.items[0]!.material = 'fabric'
+  project.room!.partitions[0]!.material = 'concrete'
   return project
 }
 

@@ -16,6 +16,7 @@ import {
   type Axis,
   type Position,
 } from '../domain/layout'
+import { finishTargetOf, offersMaterial, type Finish } from '../domain/materials'
 import { LIMITS, type Item, type ProjectSettings, type Wall } from '../domain/schema'
 import {
   changeProject,
@@ -88,6 +89,46 @@ export function renameWall(name: string): void {
   })
 }
 
+/** Paints or covers walls; `null` brings back plain white. */
+export function setWallFinish(finish: Finish | null, walls: 'active' | 'all' = 'active'): void {
+  const activeId = getActiveWall()?.id
+  changeProject((p) => {
+    for (const wall of p.walls) {
+      if (walls === 'active' && wall.id !== activeId) continue
+      if (finish) wall.finish = { ...finish }
+      else delete wall.finish
+    }
+  })
+}
+
+export function setFloorFinish(finish: Finish | null): void {
+  changeProject((p) => {
+    if (finish) p.floor = { ...finish }
+    else delete p.floor
+  })
+}
+
+/** Gives a finish to the selected objects and partitions that offer this material. */
+export function setSelectionFinish(finish: Finish): void {
+  const ids = new Set(useEditorStore.getState().selection)
+  changeProject((p) => {
+    const objects = [...p.walls.flatMap((w) => w.items), ...(p.room?.items ?? [])]
+    const chosen = [
+      ...objects.filter(
+        (it) => ids.has(it.id) && offersMaterial(finishTargetOf(it.shape), finish.material),
+      ),
+      ...(p.room?.partitions ?? []).filter(
+        (it) => ids.has(it.id) && offersMaterial('wall', finish.material),
+      ),
+    ]
+    for (const it of chosen) {
+      it.color = finish.color
+      if (finish.material) it.material = finish.material
+      else delete it.material
+    }
+  })
+}
+
 function clampNumber(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
@@ -123,6 +164,7 @@ export function addFromCatalog(
     h,
     d: entry.d,
     color: entry.color,
+    ...(entry.material ? { material: entry.material } : {}),
     collides: entry.collides,
     locked: false,
     ...(entry.furniture ? { furniture: structuredClone(entry.furniture) } : {}),

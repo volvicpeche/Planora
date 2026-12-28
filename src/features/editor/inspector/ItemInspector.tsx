@@ -17,6 +17,7 @@ import { LIMITS, type Item, type Unit, type Wall } from '../../../domain/schema'
 import { customEntryFromItem } from '../../../catalog/custom'
 import { canConfigureFront } from '../../../domain/furniture'
 import { descendantIds, hostCandidates } from '../../../domain/attachments'
+import { finishTargetOf } from '../../../domain/materials'
 import { formatLength } from '../../../domain/units'
 import { useCatalogRepository } from '../../../persistence/repositoryContext'
 import { saveCustomEntry } from '../../../state/catalogStore'
@@ -29,6 +30,7 @@ import {
   reorderSelection,
   rotateSelection,
   setParent,
+  setSelectionFinish,
   setSelectionLocked,
   updateItem,
 } from '../../../state/commands'
@@ -36,12 +38,14 @@ import { Button, IconButton } from '../../../ui/Button'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
 import { Toggle } from '../../../ui/Toggle'
+import { FinishPicker } from '../../materials/FinishPicker'
 import { FurnitureSection } from './FurnitureSection'
 
 export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; unit: Unit }) {
   const { t, i18n } = useTranslation()
   const locked = item.locked
   const set = (patch: Partial<Item>) => updateItem(item.id, patch)
+  const target = finishTargetOf(item.shape)
   const others = wall.items.filter((o) => o.id !== item.id)
   const hosts = hostCandidates(wall.items, item)
   const attachedCount = descendantIds(wall.items, item.id).size
@@ -228,15 +232,12 @@ export function ItemInspector({ item, wall, unit }: { item: Item; wall: Wall; un
 
       <Section title={t('inspector.appearance')}>
         <div className="space-y-3">
-          <label className="flex items-center justify-between gap-3 text-sm text-slate-700">
-            {t('inspector.color')}
-            <input
-              type="color"
-              value={item.color}
-              onChange={(e) => set({ color: e.target.value })}
-              className="h-7 w-12 cursor-pointer rounded border border-slate-300 bg-white"
-            />
-          </label>
+          <FinishPicker
+            targets={target ? [target] : []}
+            value={item}
+            onPick={setSelectionFinish}
+            onColor={(color) => set({ color })}
+          />
           <Toggle
             label={t('inspector.collides')}
             description={t('inspector.collidesHint')}

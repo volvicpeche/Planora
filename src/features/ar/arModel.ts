@@ -6,20 +6,20 @@
 import {
   BoxGeometry,
   BufferGeometry,
-  CylinderGeometry,
   Float32BufferAttribute,
   Group,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  SphereGeometry,
   Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Part } from '../../domain/parts3d'
 import type { BoxSolid, Scene3D } from '../../domain/scene3d'
-import { toneLook } from '../editor/view3d/materials'
+import { toneLook, type MaterialLook } from '../editor/view3d/materials'
+import { partGeometry } from '../editor/view3d/partGeometry'
+import { patternTexture, patternTint } from '../editor/view3d/patternTexture'
 
 const METRES = 0.01
 
@@ -36,15 +36,6 @@ export interface ArModelOptions {
 
 export function hasArObjects(scene: Scene3D): boolean {
   return scene.solids.some((s) => s.type === 'box')
-}
-
-function partGeometry(part: Part): BufferGeometry {
-  if (part.type === 'box') return new BoxGeometry(part.size.x, part.size.y, part.size.z)
-  if (part.type === 'ellipsoid') {
-    return new SphereGeometry(1, 24, 16).scale(part.radii.x, part.radii.y, part.radii.z)
-  }
-  const g = new CylinderGeometry(part.radiusTop ?? part.radius, part.radius, part.height, 32)
-  return part.axis === 'z' ? g.rotateX(Math.PI / 2) : g
 }
 
 /** From the scene (cm) to the frame of a wall (m). */
@@ -67,12 +58,12 @@ function wallFrame(scene: Scene3D, options: ArModelOptions): Matrix4 {
 /** One mesh per colour and finish: hundreds of small parts would slow a phone down. */
 export function buildArModel(scene: Scene3D, options: ArModelOptions): Group {
   const frame = wallFrame(scene, options)
-  const batches = new Map<string, { look: ReturnType<typeof toneLook>; list: BufferGeometry[] }>()
-  const add = (geometry: BufferGeometry, matrix: Matrix4, look: ReturnType<typeof toneLook>) => {
+  const batches = new Map<string, { look: MaterialLook; list: BufferGeometry[] }>()
+  const add = (geometry: BufferGeometry, matrix: Matrix4, look: MaterialLook) => {
     const key = JSON.stringify(look)
     const batch = batches.get(key) ?? { look, list: [] }
     batches.set(key, batch)
-    geometry.deleteAttribute('uv')
+    if (!look.pattern) geometry.deleteAttribute('uv')
     batch.list.push(geometry.applyMatrix4(matrix))
   }
 
@@ -88,7 +79,8 @@ export function buildArModel(scene: Scene3D, options: ArModelOptions): Group {
       for (let i = 0; i < (repeat?.count ?? 1); i++) {
         const step = repeat?.step ?? { x: 0, y: 0, z: 0 }
         const at = new Matrix4().makeTranslation(x + step.x * i, y + step.y * i, z + step.z * i)
-        add(partGeometry(part), at.premultiply(place), toneLook(part.tone, solid.color))
+        const look = toneLook(part.tone, solid.color, solid.material)
+        add(partGeometry(part, look.pattern), at.premultiply(place), look)
       }
     }
   }
@@ -107,7 +99,8 @@ export function buildArModel(scene: Scene3D, options: ArModelOptions): Group {
     const geometry = mergeGeometries(list)
     for (const g of list) g.dispose()
     const material = new MeshStandardMaterial({
-      color: look.color,
+      color: patternTint(look.color, look.pattern),
+      map: look.pattern ? patternTexture(look.pattern) : null,
       roughness: look.roughness,
       metalness: look.metalness,
       transparent: look.opacity < 1,

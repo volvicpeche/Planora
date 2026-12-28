@@ -19,6 +19,7 @@ import {
   type WallSegment,
 } from './room'
 import { floorParts, openingParts, wallItemParts, type Part, type Vec3 } from './parts3d'
+import type { Finish, Material } from './materials'
 import type { Item, Project } from './schema'
 import { wallPieces } from './wallPieces'
 
@@ -41,6 +42,7 @@ export interface BoxSolid {
   size: Vec3
   rotationY: number
   color: string
+  material?: Material | undefined
   /** Detailed shape in the box's own frame (see parts3d.ts); absent: a plain box. */
   parts?: Part[]
 }
@@ -55,6 +57,7 @@ export interface PrismSolid {
   bottom: number
   top: number
   color: string
+  material?: Material | undefined
 }
 
 export type Solid = BoxSolid | PrismSolid
@@ -80,6 +83,7 @@ export interface SceneWall {
 export interface Scene3D {
   /** Floor outline on the plan. */
   floor: Point[]
+  floorFinish: Finish
   walls: SceneWall[]
   solids: Solid[]
   openings: SceneOpening[]
@@ -87,6 +91,7 @@ export interface Scene3D {
 }
 
 export const WALL_COLOR = '#f5f5f4'
+export const FLOOR_COLOR = '#e7e2da'
 /** Depth of the floor shown in front of a single wall (projects without a room). */
 export const WALL_ONLY_FLOOR_MARGIN = 100
 /** Smallest thickness given to flat objects (outlets, slats) so they stay visible. */
@@ -133,7 +138,8 @@ export function buildScene(project: Project): Scene3D {
         footprint: pieceFootprint(seg, piece.x, piece.x + piece.w, outerA, outerB),
         bottom: piece.y,
         top: piece.y + piece.h,
-        color: WALL_COLOR,
+        color: wall.finish?.color ?? WALL_COLOR,
+        material: wall.finish?.material,
       })
     })
 
@@ -165,6 +171,7 @@ export function buildScene(project: Project): Scene3D {
           size,
           rotationY: yawFromPlanRotation(item.rotation),
           color: item.color,
+          material: item.material,
         },
         floorParts(item.shape, size),
       ),
@@ -183,10 +190,12 @@ export function buildScene(project: Project): Scene3D {
       size: { x: length, y: p.height, z: p.thickness },
       rotationY: yawFromDir(dir),
       color: p.color,
+      material: p.material,
     })
   }
 
-  return { floor, walls, solids, openings, bounds: sceneBounds(floor, solids) }
+  const floorFinish = project.floor ?? { color: FLOOR_COLOR }
+  return { floor, floorFinish, walls, solids, openings, bounds: sceneBounds(floor, solids) }
 }
 
 function withParts(solid: BoxSolid, parts: Part[] | null): BoxSolid {
@@ -272,6 +281,7 @@ function wallItemBox(seg: WallSegment, wallId: string, item: Item): BoxSolid {
       size,
       rotationY: yawFromDir(seg.dir),
       color: item.color,
+      material: item.material,
     },
     wallItemParts(item, size),
   )
@@ -292,6 +302,7 @@ function openingFrame(seg: WallSegment, wallId: string, item: Item, top: number)
     size,
     rotationY: yawFromDir(seg.dir),
     color: item.color,
+    material: item.material,
     parts: openingParts(item.shape === 'door' ? 'door' : 'window', size, bottom > 0),
   }
 }

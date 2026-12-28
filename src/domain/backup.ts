@@ -55,6 +55,7 @@ export function planSignature(project: Project, name = project.name): string {
   return JSON.stringify({
     name,
     settings: project.settings,
+    floor: project.floor,
     walls: project.walls.map((wall) => {
       const index = new Map(wall.items.map((it, i) => [it.id, i]))
       return {

@@ -49,6 +49,9 @@ const SHORT_KEYS: Readonly<Record<string, string>> = {
   cutWidth: 'u',
   cutDepth: 'v',
   corner: 'q',
+  material: 'm',
+  finish: 'i',
+  floor: 'f',
 }
 const LONG_KEYS = Object.fromEntries(Object.entries(SHORT_KEYS).map(([k, v]) => [v, k]))
 
@@ -65,10 +68,11 @@ function renameKeys(value: unknown, names: Readonly<Record<string, string>>): un
 
 /** Smallest data that `readSharedPlan` turns back into the same plan. */
 export function sharedPlanData(project: Project): unknown {
-  const { schemaVersion, name, settings, walls, room } = project
+  const { schemaVersion, name, settings, walls, room, floor } = project
   const data = {
     schemaVersion,
     name,
+    floor,
     settings: { unit: settings.unit, showDimensions: settings.showDimensions },
     walls: walls.map((wall) => {
       const index = new Map(wall.items.map((it, i) => [it.id, i]))

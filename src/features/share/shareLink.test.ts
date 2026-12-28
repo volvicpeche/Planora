@@ -7,7 +7,7 @@ const example = createProjectFromTemplate({ name: 'Salon d’été — 客厅', 
 it('packs a plan into a short link text and back', async () => {
   const text = await packPlan(example)
   expect(text).toMatch(/^[\w-]+$/)
-  expect(text.length).toBeLessThan(900)
+  expect(text.length).toBeLessThan(1000)
   const back = (await unpackPlan(text))!
   expect(back.name).toBe(example.name)
   expect(back.walls[0]!.items).toHaveLength(example.walls[0]!.items.length)

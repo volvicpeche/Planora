@@ -1,36 +1,36 @@
 import { Edges } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import {
-  BoxGeometry,
-  CylinderGeometry,
-  Matrix4,
-  SphereGeometry,
-  type BufferGeometry,
-  type InstancedMesh,
-} from 'three'
+import { Matrix4, type BufferGeometry, type InstancedMesh } from 'three'
+import type { Material } from '../../../domain/materials'
 import type { BoxSolid, Part } from '../../../domain/scene3d'
 import type { Tone } from '../../../domain/parts3d'
 import { EDGE_COLOR, FADED_EDGE_COLOR, toneLook } from './materials'
+import { partGeometry } from './partGeometry'
+import { patternTexture, patternTint } from './patternTexture'
 
 /** Standard material for a tone; `faded` makes it see-through (walls in front of the camera). */
 export function ToneMaterial({
   tone,
   color,
+  material,
   faded = false,
 }: {
   tone: Tone
   color: string
+  material?: Material | undefined
   faded?: boolean
 }) {
-  const look = toneLook(tone, color)
+  const look = toneLook(tone, color, material)
+  const tint = useMemo(() => patternTint(look.color, look.pattern), [look.color, look.pattern])
   const opacity = faded ? Math.min(look.opacity, 0.12) : look.opacity
   const see = opacity < 1
   return (
-    // A new material when transparency changes: three.js compiles it differently.
+    // A new material when transparency or the pattern changes: three.js compiles it differently.
     <meshStandardMaterial
-      key={see ? 'see-through' : 'solid'}
-      color={look.color}
+      key={`${see ? 'see-through' : 'solid'} ${look.pattern ?? ''}`}
+      map={look.pattern ? patternTexture(look.pattern) : null}
+      color={tint}
       roughness={look.roughness}
       metalness={look.metalness}
       transparent={see}
@@ -50,41 +50,20 @@ export function DetailedSolid({ solid, faded = false }: { solid: BoxSolid; faded
       rotation={[0, solid.rotationY, 0]}
     >
       {(solid.parts ?? []).map((part, i) => (
-        <PartMesh key={i} part={part} color={solid.color} faded={faded} />
+        <PartMesh key={i} part={part} solid={solid} faded={faded} />
       ))}
     </group>
   )
 }
 
-/** Unit sphere shared by every ellipsoid (each one is scaled to its radii). */
-const SPHERE = new SphereGeometry(1, 24, 16)
-
-function usePartGeometry(part: Part): BufferGeometry {
-  const key =
-    part.type === 'box'
-      ? `b${part.size.x},${part.size.y},${part.size.z}`
-      : part.type === 'cylinder'
-        ? `c${part.radius},${part.radiusTop ?? part.radius},${part.height},${part.axis}`
-        : 'sphere'
-  // The key holds every size the geometry depends on.
+function usePartGeometry(part: Part, pattern: Material | undefined): BufferGeometry {
+  // Everything the geometry depends on; the place only matters to lay a pattern.
+  const { center, ...shape } = part
+  const key = JSON.stringify([shape, pattern, pattern && center])
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const geometry = useMemo(() => partGeometry(part), [key])
-  useEffect(
-    () => () => {
-      if (geometry !== SPHERE) geometry.dispose()
-    },
-    [geometry],
-  )
+  const geometry = useMemo(() => partGeometry(part, pattern), [key])
+  useEffect(() => () => geometry.dispose(), [geometry])
   return geometry
-}
-
-function partGeometry(part: Part): BufferGeometry {
-  if (part.type === 'box') return new BoxGeometry(part.size.x, part.size.y, part.size.z)
-  if (part.type === 'ellipsoid') return SPHERE
-  const g = new CylinderGeometry(part.radiusTop ?? part.radius, part.radius, part.height, 32)
-  // Cylinders are vertical; turn them to point out of the front.
-  if (part.axis === 'z') g.rotateX(Math.PI / 2)
-  return g
 }
 
 /** Outlines only on boxes big enough to read, as in the 2D drawings. */
@@ -94,10 +73,13 @@ function hasEdges(part: Part): boolean {
   return Math.min(x, y, z) >= 0.5 && Math.max(x, y, z) >= 5
 }
 
-function PartMesh({ part, color, faded }: { part: Part; color: string; faded: boolean }) {
-  const geometry = usePartGeometry(part)
+function PartMesh({ part, solid, faded }: { part: Part; solid: BoxSolid; faded: boolean }) {
+  const { color, material: pattern } = solid
+  const geometry = usePartGeometry(part, pattern)
   const glass = part.tone === 'glass'
-  const material = <ToneMaterial tone={part.tone} color={color} faded={faded && !glass} />
+  const material = (
+    <ToneMaterial tone={part.tone} color={color} material={pattern} faded={faded && !glass} />
+  )
   const shadow = !glass && !faded
   if (part.type !== 'ellipsoid' && part.repeat && part.repeat.count > 1) {
     return (
@@ -106,13 +88,10 @@ function PartMesh({ part, color, faded }: { part: Part; color: string; faded: bo
       </Repeated>
     )
   }
-  const scale: [number, number, number] =
-    part.type === 'ellipsoid' ? [part.radii.x, part.radii.y, part.radii.z] : [1, 1, 1]
   return (
     <mesh
       geometry={geometry}
       position={[part.center.x, part.center.y, part.center.z]}
-      scale={scale}
       castShadow={shadow}
       receiveShadow
     >
