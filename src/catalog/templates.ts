@@ -29,7 +29,8 @@ export function createProjectFromTemplate(options: NewProjectOptions): Project {
       ...(options.legacyLabels ? { labels: options.legacyLabels } : {}),
     })
     if (!res.ok) throw new Error('Invalid built-in template')
-    return options.translate ? localizeExample(res.project, options.translate) : res.project
+    const project = withMaterials(res.project)
+    return options.translate ? localizeExample(project, options.translate) : project
   }
   if (options.template === 'room') {
     const room = createRoom({
@@ -44,6 +45,20 @@ export function createProjectFromTemplate(options: NewProjectOptions): Project {
     name: options.name,
     wall: { width: options.width ?? 400, height: options.height ?? 250 },
   })
+}
+
+/** Shows off the materials in the example: a wooden slat wall on a parquet floor. */
+function withMaterials(project: Project): Project {
+  return {
+    ...project,
+    floor: { material: 'parquet', color: '#dcbf95' },
+    walls: project.walls.map((wall) => ({
+      ...wall,
+      items: wall.items.map((it) =>
+        it.shape === 'slats' ? { ...it, material: 'wood' as const } : it,
+      ),
+    })),
+  }
 }
 
 const SPEAKER_NAMES = ['templates.speakerLeft', 'templates.speakerCentre', 'templates.speakerRight']

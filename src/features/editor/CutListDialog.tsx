@@ -17,6 +17,7 @@ import {
   type BoardRow,
   type Boards,
 } from '../../domain/cutList'
+import { findPreset } from '../../domain/materials'
 import type { Project } from '../../domain/schema'
 import { readBoards, saveBoards } from '../../persistence/browserStorage'
 import { slugify } from '../../persistence/fileIO'
@@ -65,6 +66,11 @@ export function CutListDialog({ project, onClose }: { project: Project; onClose:
         }),
       )
       .join(' · ')
+  const colourOf = ({ color, material }: BoardRow) => {
+    if (!color) return ''
+    const preset = findPreset({ color, material })
+    return preset ? t(`finishes.${preset.id}`) : color
+  }
   const areas = boardAreas(cut)
     .map((a) =>
       t('cutList.area', { area: number.format(a.area), thickness: sizeWithUnit(a.thickness) }),
@@ -96,7 +102,7 @@ export function CutListDialog({ project, onClose }: { project: Project; onClose:
       size(r.length),
       size(r.width),
       size(r.thickness),
-      r.color ?? '',
+      colourOf(r),
       usesOf(r),
     ]),
     numeric: [0, 1, 2, 3],
@@ -260,6 +266,7 @@ export function CutListDialog({ project, onClose }: { project: Project; onClose:
                         <td className={CELL}>
                           {r.color && (
                             <span
+                              title={colourOf(r)}
                               className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm border border-slate-300"
                               style={{ background: r.color }}
                             />

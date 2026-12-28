@@ -34,7 +34,7 @@ Follow-up branches, stacked on phase 6:
 | `feat/room-generator`         | Rooms (rectangle or L) whose walls follow the outline; floor furniture on a plan |
 | `feat/room-doors-partitions`  | Doors and windows added from the plan; partition walls and low walls             |
 
-Project format is now **version 4** (`room`, optional, with `room.partitions`). Versions 1–3 are migrated on load.
+Project format is now **version 5** (`room`, optional, with `room.partitions`; optional materials). Versions 1–4 are migrated on load.
 
 **Rooms (`feat/room-generator`)**
 
@@ -76,6 +76,14 @@ Project format is now **version 4** (`room`, optional, with `room.partitions`). 
 - iPhone and iPad: a USDZ file made on the device opens in Apple's viewer (Quick Look). It has a guide line to slide against the foot of the wall.
 - Android: WebXR in Chrome. The user marks one point on the wall when the phone recognises it, or two along its foot (`src/domain/arPlacement.ts`), because phones often miss plain walls. A finger then slides the plan along the wall or up and down: furniture may hide the ends of the wall, and phones misjudge the floor by a few centimetres.
 - Soft contact shadows on the floor and the wall keep objects from seeming to float. Real objects do not hide virtual ones.
+
+**Materials (`feat/real-materials`)**
+
+- A material is a pattern drawn in the object's own colour: `material` next to `color` on objects and partitions, `finish` on walls, `floor` on the project. Drawings, labels and lists only read the colour, so they work without knowing materials.
+- `src/domain/materials.ts` lists the ready-made finishes and which objects they suit. `src/domain/patterns.ts` computes the patterns (seamless grey images at real size), so there are no pictures to download.
+- The 3D view and augmented reality lay patterns at real size, the grain along each board, and make the colour lighter by as much as the pattern darkens it.
+- Links use short keys for the new fields. A short key must not be the full name of another field (`h` is a height).
+- **Next:** lighting (sun through the windows, lamps at night).
 
 **Where the build differs from this plan**
 

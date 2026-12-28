@@ -119,6 +119,7 @@ export function addFloorItem(entry: FloorCatalogEntry, name: string, at?: Point)
     d: entry.d,
     h: entry.h,
     color: entry.color,
+    ...(entry.material ? { material: entry.material } : {}),
     collides: entry.collides,
     locked: false,
   }
@@ -207,6 +208,7 @@ export function addOpening(
     h: Math.min(entry.h, wall.height),
     d: entry.d,
     color: entry.color,
+    ...(entry.material ? { material: entry.material } : {}),
     collides: entry.collides,
     locked: false,
   }

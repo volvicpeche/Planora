@@ -10,6 +10,9 @@ import {
   updateFloorItem,
 } from '../../../state/roomCommands'
 import { useEditorStore } from '../../../state/editorStore'
+import { setSelectionFinish } from '../../../state/commands'
+import { FinishPicker } from '../../materials/FinishPicker'
+import { finishTargetOf } from '../../../domain/materials'
 import { Button, IconButton } from '../../../ui/Button'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
@@ -17,6 +20,7 @@ import { Section } from '../../../ui/Section'
 export function FloorItemInspector({ item, unit }: { item: FloorItem; unit: Unit }) {
   const { t } = useTranslation()
   const set = (patch: Partial<FloorItem>) => updateFloorItem(item.id, patch)
+  const target = finishTargetOf(item.shape)
   const locked = item.locked
 
   return (
@@ -109,15 +113,12 @@ export function FloorItemInspector({ item, unit }: { item: FloorItem; unit: Unit
       </Section>
 
       <Section title={t('inspector.appearance')}>
-        <label className="flex items-center justify-between text-sm text-slate-700">
-          {t('inspector.color')}
-          <input
-            type="color"
-            value={item.color}
-            onChange={(e) => set({ color: e.target.value })}
-            className="h-7 w-12 cursor-pointer rounded border border-slate-300 bg-white"
-          />
-        </label>
+        <FinishPicker
+          targets={target ? [target] : []}
+          value={item}
+          onPick={setSelectionFinish}
+          onColor={(color) => set({ color })}
+        />
         <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">
           <input
             type="checkbox"

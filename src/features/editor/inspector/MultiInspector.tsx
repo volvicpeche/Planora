@@ -13,20 +13,24 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { finishTargetOf } from '../../../domain/materials'
 import type { Item } from '../../../domain/schema'
 import {
   alignSelection,
   deleteSelection,
   distributeSelection,
   duplicateSelection,
+  setSelectionFinish,
   setSelectionLocked,
 } from '../../../state/commands'
 import { Button, IconButton } from '../../../ui/Button'
 import { Section } from '../../../ui/Section'
+import { FinishPicker } from '../../materials/FinishPicker'
 
 export function MultiInspector({ items }: { items: Item[] }) {
   const { t } = useTranslation()
   const allLocked = items.every((it) => it.locked)
+  const targets = items.map((it) => finishTargetOf(it.shape)).filter((x) => x !== null)
   return (
     <>
       <Section title={t('inspector.multiTitle', { count: items.length })}>
@@ -105,6 +109,11 @@ export function MultiInspector({ items }: { items: Item[] }) {
         </div>
         <p className="mt-2 text-[11px] text-slate-400">{t('inspector.alignHint')}</p>
       </Section>
+      {targets.length > 0 && (
+        <Section title={t('inspector.appearance')}>
+          <FinishPicker targets={targets} value={null} onPick={setSelectionFinish} />
+        </Section>
+      )}
       <Section title={t('inspector.actions')}>
         <div className="flex flex-wrap gap-1.5">
           <Button size="sm" icon={<Copy size={14} />} onClick={duplicateSelection}>

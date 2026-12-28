@@ -11,6 +11,8 @@ import {
   setPartitionLength,
   updatePartition,
 } from '../../../state/roomCommands'
+import { setSelectionFinish } from '../../../state/commands'
+import { FinishPicker } from '../../materials/FinishPicker'
 import { Button, IconButton } from '../../../ui/Button'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
@@ -121,15 +123,12 @@ export function PartitionInspector({
       </Section>
 
       <Section title={t('inspector.appearance')}>
-        <label className="flex items-center justify-between text-sm text-slate-700">
-          {t('inspector.color')}
-          <input
-            type="color"
-            value={part.color}
-            onChange={(e) => set({ color: e.target.value })}
-            className="h-7 w-12 cursor-pointer rounded border border-slate-300 bg-white"
-          />
-        </label>
+        <FinishPicker
+          targets={['wall']}
+          value={part}
+          onPick={setSelectionFinish}
+          onColor={(color) => set({ color })}
+        />
       </Section>
 
       <Section title={t('inspector.actions')}>

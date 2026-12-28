@@ -7,6 +7,7 @@
  * them). Drawer boxes are left out: they depend on the runners.
  */
 import { canConfigureFront, furnitureLayout, type Furniture } from './furniture'
+import type { Material } from './materials'
 import type { Item, ItemKind, Project } from './schema'
 
 /** Thickness of the boards and of the back panel (mm); a back of 0 means no back. */
@@ -108,6 +109,7 @@ export interface BoardRow {
   thickness: number
   /** Colour in the plan; null for backs, which are not seen. */
   color: string | null
+  material?: Material | undefined
   count: number
   uses: Array<{ cabinet: string; role: PartRole; count: number }>
 }
@@ -118,8 +120,10 @@ export function boardRows(cabinets: readonly Cabinet[], boards: Boards): BoardRo
   for (const cabinet of cabinets) {
     for (const { role, count, ...size } of cabinetParts(cabinet, boards)) {
       const color = role === 'back' ? null : cabinet.color.toLowerCase()
-      const key = [size.length, size.width, size.thickness, color ?? 'back'].join('|')
-      const row = rows.get(key) ?? { key, ...size, color, count: 0, uses: [] }
+      const material = role === 'back' ? undefined : cabinet.material
+      const look = [color ?? 'back', material ?? '']
+      const key = [size.length, size.width, size.thickness, ...look].join('|')
+      const row = rows.get(key) ?? { key, ...size, color, material, count: 0, uses: [] }
       rows.set(key, row)
       row.count += count
       const use = row.uses.find((u) => u.cabinet === cabinet.name && u.role === role)

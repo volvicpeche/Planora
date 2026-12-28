@@ -4,6 +4,7 @@ import { setWallSize } from '../../../state/commands'
 import { updateRoom } from '../../../state/roomCommands'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
+import { SurfaceSections } from '../../materials/SurfaceSections'
 import { DisplaySection } from './DisplaySection'
 import { ObjectList } from './ObjectList'
 import { ProblemsList } from './ProblemsList'
@@ -39,6 +40,7 @@ export function WallInspector({ project, wall }: { project: Project; wall: Wall 
       </Section>
       <ProblemsList wall={wall} />
       <ObjectList wall={wall} />
+      <SurfaceSections project={project} wall={wall} />
       <DisplaySection settings={settings} />
       <ShortcutsHelp />
     </>

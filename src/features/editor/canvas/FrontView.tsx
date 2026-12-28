@@ -71,7 +71,7 @@ export function FrontView({
         y={top}
         width={right - left}
         height={floor - top}
-        fill={PALETTE.wall}
+        fill={wall.finish?.color ?? PALETTE.wall}
         stroke={PALETTE.wallStroke}
         strokeWidth={1.5}
       />

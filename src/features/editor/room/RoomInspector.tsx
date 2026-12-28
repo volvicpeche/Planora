@@ -18,6 +18,7 @@ import { Dialog } from '../../../ui/Dialog'
 import { NumberField } from '../../../ui/NumberField'
 import { Section } from '../../../ui/Section'
 import { Segmented } from '../../../ui/Segmented'
+import { SurfaceSections } from '../../materials/SurfaceSections'
 import { DisplaySection } from '../inspector/DisplaySection'
 
 const CORNERS: Array<{ value: RoomCorner; label: string }> = [
@@ -31,6 +32,7 @@ export function RoomInspector({ project, room }: { project: Project; room: Room 
   const { t, i18n } = useTranslation()
   const { unit } = project.settings
   const activeWallId = useEditorStore((s) => s.activeWallId)
+  const activeWall = project.walls.find((w) => w.id === activeWallId) ?? project.walls[0]
   const problems = useMemo(() => findRoomProblems(project), [project])
   const cut = effectiveCut(room)
   /** Shape waiting for a confirmation, because it removes walls that carry objects. */
@@ -189,6 +191,8 @@ export function RoomInspector({ project, room }: { project: Project; room: Room 
         </ul>
         <p className="mt-2 text-[11px] text-slate-400">{t('room.wallsHint')}</p>
       </Section>
+
+      {activeWall && <SurfaceSections project={project} wall={activeWall} />}
 
       {(problems.collisions.length > 0 || problems.outside.length > 0) && (
         <Section title={t('problems.title')}>

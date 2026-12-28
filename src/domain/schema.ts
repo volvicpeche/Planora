@@ -1,13 +1,15 @@
 import { z } from 'zod'
 import { FurnitureSchema } from './furniture'
+import { FinishSchema, MaterialSchema } from './materials'
 
 /**
  * Current version of the stored project format. Bump it and add a migration when it changes.
  * v2: `parentId` and `furniture` on items.
  * v3: optional `room` (outline generator and objects standing on the floor).
  * v4: `room.partitions` (free-standing partition walls and low walls).
+ * v5: optional `material` on objects and partitions, `finish` on walls and `floor` on projects.
  */
-export const SCHEMA_VERSION = 4
+export const SCHEMA_VERSION = 5
 
 export const LIMITS = {
   wallWidth: { min: 50, max: 5000 },
@@ -79,6 +81,8 @@ export const ItemSchema = z.object({
   h: size,
   d: z.number().min(LIMITS.depth.min).max(LIMITS.depth.max),
   color,
+  /** Pattern drawn in the object's colour (added in format 5). */
+  material: MaterialSchema.optional(),
   collides: z.boolean(),
   locked: z.boolean().default(false),
   /** Object this one is fixed on (added in format 2). */
@@ -92,6 +96,8 @@ export const WallSchema = z.object({
   name,
   width: z.number().min(LIMITS.wallWidth.min).max(LIMITS.wallWidth.max),
   height: z.number().min(LIMITS.wallHeight.min).max(LIMITS.wallHeight.max),
+  /** Paint or covering; absent: plain white (added in format 5). */
+  finish: FinishSchema.optional(),
   items: z.array(ItemSchema).max(LIMITS.itemsPerWall),
 })
 
@@ -114,6 +120,7 @@ export const FloorItemSchema = z.object({
   d: size,
   h: size,
   color,
+  material: MaterialSchema.optional(),
   collides: z.boolean().default(true),
   locked: z.boolean().default(false),
 })
@@ -129,6 +136,7 @@ export const PartitionSchema = z.object({
   thickness: z.number().min(2).max(60),
   height: z.number().min(5).max(LIMITS.wallHeight.max),
   color,
+  material: MaterialSchema.optional(),
   locked: z.boolean().default(false),
 })
 
@@ -166,6 +174,8 @@ export const ProjectSchema = z.object({
   updatedAt: z.string(),
   walls: z.array(WallSchema).min(1).max(50),
   room: RoomSchema.optional(),
+  /** Finish of the floor, with or without a room (added in format 5). */
+  floor: FinishSchema.optional(),
   settings: SettingsSchema.prefault({}),
 })
 

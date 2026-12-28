@@ -17,7 +17,7 @@ const box = {
 
 async function openPlan(page: Page, over: object = {}) {
   const plan = {
-    schemaVersion: 4,
+    schemaVersion: 5,
     id: 'p1',
     name: 'Plan',
     createdAt: '2026-01-01T00:00:00Z',
