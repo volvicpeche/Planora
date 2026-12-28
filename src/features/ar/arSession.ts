@@ -1,10 +1,12 @@
 /**
- * Augmented reality inside the browser (WebXR, Android). The model is placed from two marks
- * on the floor along the foot of the wall: phones find a floor much more reliably than a
- * plain painted wall.
+ * Augmented reality inside the browser (WebXR, Android). The model is placed either from one
+ * mark on the wall, when the phone recognises it, or from two marks along its foot: phones
+ * always find a floor, but often miss a plain painted wall. The user then slides the plan
+ * with a finger, as furniture may hide the ends of the wall.
  */
 import {
   BoxGeometry,
+  Quaternion,
   DirectionalLight,
   HemisphereLight,
   Mesh,
@@ -16,35 +18,54 @@ import {
   WebGLRenderer,
 } from 'three'
 import {
+  MIN_MARK_DISTANCE,
+  distanceToWall,
   markDistance,
   nudgePlacement,
   placeAlongWall,
+  placeOnWall,
+  type Nudge,
   type Placement,
 } from '../../domain/arPlacement'
 import type { Scene3D } from '../../domain/scene3d'
 import { buildArModel, disposeModel } from './arModel'
 
+/** What the phone points at. `raised`: level, but higher than the floor seen elsewhere. */
+export type ArSurface = 'none' | 'floor' | 'raised' | 'wall'
+
 export interface ArState {
-  step: 'left' | 'right' | 'placed'
-  /** The phone sees the floor where it points. */
-  floor: boolean
+  step: 'first' | 'second' | 'placed'
+  surface: ArSurface
   /** The next mark can be set. */
   ready: boolean
   /** Distance from the first mark (cm), while setting the second one. */
   distance: number | null
 }
 
-export const AR_START: ArState = { step: 'left', floor: false, ready: false, distance: null }
+export const AR_START: ArState = { step: 'first', surface: 'none', ready: false, distance: null }
 
 export interface ArSession {
   mark(): void
   restart(): void
-  nudge(by: { right?: number; out?: number; turn?: number }): void
+  nudge(by: Nudge): void
+  /** Slides the plan along the wall (`x`) or up and down (`y`) with a finger, in pixels. */
+  drag(x: number, y: number): void
   end(): void
 }
 
-/** Surfaces less level than this are not a floor (cosine of the slope). */
+/** Cosine of the slope: level surfaces are above it, upright ones below the other. */
 const LEVEL = 0.95
+const UPRIGHT = 0.2
+/** A level surface this much above the lowest one seen is a table or a seat (m). */
+const RAISED = 0.15
+/** Once placed, the plan follows the floor's height as the phone measures it better (m). */
+const FLOOR_CORRECTION = 0.1
+
+interface Aim {
+  surface: ArSurface
+  point: Vector3
+  normal: Vector3
+}
 
 export async function startArSession(
   plan: Scene3D,
@@ -60,11 +81,12 @@ export async function startArSession(
   })
 
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
-  const model = buildArModel(plan, { wall, origin: 'left', guide: false })
+  const model = buildArModel(plan, { wall, origin: 'left', guide: false, shadows: true })
   const colour = new MeshBasicMaterial({ color: '#f59e0b' })
   const ring = new Mesh(new RingGeometry(0.05, 0.07, 32).rotateX(-Math.PI / 2), colour)
   /** From the first mark to the point aimed at; one metre long, then stretched. */
   const line = new Mesh(new BoxGeometry(1, 0.004, 0.012).translate(0.5, 0.002, 0), colour)
+  const length = wallLength(plan, wall)
   let state = AR_START
 
   const cleanUp = () => {
@@ -87,15 +109,22 @@ export async function startArSession(
     if (!source) throw new Error('Hit testing is not available')
 
     const scene = new Scene()
-    const camera = new PerspectiveCamera()
+    // A short range gives finer depth: many objects are only millimetres apart.
+    const camera = new PerspectiveCamera(70, 1, 0.1, 30)
     const sun = new DirectionalLight('#ffffff', 1.4)
     sun.position.set(-0.5, 3, 1)
     scene.add(new HemisphereLight('#ffffff', '#d6d3d1', 1.6), sun, model, ring, line)
     model.visible = ring.visible = line.visible = false
 
-    let aim: Vector3 | null = null
-    let left: Vector3 | null = null
+    let aim: Aim | null = null
+    let first: Vector3 | null = null
     let placement: Placement | null = null
+    /** Lowest level surface seen so far: the floor. */
+    let floor: number | null = null
+    /** The user set the height: leave it alone. */
+    let ownHeight = false
+    const eye = new Vector3()
+    const up = new Vector3(0, 1, 0)
 
     const setState = (next: ArState) => {
       if ((Object.keys(next) as Array<keyof ArState>).every((k) => next[k] === state[k])) return
@@ -109,58 +138,111 @@ export async function startArSession(
       model.rotation.y = p.rotationY
     }
 
+    const findAim = (frame: XRFrame, space: XRReferenceSpace): Aim | null => {
+      for (const hit of frame.getHitTestResults(source)) {
+        const m = hit.getPose(space)?.transform.matrix
+        if (!m) continue
+        const point = new Vector3(m[12], m[13], m[14])
+        // The second column points straight out of the surface.
+        const normal = new Vector3(m[4], m[5], m[6])
+        if (normal.y > LEVEL) {
+          floor = Math.min(floor ?? point.y, point.y)
+          return { surface: point.y > floor + RAISED ? 'raised' : 'floor', point, normal }
+        }
+        // The height of the plan comes from the floor, so it has to be seen first.
+        if (Math.abs(normal.y) < UPRIGHT && floor !== null)
+          return { surface: 'wall', point, normal }
+      }
+      return null
+    }
+    const placementAt = (a: Aim): Placement | null => {
+      if (a.surface === 'wall') {
+        const { point, normal } = a
+        return placeOnWall({
+          point,
+          normal,
+          viewer: eye,
+          floor: first ? Math.min(first.y, floor!) : floor!,
+          length,
+          left: first,
+        })
+      }
+      return first && placeAlongWall(first, a.point, eye)
+    }
+
     renderer.setAnimationLoop((_time, frame?: XRFrame) => {
       const space = renderer.xr.getReferenceSpace()
-      if (frame && space && state.step !== 'placed') {
-        aim = null
-        for (const hit of frame.getHitTestResults(source)) {
-          const m = hit.getPose(space)?.transform.matrix
-          // The surface's own up direction is the second column.
-          if (!m || m[5]! < LEVEL) continue
-          aim = new Vector3(m[12], m[13], m[14])
-          break
+      if (frame && space) {
+        const { x, y, z } = frame.getViewerPose(space)?.transform.position ?? eye
+        eye.set(x, y, z)
+        aim = findAim(frame, space)
+        if (!placement) aimAt(aim)
+        else if (!ownHeight && aim?.surface === 'floor') {
+          const gap = aim.point.y - placement.position.y
+          if (Math.abs(gap) < FLOOR_CORRECTION) {
+            // A little at a time, so that the plan does not jump.
+            placement = nudgePlacement(placement, { up: gap * 0.05 })
+            show(placement)
+          }
         }
-        ring.visible = aim !== null
-        if (aim) ring.position.copy(aim)
-        const next = left && aim ? placeAlongWall(left, aim) : null
-        line.visible = left !== null && aim !== null
-        if (left && aim) {
-          line.position.copy(left)
-          line.scale.x = Math.max(0.001, markDistance(left, aim))
-          line.rotation.y = Math.atan2(-(aim.z - left.z), aim.x - left.x)
-        }
-        setState({
-          step: left ? 'right' : 'left',
-          floor: aim !== null,
-          ready: left ? next !== null : aim !== null,
-          distance: left && aim ? Math.round(markDistance(left, aim) * 100) : null,
-        })
       }
       renderer.render(scene, camera)
     })
 
+    const aimAt = (a: Aim | null) => {
+      ring.visible = a !== null
+      line.visible = first !== null && a !== null
+      if (a) {
+        ring.position.copy(a.point)
+        ring.quaternion.copy(new Quaternion().setFromUnitVectors(up, a.normal))
+      }
+      if (first && a) {
+        line.position.copy(first)
+        line.scale.x = Math.max(0.001, markDistance(first, a.point))
+        line.rotation.y = Math.atan2(-(a.point.z - first.z), a.point.x - first.x)
+      }
+      const distance = first && a ? markDistance(first, a.point) : null
+      setState({
+        step: first ? 'second' : 'first',
+        surface: a?.surface ?? 'none',
+        ready: a !== null && (a.surface === 'wall' || !first || distance! >= MIN_MARK_DISTANCE),
+        distance: distance === null ? null : Math.round(distance * 100),
+      })
+    }
+
+    const move = (by: Nudge) => {
+      if (!placement) return
+      if (by.up) ownHeight = true
+      placement = nudgePlacement(placement, by)
+      show(placement)
+    }
+
     return {
       mark() {
         if (!aim) return
-        if (!left) {
-          left = aim.clone()
+        placement = placementAt(aim)
+        if (!placement) {
+          first ??= aim.point.clone()
           return
         }
-        placement = placeAlongWall(left, aim)
-        if (!placement) return
         show(placement)
         ring.visible = line.visible = false
-        setState({ step: 'placed', floor: true, ready: false, distance: null })
+        setState({ step: 'placed', surface: aim.surface, ready: false, distance: null })
       },
       restart() {
-        left = aim = placement = null
+        first = aim = placement = null
+        ownHeight = false
         show(null)
         setState(AR_START)
       },
-      nudge(by) {
+      nudge: move,
+      drag(x, y) {
         if (!placement) return
-        placement = nudgePlacement(placement, by)
-        show(placement)
+        // Pixels to metres at the wall's distance, so that the plan stays under the finger.
+        const zoom = renderer.xr.getCamera().projectionMatrix.elements[5] || 1
+        const distance = Math.max(0.5, Math.abs(distanceToWall(placement, eye)))
+        const scale = (2 * distance) / (zoom * window.innerHeight)
+        move({ right: x * scale, up: -y * scale })
       },
       end() {
         void session.end().catch(() => {}) // Already ended.
@@ -170,4 +252,10 @@ export async function startArSession(
     await session.end().catch(() => {})
     throw err
   }
+}
+
+/** Length of a wall of the plan, in metres. */
+function wallLength(plan: Scene3D, wall: number): number {
+  const { a, b } = plan.walls[wall] ?? plan.walls[0]!
+  return Math.hypot(b.x - a.x, b.y - a.y) / 100
 }

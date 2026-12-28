@@ -1,8 +1,10 @@
 import {
   ArrowDown,
+  ArrowDownFromLine,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  ArrowUpFromLine,
   RotateCcw,
   RotateCw,
   Smartphone,
@@ -12,6 +14,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { wallLetter } from '../../domain/room'
+import type { Nudge } from '../../domain/arPlacement'
 import type { Scene3D } from '../../domain/scene3d'
 import type { Project } from '../../domain/schema'
 import { formatLength } from '../../domain/units'
@@ -81,7 +84,7 @@ export function ArButton({ project, scene }: { project: Project; scene: Scene3D 
   const steps =
     support === 'quicklook'
       ? [t('ar.ios.floor'), t('ar.ios.slide'), t('ar.ios.turn')]
-      : [t('ar.android.left'), t('ar.android.right'), t('ar.android.adjust')]
+      : [t('ar.android.floor'), t('ar.android.mark'), t('ar.android.slide')]
 
   return (
     <>
@@ -187,25 +190,32 @@ function ArControls({
   session: () => ArSession | null
 }) {
   const { t } = useTranslation()
+  const [adjusting, setAdjusting] = useState(false)
+  const { step, surface } = state
   const text =
-    state.step === 'placed'
+    step === 'placed'
       ? t('ar.placed')
-      : !state.floor
+      : surface === 'none'
         ? t('ar.searching')
-        : t(state.step === 'left' ? 'ar.markLeft' : 'ar.markRight')
-  const nudge = (label: string, icon: ReactNode, by: Parameters<ArSession['nudge']>[0]) => (
+        : surface === 'raised'
+          ? t('ar.raised')
+          : surface === 'wall'
+            ? t(step === 'first' ? 'ar.wallFound' : 'ar.wallFoundSecond')
+            : t(step === 'first' ? 'ar.markFirst' : 'ar.markSecond')
+  const nudge = (label: string, icon: ReactNode, by: Nudge) => (
     <button
       type="button"
-      aria-label={label}
       onClick={() => session()?.nudge(by)}
-      className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow active:bg-slate-200"
+      className="flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl bg-white/90 text-[11px] font-medium text-slate-900 shadow active:bg-slate-200"
     >
       {icon}
+      <span className="max-w-full truncate px-1">{label}</span>
     </button>
   )
   return (
     <>
-      <div className="flex items-start gap-2">
+      {step === 'placed' && <DragArea onDrag={(x, y) => session()?.drag(x, y)} />}
+      <div className="pointer-events-none relative flex items-start gap-2">
         <p
           role="status"
           className="flex-1 rounded-xl bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-white"
@@ -221,22 +231,31 @@ function ArControls({
           type="button"
           aria-label={t('common.close')}
           onClick={() => session()?.end()}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900/80 text-white"
+          className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900/80 text-white"
         >
           <X size={20} />
         </button>
       </div>
-      {state.step === 'placed' ? (
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex flex-wrap justify-center gap-2">
-            {nudge(t('ar.moveLeft'), <ArrowLeft size={20} />, { right: -MOVE })}
-            {nudge(t('ar.moveRight'), <ArrowRight size={20} />, { right: MOVE })}
-            {nudge(t('ar.moveBack'), <ArrowUp size={20} />, { out: -MOVE })}
-            {nudge(t('ar.moveForward'), <ArrowDown size={20} />, { out: MOVE })}
-            {nudge(t('ar.turnLeft'), <RotateCcw size={20} />, { turn: TURN })}
-            {nudge(t('ar.turnRight'), <RotateCw size={20} />, { turn: -TURN })}
+      {step === 'placed' ? (
+        <div className="relative mx-auto flex w-full max-w-sm flex-col gap-3">
+          {adjusting && (
+            <div className="grid grid-cols-4 gap-2">
+              {nudge(t('ar.moveLeft'), <ArrowLeft size={18} />, { right: -MOVE })}
+              {nudge(t('ar.moveRight'), <ArrowRight size={18} />, { right: MOVE })}
+              {nudge(t('ar.moveUp'), <ArrowUp size={18} />, { up: MOVE / 2 })}
+              {nudge(t('ar.moveDown'), <ArrowDown size={18} />, { up: -MOVE / 2 })}
+              {nudge(t('ar.moveBack'), <ArrowUpFromLine size={18} />, { out: -MOVE })}
+              {nudge(t('ar.moveForward'), <ArrowDownFromLine size={18} />, { out: MOVE })}
+              {nudge(t('ar.turnLeft'), <RotateCcw size={18} />, { turn: TURN })}
+              {nudge(t('ar.turnRight'), <RotateCw size={18} />, { turn: -TURN })}
+            </div>
+          )}
+          <div className="flex justify-center gap-2">
+            <Button aria-expanded={adjusting} onClick={() => setAdjusting(!adjusting)}>
+              {t(adjusting ? 'ar.adjustDone' : 'ar.adjust')}
+            </Button>
+            <Button onClick={() => session()?.restart()}>{t('ar.restart')}</Button>
           </div>
-          <Button onClick={() => session()?.restart()}>{t('ar.restart')}</Button>
         </div>
       ) : (
         <Button
@@ -249,5 +268,43 @@ function ArControls({
         </Button>
       )}
     </>
+  )
+}
+
+/** Finger movement before a drag picks its direction (px). */
+const DRAG_START = 8
+
+/**
+ * The whole screen, behind the buttons: one finger slides the plan, either along the wall or
+ * up and down, so that a sideways drag never changes the height by accident.
+ */
+function DragArea({ onDrag }: { onDrag: (x: number, y: number) => void }) {
+  const drag = useRef<{ id: number; x: number; y: number; axis: 'x' | 'y' | null } | null>(null)
+  return (
+    <div
+      data-testid="ar-drag"
+      className="absolute inset-0 touch-none"
+      onPointerDown={(e) => {
+        if (drag.current) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null }
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current
+        if (!d || d.id !== e.pointerId) return
+        const x = e.clientX - d.x
+        const y = e.clientY - d.y
+        if (!d.axis) {
+          if (Math.hypot(x, y) < DRAG_START) return
+          d.axis = Math.abs(x) >= Math.abs(y) ? 'x' : 'y'
+        }
+        onDrag(d.axis === 'x' ? x : 0, d.axis === 'y' ? y : 0)
+        d.x = e.clientX
+        d.y = e.clientY
+      }}
+      onLostPointerCapture={(e) => {
+        if (drag.current?.id === e.pointerId) drag.current = null
+      }}
+    />
   )
 }

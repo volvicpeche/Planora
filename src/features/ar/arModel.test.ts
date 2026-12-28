@@ -45,6 +45,23 @@ describe('buildArModel', () => {
     }
   })
 
+  it('draws shadows on the floor and on the wall', () => {
+    const project = createProject({ name: 'P', wall: { width: 400 } })
+    project.walls[0]!.items.push(
+      makeItem({ x: 50, y: 0, w: 80, h: 40, d: 35 }),
+      makeItem({ x: 200, y: 100, w: 80, h: 40, d: 35 }),
+    )
+    const options = { wall: 0, origin: 'left', guide: false } as const
+    const meshes = (shadows: boolean) =>
+      buildArModel(buildScene(project), { ...options, shadows }).children
+    expect(meshes(true).length).toBe(meshes(false).length + 1)
+    const box = new Box3().setFromObject(meshes(true).at(-1)!)
+    // 12 cm around the objects; the floor's shadow also reaches out in front.
+    expect([round(box.min)[0], round(box.max)[0], round(box.max)[1], round(box.max)[2]]).toEqual([
+      0.38, 2.92, 1.52, 0.47,
+    ])
+  })
+
   it('merges the parts of the example into a few meshes', () => {
     const scene = buildScene(createProjectFromTemplate({ name: 'E', template: 'living-room' }))
     const model = buildArModel(scene, { wall: 0, origin: 'left', guide: true })

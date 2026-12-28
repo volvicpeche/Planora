@@ -5,14 +5,16 @@
  */
 import {
   BoxGeometry,
+  BufferGeometry,
   CylinderGeometry,
+  Float32BufferAttribute,
   Group,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   SphereGeometry,
   Vector3,
-  type BufferGeometry,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Part } from '../../domain/parts3d'
@@ -28,6 +30,8 @@ export interface ArModelOptions {
   origin: 'left' | 'centre'
   /** Coloured line on the floor along the wall, to line the model up by hand. */
   guide: boolean
+  /** Soft shadows on the floor and on the wall, without which objects seem to float. */
+  shadows?: boolean
 }
 
 export function hasArObjects(scene: Scene3D): boolean {
@@ -113,7 +117,78 @@ export function buildArModel(scene: Scene3D, options: ArModelOptions): Group {
     })
     group.add(new Mesh(geometry, material))
   }
+  if (options.shadows) addShadows(group, scene, options, frame)
   return group
+}
+
+/** Reach of the soft edge of a shadow, and its darkness next to the object. */
+const SHADOW_EDGE = 12
+const SHADOW_ALPHA = 0.38
+/** Keeps a shadow in front of the surface it falls on. */
+const LIFT = 0.2
+
+/** Flat rectangle (x, y) that fades to nothing over `SHADOW_EDGE` around `w` × `h`. */
+function shadowGeometry(w: number, h: number): BufferGeometry {
+  const xs = [-w / 2 - SHADOW_EDGE, -w / 2, w / 2, w / 2 + SHADOW_EDGE]
+  const ys = [-h / 2 - SHADOW_EDGE, -h / 2, h / 2, h / 2 + SHADOW_EDGE]
+  const inside = (i: number) => i === 1 || i === 2
+  const positions: number[] = []
+  const colors: number[] = []
+  const index: number[] = []
+  ys.forEach((y, j) =>
+    xs.forEach((x, i) => {
+      positions.push(x, y, 0)
+      colors.push(0, 0, 0, inside(i) && inside(j) ? SHADOW_ALPHA : 0)
+    }),
+  )
+  for (let j = 0; j < 3; j++) {
+    for (let i = 0; i < 3; i++) {
+      const a = j * 4 + i
+      const [b, c, d] = [a + 1, a + 4, a + 5]
+      // In each corner, the diagonal starts from the object, so that the edge stays round.
+      if ((i === 0) === (j === 0) || i === 1 || j === 1) index.push(a, b, d, a, d, c)
+      else index.push(a, b, c, b, d, c)
+    }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  g.setAttribute('color', new Float32BufferAttribute(colors, 4))
+  g.setIndex(index)
+  return g
+}
+
+function addShadows(group: Group, scene: Scene3D, options: ArModelOptions, frame: Matrix4): void {
+  const list: BufferGeometry[] = []
+  const wallId = (scene.walls[options.wall] ?? scene.walls[0]!).wallId
+  for (const solid of scene.solids) {
+    if (solid.type !== 'box') continue
+    const { size, center } = solid
+    const turn = new Matrix4().makeRotationY(solid.rotationY)
+    if (center.y - size.y / 2 < 5) {
+      const place = turn.clone().setPosition(center.x, LIFT, center.z).premultiply(frame)
+      list.push(
+        shadowGeometry(size.x, size.z)
+          .rotateX(-Math.PI / 2)
+          .applyMatrix4(place),
+      )
+    }
+    if (solid.ref.kind === 'wallItem' && solid.ref.wallId === wallId) {
+      const place = turn.setPosition(center.x, center.y, center.z).premultiply(frame)
+      // Onto the wall itself, however far from it the object is.
+      const { elements } = place
+      elements[14] = LIFT * METRES
+      list.push(shadowGeometry(size.x, size.y).applyMatrix4(place))
+    }
+  }
+  if (list.length === 0) return
+  const geometry = mergeGeometries(list)
+  for (const g of list) g.dispose()
+  group.add(
+    new Mesh(
+      geometry,
+      new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
+    ),
+  )
 }
 
 function partsOf(solid: BoxSolid): Part[] {
@@ -126,6 +201,6 @@ export function disposeModel(group: Group): void {
   group.traverse((o) => {
     if (!(o instanceof Mesh)) return
     ;(o.geometry as BufferGeometry).dispose()
-    ;(o.material as MeshStandardMaterial).dispose()
+    ;(o.material as MeshStandardMaterial | MeshBasicMaterial).dispose()
   })
 }
