@@ -13,6 +13,7 @@ import { RoomCanvas } from './room/RoomCanvas'
 import { useRoomViewStore } from './room/roomViewport'
 import { InspectorPanel } from './inspector/InspectorPanel'
 import { LibraryPanel } from './library/LibraryPanel'
+import { ArShortcut } from '../ar/ArShortcut'
 import { useViewStore } from './canvas/viewStore'
 import { ConflictBanner } from './ConflictBanner'
 import { TopBar } from './TopBar'
@@ -106,6 +107,7 @@ export function EditorPage() {
         <main className="relative min-w-0 flex-1 bg-slate-100">
           {view === 'room' && <RoomCanvas />}
           {view === 'wall' && <EditorCanvas />}
+          {view !== '3d' && <ArShortcut />}
           {view === '3d' && (
             <View3DBoundary>
               <Suspense fallback={<View3DMessage text={t('view3d.loading')} />}>

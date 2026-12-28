@@ -575,6 +575,8 @@
     "adjust": "Ajuster",
     "adjustDone": "Masquer les boutons",
     "moveUp": "Monter",
-    "moveDown": "Descendre"
+    "moveDown": "Descendre",
+    "empty": "Ajoutez d’abord des meubles ou des objets au plan : il n’y a encore rien à montrer.",
+    "needsSafari": "Sur iPhone et iPad, cela fonctionne dans Safari. Copiez le lien, ouvrez Safari et collez-le dans la barre d’adresse, puis touchez « Voir chez moi »."
   }
 }

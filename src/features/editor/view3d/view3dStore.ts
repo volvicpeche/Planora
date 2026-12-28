@@ -24,6 +24,8 @@ interface View3DState {
   wallMode: WallMode
   shadows: boolean
   camera: CameraPose | null
+  /** The augmented reality instructions are open. */
+  arOpen: boolean
   /** Latest camera request; `seq` makes two identical requests distinct. */
   request: { seq: number; action: CameraAction } | null
 }
@@ -37,8 +39,13 @@ export const useView3DStore = create<View3DState>()(() => ({
   // Shadows cost a lot on phones and tablets: off there by default.
   shadows: !prefersLightRendering(),
   camera: null,
+  arOpen: false,
   request: null,
 }))
+
+export function setArOpen(arOpen: boolean): void {
+  useView3DStore.setState({ arOpen })
+}
 
 export function setWallMode(wallMode: WallMode): void {
   useView3DStore.setState({ wallMode })
@@ -52,9 +59,9 @@ export function saveCamera(camera: CameraPose): void {
   useView3DStore.setState({ camera })
 }
 
-/** Forgets the camera, so the next opening of the 3D view starts from the default view. */
+/** Forgets what belongs to the last plan, so the next opening of the 3D view starts from the default view. */
 export function resetCamera(): void {
-  useView3DStore.setState({ camera: null, request: null })
+  useView3DStore.setState({ camera: null, request: null, arOpen: false })
 }
 
 export function requestCamera(action: CameraAction): void {

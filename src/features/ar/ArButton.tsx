@@ -22,6 +22,7 @@ import { Button } from '../../ui/Button'
 import { cn } from '../../ui/cn'
 import { Dialog } from '../../ui/Dialog'
 import { toast } from '../../ui/toastStore'
+import { setArOpen, useView3DStore } from '../editor/view3d/view3dStore'
 import { hasArObjects } from './arModel'
 import { AR_START, startArSession, type ArSession, type ArState } from './arSession'
 import { detectAr, type ArSupport } from './arSupport'
@@ -40,7 +41,7 @@ const TURN = Math.PI / 180
 export function ArButton({ project, scene }: { project: Project; scene: Scene3D }) {
   const { t, i18n } = useTranslation()
   const [support, setSupport] = useState<ArSupport | null>(null)
-  const [open, setOpen] = useState(false)
+  const requested = useView3DStore((s) => s.arOpen)
   const [wall, setWall] = useState(0)
   const [state, setState] = useState<ArState | null>(null)
   const session = useRef<ArSession | null>(null)
@@ -56,10 +57,17 @@ export function ArButton({ project, scene }: { project: Project; scene: Scene3D 
     }
   }, [])
 
-  if (!support || !hasArObjects(scene)) return null
+  const empty = !hasArObjects(scene)
+  const open = requested && !empty && support !== null
+  useEffect(() => {
+    // Read again: another run of this effect may have answered already.
+    if (!requested || !empty || !useView3DStore.getState().arOpen) return
+    toast(t('ar.empty'))
+    setArOpen(false)
+  }, [requested, empty, t])
 
   const start = async () => {
-    setOpen(false)
+    setArOpen(false)
     try {
       if (support === 'quicklook') {
         const { openQuickLook } = await import('./quickLook')
@@ -91,27 +99,28 @@ export function ArButton({ project, scene }: { project: Project; scene: Scene3D 
       <Button
         size="sm"
         icon={<Smartphone size={15} />}
-        onClick={() => setOpen(true)}
+        onClick={() => setArOpen(true)}
         className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap shadow-sm"
       >
         {t('ar.action')}
       </Button>
 
-      {open && support === 'none' && (
+      {open && (support === 'none' || support === 'needs-safari') && (
         <Suspense fallback={null}>
           <ShareDialog
             project={project}
             title={t('ar.title')}
-            intro={t('ar.onPhone')}
-            onClose={() => setOpen(false)}
+            intro={t(support === 'none' ? 'ar.onPhone' : 'ar.needsSafari')}
+            qr={support === 'none'}
+            onClose={() => setArOpen(false)}
           />
         </Suspense>
       )}
-      {open && support !== 'none' && (
+      {open && (support === 'quicklook' || support === 'webxr') && (
         <Dialog
           open
           title={t('ar.title')}
-          onClose={() => setOpen(false)}
+          onClose={() => setArOpen(false)}
           footer={
             <Button variant="primary" onClick={() => void start()}>
               {t('ar.start')}
