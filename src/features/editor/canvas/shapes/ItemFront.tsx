@@ -388,6 +388,7 @@ function Body({
             w={item.w}
             h={item.h}
             color={item.color}
+            frontColor={item.front?.color ?? item.color}
             rect={rect}
             scale={scale}
           />

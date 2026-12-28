@@ -16,7 +16,7 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Part } from '../../domain/parts3d'
-import type { BoxSolid, Scene3D } from '../../domain/scene3d'
+import { partFinish, type BoxSolid, type Scene3D } from '../../domain/scene3d'
 import { toneLook, type MaterialLook } from '../editor/view3d/materials'
 import { partGeometry } from '../editor/view3d/partGeometry'
 import { patternTexture, patternTint } from '../editor/view3d/patternTexture'
@@ -79,7 +79,8 @@ export function buildArModel(scene: Scene3D, options: ArModelOptions): Group {
       for (let i = 0; i < (repeat?.count ?? 1); i++) {
         const step = repeat?.step ?? { x: 0, y: 0, z: 0 }
         const at = new Matrix4().makeTranslation(x + step.x * i, y + step.y * i, z + step.z * i)
-        const look = toneLook(part.tone, solid.color, solid.material)
+        const { color, material } = partFinish(part, solid)
+        const look = toneLook(part.tone, color, material)
         add(partGeometry(part, look.pattern), at.premultiply(place), look)
       }
     }

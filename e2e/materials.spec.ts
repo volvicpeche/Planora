@@ -39,3 +39,21 @@ test('dresses walls, floor and furniture, and keeps it all after a reload', asyn
     'false',
   )
 })
+
+test('gives the doors of a cabinet another finish than its body', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New plan' }).first().click()
+  await page.getByRole('button', { name: 'Create' }).click()
+  await page.getByTitle('Add “Sideboard”').click()
+  await page.getByRole('button', { name: 'Navy blue' }).click()
+
+  await page.getByRole('radio', { name: 'Doors and drawers' }).click()
+  await page.getByRole('button', { name: 'Oak', exact: true }).click()
+  await expect(page.getByLabel('Colour')).toHaveValue('#c9935d')
+  await page.getByRole('radio', { name: 'Body' }).click()
+  await expect(page.getByLabel('Colour')).toHaveValue('#2f3e56')
+
+  await page.getByRole('radio', { name: 'Doors and drawers' }).click()
+  await page.getByRole('button', { name: 'Same as the body' }).click()
+  await expect(page.getByLabel('Colour')).toHaveValue('#2f3e56')
+})

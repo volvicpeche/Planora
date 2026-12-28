@@ -1,5 +1,5 @@
 import { furniturePreset, type Furniture } from '../domain/furniture'
-import type { Material } from '../domain/materials'
+import type { Finish, Material } from '../domain/materials'
 import type { ItemKind, ItemShape } from '../domain/schema'
 
 export interface CatalogEntry {
@@ -19,6 +19,8 @@ export interface CatalogEntry {
   fullHeight?: boolean
   /** Detailed front for cabinets. */
   furniture?: Furniture
+  /** Finish of its doors and drawers, when not the same. */
+  front?: Finish | undefined
 }
 
 /** Built-in objects. Names are translated with the `catalog.<id>` key. */

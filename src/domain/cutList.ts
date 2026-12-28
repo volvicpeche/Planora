@@ -119,8 +119,10 @@ export function boardRows(cabinets: readonly Cabinet[], boards: Boards): BoardRo
   const rows = new Map<string, BoardRow>()
   for (const cabinet of cabinets) {
     for (const { role, count, ...size } of cabinetParts(cabinet, boards)) {
-      const color = role === 'back' ? null : cabinet.color.toLowerCase()
-      const material = role === 'back' ? undefined : cabinet.material
+      const isFront = role === 'door' || role === 'drawerFront'
+      const finish = (isFront && cabinet.front) || cabinet
+      const color = role === 'back' ? null : finish.color.toLowerCase()
+      const material = role === 'back' ? undefined : finish.material
       const look = [color ?? 'back', material ?? '']
       const key = [size.length, size.width, size.thickness, ...look].join('|')
       const row = rows.get(key) ?? { key, ...size, color, material, count: 0, uses: [] }

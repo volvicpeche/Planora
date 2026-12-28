@@ -16,6 +16,7 @@ import {
   type Axis,
   type Position,
 } from '../domain/layout'
+import { hasFronts } from '../domain/furniture'
 import { finishTargetOf, offersMaterial, type Finish } from '../domain/materials'
 import { LIMITS, type Item, type ProjectSettings, type Wall } from '../domain/schema'
 import {
@@ -129,6 +130,18 @@ export function setSelectionFinish(finish: Finish): void {
   })
 }
 
+/** Finish of the doors and drawers of the selected cabinets; `null`: same as the body. */
+export function setFrontFinish(finish: Finish | null): void {
+  const ids = new Set(useEditorStore.getState().selection)
+  changeProject((p) => {
+    for (const it of p.walls.flatMap((w) => w.items)) {
+      if (!ids.has(it.id) || !hasFronts(it)) continue
+      if (finish) it.front = { ...finish }
+      else delete it.front
+    }
+  })
+}
+
 function clampNumber(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
@@ -168,6 +181,7 @@ export function addFromCatalog(
     collides: entry.collides,
     locked: false,
     ...(entry.furniture ? { furniture: structuredClone(entry.furniture) } : {}),
+    ...(entry.front ? { front: { ...entry.front } } : {}),
   }
   changeWall((w) => {
     w.items.push(item)

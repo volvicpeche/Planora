@@ -20,17 +20,15 @@ import {
   deleteSelection,
   distributeSelection,
   duplicateSelection,
-  setSelectionFinish,
   setSelectionLocked,
 } from '../../../state/commands'
 import { Button, IconButton } from '../../../ui/Button'
 import { Section } from '../../../ui/Section'
-import { FinishPicker } from '../../materials/FinishPicker'
+import { ObjectFinish } from '../../materials/ObjectFinish'
 
 export function MultiInspector({ items }: { items: Item[] }) {
   const { t } = useTranslation()
   const allLocked = items.every((it) => it.locked)
-  const targets = items.map((it) => finishTargetOf(it.shape)).filter((x) => x !== null)
   return (
     <>
       <Section title={t('inspector.multiTitle', { count: items.length })}>
@@ -109,9 +107,9 @@ export function MultiInspector({ items }: { items: Item[] }) {
         </div>
         <p className="mt-2 text-[11px] text-slate-400">{t('inspector.alignHint')}</p>
       </Section>
-      {targets.length > 0 && (
+      {items.some((it) => finishTargetOf(it.shape)) && (
         <Section title={t('inspector.appearance')}>
-          <FinishPicker targets={targets} value={null} onPick={setSelectionFinish} />
+          <ObjectFinish items={items} />
         </Section>
       )}
       <Section title={t('inspector.actions')}>

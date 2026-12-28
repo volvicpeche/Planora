@@ -34,7 +34,7 @@ Follow-up branches, stacked on phase 6:
 | `feat/room-generator`         | Rooms (rectangle or L) whose walls follow the outline; floor furniture on a plan |
 | `feat/room-doors-partitions`  | Doors and windows added from the plan; partition walls and low walls             |
 
-Project format is now **version 5** (`room`, optional, with `room.partitions`; optional materials). Versions 1–4 are migrated on load.
+Project format is now **version 6** (`room`, optional, with `room.partitions`; optional materials and cabinet fronts). Versions 1–5 are migrated on load.
 
 **Rooms (`feat/room-generator`)**
 
@@ -82,6 +82,7 @@ Project format is now **version 5** (`room`, optional, with `room.partitions`; o
 - A material is a pattern drawn in the object's own colour: `material` next to `color` on objects and partitions, `finish` on walls, `floor` on the project. Drawings, labels and lists only read the colour, so they work without knowing materials.
 - `src/domain/materials.ts` lists the ready-made finishes and which objects they suit. `src/domain/patterns.ts` computes the patterns (seamless grey images at real size), so there are no pictures to download.
 - The 3D view and augmented reality lay patterns at real size, the grain along each board, and make the colour lighter by as much as the pattern darkens it.
+- Cabinets can have another finish for their doors and drawers (`front`, `feat/cabinet-front-finish`); without it, they follow the body.
 - Links use short keys for the new fields. A short key must not be the full name of another field (`h` is a height).
 - **Next:** lighting (sun through the windows, lamps at night).
 

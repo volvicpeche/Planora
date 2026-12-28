@@ -43,6 +43,8 @@ export interface BoxSolid {
   rotationY: number
   color: string
   material?: Material | undefined
+  /** Finish of the parts marked `front`; absent: same as the rest. */
+  front?: Finish | undefined
   /** Detailed shape in the box's own frame (see parts3d.ts); absent: a plain box. */
   parts?: Part[]
 }
@@ -58,6 +60,11 @@ export interface PrismSolid {
   top: number
   color: string
   material?: Material | undefined
+}
+
+/** Finish of one part of a solid. */
+export function partFinish(part: Part, solid: BoxSolid): Finish {
+  return part.type === 'box' && part.front && solid.front ? solid.front : solid
 }
 
 export type Solid = BoxSolid | PrismSolid
@@ -282,6 +289,7 @@ function wallItemBox(seg: WallSegment, wallId: string, item: Item): BoxSolid {
       rotationY: yawFromDir(seg.dir),
       color: item.color,
       material: item.material,
+      front: item.front,
     },
     wallItemParts(item, size),
   )
