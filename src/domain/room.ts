@@ -6,6 +6,7 @@
  * (from corner i to corner i + 1) is seen from inside with its left end at corner i:
  * an item at `x` on that wall sits `x` cm from corner i.
  */
+import { localFootprint } from './floorShape'
 import { newId } from './ids'
 import {
   LIMITS,
@@ -160,20 +161,39 @@ export function wallItemFootprint(
 
 /** Corners of a floor item (back-left, back-right, front-right, front-left). */
 export function floorItemCorners(item: Pick<FloorItem, 'x' | 'y' | 'w' | 'd' | 'rotation'>) {
-  const rad = (item.rotation * Math.PI) / 180
-  const cos = Math.cos(rad)
-  const sin = Math.sin(rad)
   const hw = item.w / 2
   const hd = item.d / 2
-  return [
+  return placeOnPlan(item, [
     [-hw, -hd],
     [hw, -hd],
     [hw, hd],
     [-hw, hd],
-  ].map(([lx, ly]) => ({
-    x: item.x + lx! * cos - ly! * sin,
-    y: item.y + lx! * sin + ly! * cos,
+  ])
+}
+
+/** Turns points around a floor item's centre and puts them on the plan. */
+function placeOnPlan(
+  item: Pick<FloorItem, 'x' | 'y' | 'rotation'>,
+  points: ReadonlyArray<readonly [number, number]>,
+): Point[] {
+  const rad = (item.rotation * Math.PI) / 180
+  const cos = Math.cos(rad)
+  const sin = Math.sin(rad)
+  return points.map(([lx, ly]) => ({
+    x: item.x + lx * cos - ly * sin,
+    y: item.y + lx * sin + ly * cos,
   }))
+}
+
+/** What a floor item really covers: its outline, and the convex pieces that make it up. */
+export function floorItemFootprint(
+  item: Pick<FloorItem, 'shape' | 'x' | 'y' | 'w' | 'd' | 'rotation'>,
+): { outline: Point[]; pieces: Point[][] } {
+  const { outline, pieces } = localFootprint(item)
+  return {
+    outline: placeOnPlan(item, outline),
+    pieces: pieces.map((piece) => placeOnPlan(item, piece)),
+  }
 }
 
 export function partitionLength(p: Pick<Partition, 'x1' | 'y1' | 'x2' | 'y2'>): number {
@@ -380,7 +400,7 @@ export function findRoomProblems(project: Project): RoomProblems {
   if (!room) return { collisions: [], outside: [] }
   const outline = roomOutline(room)
   const segments = roomSegments(room)
-  const floor = room.items.map((it) => ({ it, poly: floorItemCorners(it) }))
+  const floor = room.items.map((it) => ({ it, pieces: floorItemFootprint(it).pieces }))
   const wallSolids = project.walls.flatMap((wall, i) => {
     const seg = segments[i]
     if (!seg) return []
@@ -390,27 +410,30 @@ export function findRoomProblems(project: Project): RoomProblems {
   })
 
   const partitions = room.partitions.map((p) => ({ p, poly: partitionCorners(p) }))
+  const touches = (pieces: Point[][], poly: Point[]) => pieces.some((p) => polygonsOverlap(p, poly))
   const collisions: Array<[string, string]> = []
   for (let i = 0; i < floor.length; i++) {
     const a = floor[i]!
     if (!a.it.collides) continue
     for (let j = i + 1; j < floor.length; j++) {
       const b = floor[j]!
-      if (b.it.collides && polygonsOverlap(a.poly, b.poly)) collisions.push([a.it.id, b.it.id])
+      if (b.it.collides && b.pieces.some((p) => touches(a.pieces, p))) {
+        collisions.push([a.it.id, b.it.id])
+      }
     }
     for (const part of partitions) {
-      if (polygonsOverlap(a.poly, part.poly)) collisions.push([a.it.id, part.p.id])
+      if (touches(a.pieces, part.poly)) collisions.push([a.it.id, part.p.id])
     }
     for (const w of wallSolids) {
       // A wall cabinet above a sofa does not touch it.
       const verticalOverlap = Math.min(a.it.h, w.it.y + w.it.h) - Math.max(0, w.it.y)
-      if (verticalOverlap > 0.2 && polygonsOverlap(a.poly, w.poly)) {
+      if (verticalOverlap > 0.2 && touches(a.pieces, w.poly)) {
         collisions.push([a.it.id, w.it.id])
       }
     }
   }
   const outside = [
-    ...floor.filter((f) => !isInsideOutline(f.poly, outline)).map((f) => f.it.id),
+    ...floor.filter((f) => !f.pieces.every((p) => isInsideOutline(p, outline))).map((f) => f.it.id),
     ...partitions.filter((f) => !isInsideOutline(f.poly, outline)).map((f) => f.p.id),
   ]
   return { collisions, outside }
@@ -427,7 +450,7 @@ export function findFreeSpot(project: Project, size: { w: number; d: number }): 
   const outline = roomOutline(room)
   const segments = roomSegments(room)
   const obstacles = [
-    ...room.items.filter((it) => it.collides).map((it) => floorItemCorners(it)),
+    ...room.items.filter((it) => it.collides).flatMap((it) => floorItemFootprint(it).pieces),
     ...room.partitions.map((p) => partitionCorners(p)),
     ...project.walls.flatMap((wall, i) => {
       const seg = segments[i]

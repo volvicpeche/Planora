@@ -168,6 +168,35 @@ describe('room problems', () => {
     expect(problems.outside).toEqual(['out'])
   })
 
+  it('follows the real shape of corner sofas and round objects', () => {
+    const base = syncRoomWalls({ ...createProject({ name: 'p' }), room: rect })
+    const problems = (...items: FloorItem[]) =>
+      findRoomProblems({ ...base, room: { ...rect, items } })
+    // Turned round: its back is at the bottom, its chaise on the left (x 100 to 190).
+    const sofa = floor({ id: 'sofa', shape: 'cornerSofa', x: 240, y: 300, w: 280, d: 200 })
+    const turned = { ...sofa, rotation: 180 }
+    const table = floor({ id: 'table', shape: 'coffeeTable', w: 100, d: 60, x: 280, y: 260 })
+    // In the empty corner, then on the long side, then on the chaise.
+    expect(problems(turned, table).collisions).toEqual([])
+    expect(problems(turned, { ...table, y: 300 }).collisions).toHaveLength(1)
+    expect(problems(turned, { ...table, x: 210 }).collisions).toHaveLength(1)
+    // Two corners of round tables that only their squares share.
+    const round = floor({ id: 'a', shape: 'roundTable', w: 100, d: 100, x: 100, y: 100 })
+    expect(problems(round, { ...round, id: 'b', x: 175, y: 175 }).collisions).toEqual([])
+    expect(problems(round, { ...round, id: 'b', x: 165, y: 165 }).collisions).toHaveLength(1)
+  })
+
+  it('lets a corner sofa go around the corner of an L-shaped room', () => {
+    const base = syncRoomWalls({ ...createProject({ name: 'p' }), room: lShape })
+    // The room's corner is at (300, 150); the sofa's empty corner faces it once turned.
+    const sofa = floor({ shape: 'cornerSofa', x: 260, y: 200, w: 280, d: 200, rotation: 180 })
+    expect(findRoomProblems({ ...base, room: { ...lShape, items: [sofa] } }).outside).toEqual([])
+    const plain = { ...sofa, shape: 'box' as const }
+    expect(findRoomProblems({ ...base, room: { ...lShape, items: [plain] } }).outside).toEqual([
+      'f1',
+    ])
+  })
+
   it('maps wall items to the floor plan on every side', () => {
     const [, right] = roomSegments(rect)
     const fp = wallItemFootprint(right!, { x: 100, w: 50, z: 0, d: 40 })

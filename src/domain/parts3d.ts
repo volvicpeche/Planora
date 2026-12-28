@@ -9,6 +9,7 @@
  * Parts carry a `tone` (a role such as "base" or "glass") instead of a colour: the view
  * turns tones into materials from the object's own colour.
  */
+import { cornerSofaLayout } from './floorShape'
 import { BOARD, furnitureLayout, type Furniture } from './furniture'
 import type { FloorShape, ItemShape } from './schema'
 
@@ -152,8 +153,7 @@ function sofa(w: number, h: number, d: number, armchair: boolean): Part[] {
 
 function cornerSofa(w: number, h: number, d: number): Part[] {
   // Long side along the back, chaise on the right, as on the plan.
-  const seatD = d * 0.45
-  const chaiseW = Math.min(w * 0.38, Math.max(w * 0.25, d * 0.45))
+  const { seatD, chaiseW } = cornerSofaLayout(w, d)
   const back = Math.max(2, seatD * 0.24)
   const arm = Math.max(2, Math.min(w * 0.06, seatD * 0.25))
   const seatH = Math.min(h * 0.55, 45)
