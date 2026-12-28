@@ -575,6 +575,8 @@
     "adjust": "Fine-tune",
     "adjustDone": "Hide the buttons",
     "moveUp": "Up",
-    "moveDown": "Down"
+    "moveDown": "Down",
+    "empty": "Add furniture or objects to the plan first: there is nothing to show yet.",
+    "needsSafari": "On iPhone and iPad, this works in Safari. Copy the link, open Safari and paste it in the address bar, then tap “See it in my room” there."
   }
 }

@@ -13,11 +13,14 @@ export function ShareDialog({
   project,
   title,
   intro,
+  qr = true,
   onClose,
 }: {
   project: Project
   title?: string
   intro?: string
+  /** Off when the link is for this same device. */
+  qr?: boolean
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -93,7 +96,7 @@ export function ShareDialog({
               onFocus={(e) => e.currentTarget.select()}
               className="block w-full truncate rounded-md border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs text-slate-700"
             />
-            {url.length <= QR_MAX_LENGTH ? (
+            {!qr ? null : url.length <= QR_MAX_LENGTH ? (
               <div className="flex flex-col items-center gap-1">
                 <QrCode text={url} label={t('share.qr')} />
                 <p className="text-xs text-slate-500">{t('share.qrHint')}</p>
