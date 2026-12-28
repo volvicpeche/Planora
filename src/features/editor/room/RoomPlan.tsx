@@ -3,7 +3,7 @@ import {
   WALL_THICKNESS,
   distancesToWalls,
   floorItemBounds,
-  floorItemCorners,
+  floorItemFootprint,
   boundsOfPoints,
   partitionCorners,
   partitionLength,
@@ -492,7 +492,7 @@ function FloorItemOnPlan({
   const c = toScreen(v, item)
   const w = item.w * v.scale
   const d = item.d * v.scale
-  const corners = floorItemCorners(item).map((p) => toScreen(v, p))
+  const corners = floorItemFootprint(item).outline.map((p) => toScreen(v, p))
   const problem = colliding || outside
   const showLabel = w > 46 && d > 18 && item.name && item.shape !== 'rug'
   return (

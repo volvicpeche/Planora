@@ -1,3 +1,4 @@
+import { cornerSofaLayout } from '../../../domain/floorShape'
 import type { FloorShape } from '../../../domain/schema'
 import { shade } from '../canvas/colors'
 
@@ -92,8 +93,7 @@ export function FloorItemShape({
       )
     }
     case 'cornerSofa': {
-      const seatD = d * 0.45
-      const chaiseW = Math.min(w * 0.38, Math.max(w * 0.25, d * 0.45))
+      const { seatD, chaiseW } = cornerSofaLayout(w, d)
       const back = Math.max(2, seatD * 0.24)
       const arm = Math.max(2, Math.min(w * 0.06, seatD * 0.25))
       const outline = [
